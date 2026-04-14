@@ -1,0 +1,41 @@
+# ── Virtual environment ───────────────────────────────────────────────────────
+.venv/
+env/
+venv/
+.env
+
+# ── Raw data (large TSV/binary files) ────────────────────────────────────────
+data/raw/
+data/processed/
+data/keywords/
+data/*.tsv
+data/*.png
+
+# ── Model checkpoints and indices ────────────────────────────────────────────
+models/
+*.pt
+*.bin
+*.safetensors
+faiss_index/
+
+# ── Notebook outputs (keep .ipynb source, strip outputs via nbstripout) ───────
+.ipynb_checkpoints/
+
+# ── Python cache ──────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+
+# ── OS / editor ───────────────────────────────────────────────────────────────
+.DS_Store
+.vscode/
+*.swp
+
+# ── Hugging Face cache ────────────────────────────────────────────────────────
+.cache/
+
+# ── Logs and results ──────────────────────────────────────────────────────────
+logs/
+results/
+runs/
+*.log

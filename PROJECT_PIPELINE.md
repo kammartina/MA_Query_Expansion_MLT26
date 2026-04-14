@@ -1,0 +1,946 @@
+# Topic-Enriched Query Expansion for Multilingual RAG Systems
+## Master's Thesis — Complete Implementation Pipeline
+
+**Base model:** `sentence-transformers/paraphrase-multilingual-mpnet-base-v2`  
+**Languages:** English (EN), German (DE), Slovak (SK)  
+**Dataset:** mMARCO (EN + DE from Hugging Face; SK machine-translated)  
+**Core method:** SoftQE-style offline knowledge distillation (Pimpalkhute et al., 2024)  
+**Goal:** Fine-tune a multilingual bi-encoder retriever using LLM-generated topic keywords as offline supervision, so that at inference time the retriever encodes only the raw query — no LLM call, no keyword concatenation — but implicitly encodes topic-enriched semantic knowledge in its embeddings.
+
+---
+
+## Table of Contents
+
+1. [Project Overview](#1-project-overview)
+2. [Repository Structure](#2-repository-structure)
+3. [Environment and Dependencies](#3-environment-and-dependencies)
+4. [Step 1 — Dataset Preparation](#4-step-1--dataset-preparation)
+5. [Step 2 — LLM Keyword Generation](#5-step-2--llm-keyword-generation)
+6. [Step 3 — Enriched Input Construction](#6-step-3--enriched-input-construction)
+7. [Step 4 — Phase 1: Teacher Training](#7-step-4--phase-1-teacher-training)
+8. [Step 5 — Phase 2: Student Distillation (4 Variants)](#8-step-5--phase-2-student-distillation-4-variants)
+9. [Step 6 — Document Indexing (FAISS)](#9-step-6--document-indexing-faiss)
+10. [Step 7 — Baselines](#10-step-7--baselines)
+11. [Step 8 — Evaluation](#11-step-8--evaluation)
+12. [Key Design Decisions](#12-key-design-decisions)
+13. [Expected Results Structure](#13-expected-results-structure)
+14. [Glossary](#14-glossary)
+
+---
+
+## 1. Project Overview
+
+### What the system does
+
+A user submits a query in English, German, or Slovak. The fine-tuned retriever encodes the raw query into a 768-dimensional dense vector using a single transformer forward pass. This vector is compared via cosine similarity against pre-indexed passage vectors in a FAISS index. The top-k most similar passages are returned and passed to an LLM for answer generation. No LLM is called during this retrieval step.
+
+### Why it is novel
+
+- **SoftQE** (the paper this thesis builds on) demonstrated this distillation approach for English only, using full pseudo-documents as the expansion signal.
+- This thesis extends SoftQE to **three languages simultaneously** (EN, DE, SK) using **compact keyword lists** (5–10 terms) instead of pseudo-documents.
+- The 128-token sequence length of the base model makes keyword lists more practical than full pseudo-documents.
+
+### The core asymmetry
+
+| Phase | Query encoder input | Passage encoder input |
+|---|---|---|
+| Teacher training (Phase 1) | raw query + [SEP] + keywords | passage |
+| Student distillation (Phase 2) | raw query only | (frozen from Phase 1) |
+| Inference | raw query only | (pre-indexed from Phase 1) |
+
+The student encoder learns to produce, from the raw query alone, a vector that approximates the teacher's enriched-query vector. Topic knowledge is baked into the weights, not the input.
+
+---
+
+## 2. Repository Structure
+
+```
+project/
+│
+├── data/
+│   ├── raw/                        # Downloaded mMARCO files
+│   │   ├── en/
+│   │   ├── de/
+│   │   └── sk/                     # Machine-translated
+│   ├── processed/
+│   │   ├── train_en.jsonl          # query, pos_passage, neg_passages[]
+│   │   ├── train_de.jsonl
+│   │   ├── train_sk.jsonl
+│   │   ├── dev_en.jsonl
+│   │   ├── dev_de.jsonl
+│   │   ├── dev_sk.jsonl
+│   │   ├── test_en.jsonl
+│   │   ├── test_de.jsonl
+│   │   └── test_sk.jsonl
+│   └── keywords/
+│       ├── keywords_en.jsonl       # {query_id, query, keywords}
+│       ├── keywords_de.jsonl
+│       └── keywords_sk.jsonl
+│
+├── models/
+│   ├── teacher/                    # Saved after Phase 1
+│   ├── student_v1_dist_only/       # Variant 1: alpha=1.0
+│   ├── student_v2_cont_only/       # Variant 2: alpha=0.0
+│   ├── student_v3_combined/        # Variant 3: alpha=0.2 fixed
+│   └── student_v4_warmup/          # Variant 4: warmup -> combined (proposed)
+│
+├── cache/
+│   ├── teacher_query_embeddings.pt     # {query_id: 768-dim vector}
+│   └── teacher_passage_embeddings.pt   # {passage_id: 768-dim vector}
+│
+├── indexes/
+│   ├── faiss_en.index
+│   ├── faiss_de.index
+│   └── faiss_sk.index
+│
+├── results/
+│   ├── dev/                        # Ablation results on dev sets
+│   │   └── ablation_results.json
+│   └── test/                       # Final results on test sets
+│       └── final_results.json
+│
+├── scripts/
+│   ├── 01_prepare_dataset.py
+│   ├── 02_translate_slovak.py
+│   ├── 03_generate_keywords.py
+│   ├── 04_inspect_keywords.py
+│   ├── 05_build_enriched_dataset.py
+│   ├── 06_train_teacher.py
+│   ├── 07_cache_embeddings.py
+│   ├── 08_train_student.py         # Accepts --variant argument
+│   ├── 09_build_faiss_index.py
+│   ├── 10_evaluate.py
+│   └── utils/
+│       ├── metrics.py              # MRR@10, nDCG@10, Recall@100
+│       ├── data_utils.py
+│       └── model_utils.py
+│
+├── config/
+│   ├── training_config.yaml        # Hyperparameters
+│   └── eval_config.yaml
+│
+├── notebooks/
+│   ├── keyword_quality_inspection.ipynb
+│   └── results_analysis.ipynb
+│
+└── PROJECT_PIPELINE.md             # This file
+```
+
+---
+
+## 3. Environment and Dependencies
+
+```bash
+# Python 3.10+
+pip install torch torchvision
+pip install sentence-transformers>=2.7.0
+pip install transformers>=4.40.0
+pip install datasets
+pip install faiss-gpu   # or faiss-cpu if no GPU
+pip install numpy pandas
+pip install tqdm
+pip install scipy       # for statistical significance testing
+pip install evaluate    # Hugging Face evaluate library
+```
+
+**Hardware:** NVIDIA GPU with at least 16GB VRAM recommended. Training has been designed to run on a single consumer GPU following TAS-B (Hofstätter et al., 2021).
+
+**Base model:** `sentence-transformers/paraphrase-multilingual-mpnet-base-v2`
+- Backbone: XLM-RoBERTa
+- Embedding dimension: 768
+- Max sequence length: 128 tokens
+- Pooling: mean pooling (no final L2 normalisation)
+- Parameters: ~278M
+- Languages: 50+, including EN, DE, SK
+
+---
+
+## 4. Step 1 — Dataset Preparation
+
+### 4.1 Download mMARCO (EN and DE)
+
+```python
+from datasets import load_dataset
+
+# English
+ds_en = load_dataset("unicamp-dl/mmarco", "english")
+
+# German
+ds_de = load_dataset("unicamp-dl/mmarco", "german")
+```
+
+Each split contains: `query`, `positive_passages`, `negative_passages`
+
+### 4.2 Slovak — Machine Translation
+
+No official Slovak mMARCO exists. Translate the English queries and passages.
+
+**Translation options (in order of preference):**
+1. DeepL API (highest quality, requires API key)
+2. Helsinki-NLP OPUS-MT (`Helsinki-NLP/opus-mt-en-sk` on Hugging Face)
+3. MarianMT
+
+```python
+# Example using Helsinki-NLP
+from transformers import MarianMTModel, MarianTokenizer
+
+model_name = "Helsinki-NLP/opus-mt-en-sk"
+tokenizer = MarianTokenizer.from_pretrained(model_name)
+model = MarianMTModel.from_pretrained(model_name)
+
+def translate_batch(texts, batch_size=32):
+    results = []
+    for i in range(0, len(texts), batch_size):
+        batch = texts[i:i+batch_size]
+        tokens = tokenizer(batch, return_tensors="pt", padding=True, truncation=True, max_length=512)
+        translated = model.generate(**tokens)
+        results.extend([tokenizer.decode(t, skip_special_tokens=True) for t in translated])
+    return results
+```
+
+**What to translate:**
+- All training queries (hundreds of thousands — batch this carefully)
+- The dev queries (~6,980)
+- The test queries (~6,980)
+- All passages referenced by translated queries (positive + hard negatives)
+
+**Important:** Preserve the original `query_id` and `passage_id` mappings throughout translation so that relevance labels remain valid.
+
+### 4.3 Hard Negatives
+
+- EN and DE: use pre-mined hard negatives already in mMARCO distribution
+- SK: generate hard negatives using BM25 retrieval over the translated passage collection
+
+```python
+# BM25 hard negative mining for Slovak
+# Use rank_bm25 or pyserini
+from rank_bm25 import BM25Okapi
+
+corpus = [passage.split() for passage in sk_passages]
+bm25 = BM25Okapi(corpus)
+
+def get_hard_negatives(query, top_k=10, positive_ids=set()):
+    query_tokens = query.split()
+    scores = bm25.get_scores(query_tokens)
+    ranked_ids = scores.argsort()[::-1]
+    # Return top-k that are not in the positive set
+    return [pid for pid in ranked_ids if pid not in positive_ids][:top_k]
+```
+
+### 4.4 Output Format
+
+Each processed file is a JSONL file where each line is:
+
+```json
+{
+  "query_id": "123456",
+  "query": "How can I legally work in Germany as a student?",
+  "language": "en",
+  "positive_passage": {
+    "id": "7654321",
+    "text": "International students in Germany may work up to 120 full days..."
+  },
+  "negative_passages": [
+    {"id": "1111111", "text": "..."},
+    {"id": "2222222", "text": "..."}
+  ]
+}
+```
+
+---
+
+## 5. Step 2 — LLM Keyword Generation
+
+### 5.1 Purpose
+
+For every training query in EN, DE, and SK, prompt a multilingual LLM to generate 5–10 topic-related keywords. These keywords serve as the **privileged training signal** — information available only during training, not at inference time.
+
+### 5.2 Prompt Template
+
+Keywords are always generated **in the same language as the query**.
+
+```python
+PROMPT_TEMPLATE = """Given the user query: '{query}'
+List 5-10 key technical terms, concepts, and synonyms that a highly relevant answer document would contain.
+Output only the keywords, separated by commas. Do not explain."""
+
+# Example EN query:
+# "How can I legally work in Germany as a student?"
+# Expected output: "student visa, residence permit, Aufenthaltstitel, work permit, employment authorization, part-time work, 120-day rule, international student, Werkstudent"
+
+# Example DE query:
+# "Wie kann ich als Student legal in Deutschland arbeiten?"
+# Expected output: "Studentenvisum, Aufenthaltserlaubnis, Arbeitserlaubnis, Werkstudent, Teilzeit, 120-Tage-Regelung, internationale Studierende"
+```
+
+### 5.3 LLM Selection
+
+The specific LLM is chosen at the start of practical work based on:
+- Demonstrated multilingual capability across EN, DE, SK
+- Practical availability (open-source preferred to avoid API costs at scale)
+- Output consistency for keyword-list format
+
+Candidate models from the literature (Zhang et al., 2024; Chen et al., 2024):
+- Mistral-7B-Instruct (strong multilingual, open-source)
+- Any instruction-tuned model with verified SK capability
+
+**Important:** Run the keyword generation **once** and store results. This is a one-time offline operation.
+
+### 5.4 Output Format
+
+```json
+{
+  "query_id": "123456",
+  "query": "How can I legally work in Germany as a student?",
+  "language": "en",
+  "keywords": "student visa, residence permit, work permit, employment authorization, part-time work, Werkstudent, international student, 120-day rule"
+}
+```
+
+Store as `data/keywords/keywords_{lang}.jsonl`.
+
+### 5.5 Quality Inspection (REQUIRED before training)
+
+Before any training begins, conduct a manual quality inspection of a random sample of ~100–200 keyword lists per language.
+
+**Inspect for:**
+- Semantic relevance: do the keywords reflect the conceptual domain of the query?
+- Specificity: do they go beyond simple paraphrase of the query?
+- Language correctness: are they grammatically appropriate in the target language?
+- Coverage: do they capture synonyms and related technical terms?
+
+Document findings in `notebooks/keyword_quality_inspection.ipynb` with:
+- Summary statistics (average keyword count, proportion assessed as relevant)
+- Qualitative observations per language
+- Any systematic failure modes identified
+- Decision: proceed with training or adjust prompt / LLM
+
+---
+
+## 6. Step 3 — Enriched Input Construction
+
+### 6.1 Enriched Query Format
+
+Combine each raw query with its keyword string using the model's separator token:
+
+```python
+SEP_TOKEN = "</s>"  # XLM-RoBERTa separator token
+
+def build_enriched_query(query: str, keywords: str) -> str:
+    return f"{query} {SEP_TOKEN} {keywords}"
+```
+
+**Example:**
+- Raw query: `"How can I legally work in Germany as a student?"`
+- Keywords: `"student visa, residence permit, work permit, Werkstudent"`
+- Enriched: `"How can I legally work in Germany as a student? </s> student visa, residence permit, work permit, Werkstudent"`
+
+### 6.2 Sequence Length Check
+
+The base model has a **128-token maximum**. After tokenization, the enriched query must fit within this limit.
+
+```python
+from transformers import AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("sentence-transformers/paraphrase-multilingual-mpnet-base-v2")
+
+def check_and_truncate(query, keywords, max_length=128):
+    enriched = build_enriched_query(query, keywords)
+    tokens = tokenizer(enriched, truncation=False)
+    if len(tokens["input_ids"]) > max_length:
+        # Truncate keywords, never the query
+        # Strategy: reduce keyword list until it fits
+        kw_list = keywords.split(", ")
+        while len(kw_list) > 1:
+            kw_list.pop()
+            enriched = build_enriched_query(query, ", ".join(kw_list))
+            tokens = tokenizer(enriched, truncation=False)
+            if len(tokens["input_ids"]) <= max_length:
+                break
+    return enriched
+```
+
+Document: what percentage of enriched queries required truncation and how many keywords were removed on average.
+
+---
+
+## 7. Step 4 — Phase 1: Teacher Training
+
+### 7.1 What happens
+
+The base model is fine-tuned on enriched queries to create a teacher encoder that knows how to use keyword-enriched inputs for retrieval. After training, the teacher is **frozen permanently**.
+
+### 7.2 Training objective
+
+**MultipleNegativesRankingLoss** (InfoNCE / in-batch negatives contrastive loss):
+
+For a batch of (enriched_query, positive_passage) pairs:
+- Each enriched query must be close to its positive passage
+- Each enriched query must be far from all other passages in the batch (which serve as in-batch negatives)
+- Hard negatives from mMARCO are mixed in as additional negatives
+
+```python
+from sentence_transformers import SentenceTransformer, InputExample
+from sentence_transformers.losses import MultipleNegativesRankingLoss
+from torch.utils.data import DataLoader
+
+model = SentenceTransformer("sentence-transformers/paraphrase-multilingual-mpnet-base-v2")
+
+# Build training examples
+train_examples = []
+for item in train_data:  # mixed EN + DE + SK
+    enriched_q = build_enriched_query(item["query"], item["keywords"])
+    pos_passage = item["positive_passage"]["text"]
+    # Optionally include hard negatives explicitly
+    train_examples.append(InputExample(texts=[enriched_q, pos_passage]))
+
+train_dataloader = DataLoader(train_examples, shuffle=True, batch_size=64)
+train_loss = MultipleNegativesRankingLoss(model)
+
+model.fit(
+    train_objectives=[(train_dataloader, train_loss)],
+    epochs=5,
+    warmup_steps=int(0.1 * len(train_dataloader) * 5),
+    optimizer_params={"lr": 2e-5},
+    output_path="models/teacher/",
+    save_best_model=True,
+    show_progress_bar=True
+)
+```
+
+### 7.3 Key hyperparameters
+
+| Parameter | Value | Notes |
+|---|---|---|
+| Learning rate | 2e-5 | Standard for sentence transformer fine-tuning |
+| Batch size | 64 | Larger = more in-batch negatives = stronger signal |
+| Epochs | 3–5 | Monitor dev set performance |
+| Warmup steps | 10% of total steps | Linear warmup then constant |
+| Optimizer | AdamW | weight_decay=0.01 |
+| Scheduler | Linear warmup + cosine decay | |
+
+### 7.4 Language mixing in batches
+
+All three languages are mixed in each training batch. No language-specific batches. The model learns multilingual retrieval from the shared XLM-RoBERTa embedding space.
+
+### 7.5 After training: cache embeddings
+
+After the teacher is trained and frozen, pre-compute and store two caches:
+
+```python
+teacher = SentenceTransformer("models/teacher/")
+teacher.eval()
+
+# Cache 1: enriched query embeddings (for all training queries)
+# These are the TARGETS that the student will learn to approximate
+query_embeddings = {}
+for item in tqdm(train_data):
+    enriched_q = build_enriched_query(item["query"], item["keywords"])
+    with torch.no_grad():
+        emb = teacher.encode(enriched_q, convert_to_tensor=True)
+    query_embeddings[item["query_id"]] = emb.cpu()
+
+torch.save(query_embeddings, "cache/teacher_query_embeddings.pt")
+
+# Cache 2: passage embeddings (for all training passages)
+# These are used as targets for the contrastive retrieval loss in Phase 2
+passage_embeddings = {}
+for passage in tqdm(all_passages):
+    with torch.no_grad():
+        emb = teacher.encode(passage["text"], convert_to_tensor=True)
+    passage_embeddings[passage["id"]] = emb.cpu()
+
+torch.save(passage_embeddings, "cache/teacher_passage_embeddings.pt")
+```
+
+**These caches are never updated.** They are computed once and reused across all Phase 2 experiments.
+
+---
+
+## 8. Step 5 — Phase 2: Student Distillation (4 Variants)
+
+### 8.1 What happens
+
+The student encoder is initialised from the Phase 1 teacher checkpoint. It is then trained to produce, from the **raw query alone**, an embedding that approximates the teacher's enriched-query embedding.
+
+**Passage encoder is FROZEN throughout Phase 2.** Only the query encoder weights are updated.
+
+### 8.2 The combined loss
+
+```
+L_total = alpha * L_dist + (1 - alpha) * L_cont
+```
+
+Where:
+- `L_dist` = MSE(teacher_enriched_query_embedding, student_raw_query_embedding)
+- `L_cont` = InfoNCE contrastive loss against cached passage embeddings
+- `alpha` = weighting hyperparameter, varies per variant
+
+```python
+import torch
+import torch.nn.functional as F
+
+def distillation_loss(student_query_emb, teacher_query_emb):
+    """MSE between student raw-query embedding and teacher enriched-query embedding."""
+    return F.mse_loss(student_query_emb, teacher_query_emb)
+
+def contrastive_loss(student_query_emb, pos_passage_emb, neg_passage_embs, temperature=0.05):
+    """InfoNCE loss. student_query_emb vs positive and negatives."""
+    pos_sim = F.cosine_similarity(student_query_emb.unsqueeze(0), pos_passage_emb.unsqueeze(0))
+    all_passage_embs = torch.cat([pos_passage_emb.unsqueeze(0), neg_passage_embs], dim=0)
+    all_sims = F.cosine_similarity(student_query_emb.unsqueeze(0).expand_as(all_passage_embs), all_passage_embs)
+    all_sims = all_sims / temperature
+    labels = torch.zeros(1, dtype=torch.long)  # positive is at index 0
+    return F.cross_entropy(all_sims.unsqueeze(0), labels)
+
+def combined_loss(student_query_emb, teacher_query_emb, pos_passage_emb, neg_passage_embs, alpha):
+    l_dist = distillation_loss(student_query_emb, teacher_query_emb)
+    l_cont = contrastive_loss(student_query_emb, pos_passage_emb, neg_passage_embs)
+    return alpha * l_dist + (1 - alpha) * l_cont
+```
+
+### 8.3 The four training variants
+
+All four variants are trained and evaluated. Results across variants on the **dev sets** answer Sub-question 1 (which training objective is most effective). Results of the best variant on the **test sets** answer Research Questions 1 and 2.
+
+#### Variant 1 — Distillation Only (alpha = 1.0 throughout)
+
+```python
+# alpha = 1.0 always: only L_dist is active, no contrastive loss
+# The student learns to align with teacher embeddings but receives
+# NO retrieval signal from passages.
+# Expected result: poor retrieval — model cannot discriminate relevant
+# from irrelevant passages because it was never trained to do so.
+VARIANT = "v1_dist_only"
+ALPHA_SCHEDULE = "constant"
+ALPHA = 1.0
+```
+
+#### Variant 2 — Contrastive Only (alpha = 0.0 throughout)
+
+```python
+# alpha = 0.0 always: only L_cont is active, no distillation loss.
+# This is standard multilingual bi-encoder fine-tuning on mMARCO.
+# No keyword knowledge is distilled.
+# This variant serves as the PRIMARY COMPARISON BASELINE and is
+# also used as the encoder for Baseline 2 (runtime LLM expansion).
+# Everything above this in performance = contribution of keywords.
+VARIANT = "v2_cont_only"
+ALPHA_SCHEDULE = "constant"
+ALPHA = 0.0
+```
+
+#### Variant 3 — Combined Fixed (alpha = 0.2 throughout)
+
+```python
+# alpha = 0.2 always: both losses active from the start.
+# L_dist gets weight 0.2, L_cont gets weight 0.8.
+# Expected result: better than variants 1 and 2, but worse than
+# variant 4, because alignment never fully establishes before
+# contrastive training takes over.
+VARIANT = "v3_combined_fixed"
+ALPHA_SCHEDULE = "constant"
+ALPHA = 0.2
+```
+
+#### Variant 4 — Warm-up then Combined (PROPOSED METHOD)
+
+```python
+# Epochs 1-3: alpha = 1.0 (distillation only — establish alignment)
+# Epochs 4-6: alpha = 0.2 (combined — refine for retrieval)
+# Expected result: BEST overall performance.
+# Phase A establishes strong embedding alignment with teacher.
+# Phase B activates retrieval discrimination starting from good alignment.
+VARIANT = "v4_warmup"
+ALPHA_SCHEDULE = "warmup"
+WARMUP_EPOCHS = 3
+WARMUP_ALPHA = 1.0
+COMBINED_ALPHA = 0.2
+```
+
+### 8.4 Training loop structure
+
+```python
+def train_student(variant: str, alpha_schedule: str, alpha: float = None,
+                  warmup_epochs: int = None, warmup_alpha: float = None,
+                  combined_alpha: float = None, total_epochs: int = 6):
+    
+    # Initialise student from teacher checkpoint
+    student = SentenceTransformer("models/teacher/")
+    
+    # Load cached embeddings
+    teacher_query_embs = torch.load("cache/teacher_query_embeddings.pt")
+    teacher_passage_embs = torch.load("cache/teacher_passage_embeddings.pt")
+    
+    # FREEZE the passage encoder
+    # Only query encoder is updated
+    
+    optimizer = AdamW(student.parameters(), lr=2e-5, weight_decay=0.01)
+    
+    for epoch in range(total_epochs):
+        
+        # Determine alpha for this epoch
+        if alpha_schedule == "constant":
+            current_alpha = alpha
+        elif alpha_schedule == "warmup":
+            current_alpha = warmup_alpha if epoch < warmup_epochs else combined_alpha
+        
+        for batch in train_dataloader:
+            # Encode raw queries through student (with gradients)
+            student_query_embs = student.encode(batch["queries"], convert_to_tensor=True)
+            
+            # Look up cached teacher embeddings (no gradients — frozen targets)
+            target_query_embs = torch.stack([teacher_query_embs[qid] for qid in batch["query_ids"]])
+            pos_passage_embs = torch.stack([teacher_passage_embs[pid] for pid in batch["pos_passage_ids"]])
+            neg_passage_embs = [torch.stack([teacher_passage_embs[pid] for pid in neg_ids])
+                               for neg_ids in batch["neg_passage_ids"]]
+            
+            # Compute combined loss
+            loss = combined_loss(student_query_embs, target_query_embs,
+                                 pos_passage_embs, neg_passage_embs, current_alpha)
+            
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+        
+        # Evaluate on dev set after each epoch
+        dev_metrics = evaluate(student, dev_data, teacher_passage_embs)
+        print(f"Epoch {epoch+1} | alpha={current_alpha} | {dev_metrics}")
+    
+    student.save(f"models/student_{variant}/")
+```
+
+### 8.5 Training monitoring
+
+Monitor and log per epoch:
+- `L_dist` value (is the student moving closer to teacher embeddings?)
+- `L_cont` value (is the model learning to discriminate passages?)
+- Dev set MRR@10 and nDCG@10 for EN, DE, SK separately
+- MSE between student query embeddings and teacher query embeddings (overall gap)
+
+If `L_dist` does not decrease substantially during Variant 1 or the warmup phase of Variant 4, this indicates that the model lacks sufficient capacity — this would challenge Assumption 4 and must be documented.
+
+---
+
+## 9. Step 6 — Document Indexing (FAISS)
+
+### 9.1 What happens
+
+The frozen **Phase 1 teacher passage encoder** encodes all passages in the evaluation corpora. These are stored in FAISS approximate nearest-neighbour indexes, one per language.
+
+Because all four student variants share the same frozen passage encoder from Phase 1, **the indexes are built once and reused across all experiments**.
+
+### 9.2 Building the index
+
+```python
+import faiss
+import numpy as np
+
+def build_faiss_index(passages, encoder, index_path, batch_size=256):
+    all_embeddings = []
+    all_ids = []
+    
+    for i in tqdm(range(0, len(passages), batch_size)):
+        batch = passages[i:i+batch_size]
+        with torch.no_grad():
+            embs = encoder.encode([p["text"] for p in batch],
+                                  convert_to_numpy=True, normalize_embeddings=True)
+        all_embeddings.append(embs)
+        all_ids.extend([p["id"] for p in batch])
+    
+    all_embeddings = np.vstack(all_embeddings).astype("float32")
+    
+    # Inner product index (equivalent to cosine similarity on normalised vectors)
+    d = all_embeddings.shape[1]  # 768
+    index = faiss.IndexFlatIP(d)
+    index.add(all_embeddings)
+    
+    faiss.write_index(index, index_path)
+    
+    # Also save the id mapping
+    with open(index_path.replace(".index", "_ids.json"), "w") as f:
+        json.dump(all_ids, f)
+
+teacher = SentenceTransformer("models/teacher/")
+build_faiss_index(passages_en, teacher, "indexes/faiss_en.index")
+build_faiss_index(passages_de, teacher, "indexes/faiss_de.index")
+build_faiss_index(passages_sk, teacher, "indexes/faiss_sk.index")
+```
+
+### 9.3 Retrieval at query time
+
+```python
+def retrieve(query: str, model: SentenceTransformer, index, id_map: list, top_k: int = 100):
+    query_emb = model.encode([query], convert_to_numpy=True, normalize_embeddings=True)
+    scores, indices = index.search(query_emb, top_k)
+    return [(id_map[i], scores[0][j]) for j, i in enumerate(indices[0])]
+```
+
+---
+
+## 10. Step 7 — Baselines
+
+Three baselines are evaluated alongside the four student variants.
+
+### Baseline 1 — Naive Dense Retriever (no fine-tuning)
+
+```python
+# Simply load the off-the-shelf model, no training
+baseline1 = SentenceTransformer("sentence-transformers/paraphrase-multilingual-mpnet-base-v2")
+# Note: this model uses a different passage index than the teacher
+# A separate FAISS index must be built for Baseline 1
+```
+
+This is the **absolute performance floor**. Any improvement over this demonstrates that fine-tuning on mMARCO is beneficial.
+
+### Baseline 2 — Fine-tuned Without Distillation (Variant 2 encoder)
+
+```python
+# Load Variant 2 (contrastive-only fine-tuned model)
+baseline2 = SentenceTransformer("models/student_v2_cont_only/")
+# Uses the same FAISS index as all other student variants (teacher passage encoder)
+```
+
+This is the **key ablation baseline**. The delta between Variant 4 and Baseline 2 isolates exactly the contribution of keyword distillation, stripping out any improvement from mMARCO fine-tuning alone.
+
+### Baseline 3 — Runtime LLM Query Expansion
+
+```python
+# At inference time:
+# 1. Call the LLM to generate keywords for the test query
+# 2. Build enriched query = raw query + SEP + keywords
+# 3. Encode enriched query using Variant 2's encoder
+# 4. Retrieve against the shared FAISS index
+
+def retrieve_with_runtime_expansion(query: str, llm, model, index, id_map, top_k=100):
+    # Step 1: LLM call (THIS IS THE COST WE WANT TO ELIMINATE)
+    keywords = llm.generate_keywords(query)
+    
+    # Step 2: Enriched query
+    enriched = build_enriched_query(query, keywords)
+    
+    # Step 3-4: Encode and retrieve (same as other baselines)
+    return retrieve(enriched, model, index, id_map, top_k)
+```
+
+This represents the **quality upper bound** of LLM expansion at **full inference-time cost**. Comparing Variant 4 against Baseline 3 directly answers Research Question 2: how much quality does the offline approach preserve, and at what efficiency gain?
+
+**For efficiency measurement:** Record the average per-query latency for both Variant 4 and Baseline 3. The LLM call time must be explicitly included in Baseline 3's latency and reported separately.
+
+---
+
+## 11. Step 8 — Evaluation
+
+### 11.1 Evaluation sets
+
+| Set | Purpose | When used |
+|---|---|---|
+| Dev sets (EN, DE, SK) | Ablation study — selecting best variant | During training, after each epoch |
+| Test sets (EN, DE, SK) | Final evaluation — answering research questions | Once, at the very end |
+
+**Critical:** The test sets are used exactly once. No decisions are made based on test set results. All hyperparameter and variant selection happens on dev sets.
+
+### 11.2 Metrics
+
+#### MRR@10 — Mean Reciprocal Rank
+
+Measures how early the **first relevant passage** appears in the top 10 results. Standard metric for MS MARCO / mMARCO evaluation.
+
+```
+MRR@10 = (1/|Q|) * sum_q (1 / rank_of_first_relevant_passage_q)
+         where rank = 0 if no relevant passage in top 10
+```
+
+#### nDCG@10 — Normalised Discounted Cumulative Gain
+
+Measures quality of the **entire top 10 ranking**. Gives more credit to relevant passages ranked higher. Standard metric for BEIR and MIRACL.
+
+```
+DCG@10 = sum_{i=1}^{10} (relevance_i / log2(i+1))
+nDCG@10 = DCG@10 / ideal_DCG@10
+```
+
+#### Recall@100 — Recall at rank 100
+
+Measures what fraction of all relevant passages appear **anywhere** in the top 100. Critical for first-stage retrieval — a passage not in the top 100 can never be used for answer generation.
+
+```
+Recall@100 = (# relevant passages in top 100) / (total # relevant passages for query)
+```
+
+### 11.3 Implementation
+
+```python
+def compute_metrics(results: dict, qrels: dict, k_mrr=10, k_ndcg=10, k_recall=100):
+    """
+    results: {query_id: [(passage_id, score), ...]} sorted by score descending
+    qrels: {query_id: {passage_id: relevance_label}} where label >= 1 means relevant
+    """
+    mrr_scores = []
+    ndcg_scores = []
+    recall_scores = []
+    
+    for qid, ranked_list in results.items():
+        relevant = set(pid for pid, rel in qrels.get(qid, {}).items() if rel >= 1)
+        if not relevant:
+            continue
+        
+        # MRR@10
+        mrr = 0.0
+        for rank, (pid, _) in enumerate(ranked_list[:k_mrr], start=1):
+            if pid in relevant:
+                mrr = 1.0 / rank
+                break
+        mrr_scores.append(mrr)
+        
+        # nDCG@10
+        import math
+        dcg = sum(1.0 / math.log2(rank + 1)
+                  for rank, (pid, _) in enumerate(ranked_list[:k_ndcg], start=1)
+                  if pid in relevant)
+        ideal_dcg = sum(1.0 / math.log2(rank + 1) for rank in range(1, min(len(relevant), k_ndcg) + 1))
+        ndcg_scores.append(dcg / ideal_dcg if ideal_dcg > 0 else 0.0)
+        
+        # Recall@100
+        retrieved = set(pid for pid, _ in ranked_list[:k_recall])
+        recall_scores.append(len(relevant & retrieved) / len(relevant))
+    
+    return {
+        "MRR@10":     sum(mrr_scores) / len(mrr_scores),
+        "nDCG@10":    sum(ndcg_scores) / len(ndcg_scores),
+        "Recall@100": sum(recall_scores) / len(recall_scores)
+    }
+```
+
+### 11.4 Statistical significance testing
+
+Apply **paired t-test** (scipy.stats.ttest_rel) to compare each pair of configurations on each metric and language.
+
+```python
+from scipy import stats
+
+def test_significance(scores_a: list, scores_b: list, alpha=0.05):
+    """
+    scores_a, scores_b: per-query metric scores (same queries, same order)
+    Returns: p-value, is_significant
+    """
+    t_stat, p_value = stats.ttest_rel(scores_a, scores_b)
+    return p_value, p_value < alpha
+```
+
+If p < 0.05: report as statistically significant improvement.
+If p >= 0.05: report as a tendency, not a confirmed finding.
+
+### 11.5 Results table structure
+
+The central empirical result is a table with this structure, produced separately for each metric:
+
+| Configuration | EN nDCG@10 | DE nDCG@10 | SK nDCG@10 |
+|---|---|---|---|
+| Baseline 1 (naive, no fine-tuning) | | | |
+| Baseline 2 (contrastive-only / Variant 2) | | | |
+| Baseline 3 (runtime LLM expansion) | | | |
+| Variant 1 (distillation-only) | | | |
+| Variant 3 (combined fixed) | | | |
+| **Variant 4 (warm-up — proposed)** | | | |
+
+Repeat for MRR@10 and Recall@100.
+
+### 11.6 Delta computation for research questions
+
+**Research Question 1:** delta = Variant 4 metrics − Baseline 1 metrics (per language, per metric)
+
+**Research Question 2 (quality):** delta = Variant 4 metrics − Baseline 3 metrics (per language, per metric)
+
+**Research Question 2 (efficiency):** avg_latency(Baseline 3) − avg_latency(Variant 4), with LLM call time broken out
+
+**Sub-question 2 (multilingual consistency):** compare (Variant 4 − Variant 2) delta across EN, DE, SK
+
+---
+
+## 12. Key Design Decisions
+
+### Why keyword lists, not pseudo-documents?
+
+SoftQE (Pimpalkhute et al., 2024) uses full pseudo-documents (~100–300 tokens) generated by GPT-3.5. This thesis uses compact keyword lists (5–10 terms, ~20–40 tokens) for three reasons:
+
+1. The base model has a **128-token maximum sequence length**. A raw query (10–30 tokens) + separator + pseudo-document often exceeds this limit, forcing truncation of the query itself. Keywords fit comfortably.
+2. Keyword lists are **less susceptible to hallucination** — a list of relevant terms is easier for an LLM to generate accurately than a coherent paragraph.
+3. Keywords are **more language-neutral** — shorter, denser representations carry across languages more cleanly than full sentences with syntactic structure.
+
+### Why same language for keywords?
+
+Keywords are generated in the **same language as the query** (German keywords for German queries, Slovak for Slovak). This keeps the enriched training input language-internally consistent. The alternative — generating English keywords for all languages — would create a cross-lingual signal that could help or hurt; this is not explored in the current thesis scope but is noted as future work.
+
+### Why freeze the passage encoder in Phase 2?
+
+If the passage encoder is updated during Phase 2, the pre-computed cached passage embeddings become misaligned with the current model state. This would invalidate the cached targets and require re-computing passage embeddings after every training step, which is computationally prohibitive. More importantly, SoftQE (Pimpalkhute et al., 2024) empirically demonstrated that freezing the passage encoder improves performance (Table 5 of the paper), because it keeps the embedding space stable and ensures cached teacher representations remain valid alignment targets.
+
+### Why initialise the student from the teacher?
+
+Starting the student from the teacher checkpoint means the student begins Phase 2 already knowing how to produce good retrieval embeddings from enriched queries. The distillation then teaches it to approximate this behaviour from raw queries alone. Starting from the original pre-trained base model (instead of the teacher) would mean the student must learn both retrieval and alignment from scratch simultaneously, which is harder.
+
+### Why use the mMARCO dev set for variant selection and NOT the test set?
+
+Using the test set to compare variants would contaminate it — it would no longer represent truly unseen data. Any time a decision is made based on test set performance, the test set effectively becomes part of the training process. Dev sets exist precisely to make modelling decisions without touching the test set.
+
+---
+
+## 13. Expected Results Structure
+
+### Dev set results (used for variant selection)
+
+```python
+# Expected ordering based on SoftQE findings (may differ in multilingual setting):
+# Variant 4 (warmup) >= Variant 3 (combined) > Variant 2 (cont-only) >> Variant 1 (dist-only)
+```
+
+### Test set results (final reported results)
+
+**Research Question 1 answer:** Variant 4 > Baseline 1 across all three languages, statistically significant difference expected for EN and DE; may be smaller or borderline for SK due to machine-translated training data.
+
+**Research Question 2 answer:** Variant 4 performance close to Baseline 3 on retrieval metrics; Variant 4 has substantially lower per-query latency than Baseline 3.
+
+**Sub-question 2 answer:** Deltas for EN and DE expected to be larger than for SK, reflecting lower pre-training coverage and machine-translated training data for Slovak.
+
+### Latency measurements (expected)
+
+| Configuration | Avg latency per query |
+|---|---|
+| Baseline 1 (naive) | ~X ms (encoder only) |
+| Baseline 2 / Variant 2 (cont-only) | ~X ms (encoder only) |
+| Variant 4 (proposed) | ~X ms (encoder only) |
+| Baseline 3 (runtime LLM) | ~X ms + LLM call time |
+
+LLM call time is expected to dominate Baseline 3's total latency.
+
+---
+
+## 14. Glossary
+
+| Term | Meaning |
+|---|---|
+| bi-encoder / dual-encoder | Architecture that encodes query and passage independently, producing two separate vectors compared by cosine similarity |
+| contrastive loss / InfoNCE | Loss function that brings query and positive passage vectors closer, while pushing query away from negative passage vectors |
+| distillation loss / MSE | Loss function measuring the distance between teacher and student embeddings; minimised to transfer knowledge |
+| alpha (α) | Scalar weighting parameter controlling the balance between distillation loss and contrastive loss |
+| teacher encoder | The Phase 1 fine-tuned model, frozen after training; provides embedding targets for the student |
+| student encoder | The Phase 2 model being trained; processes raw queries at inference time |
+| enriched query | Raw query concatenated with LLM-generated keywords; used as input to the teacher during Phase 1 and Phase 2 warm-up |
+| privileged information | The keyword lists — information available only during training, not at inference time (LUPI framework) |
+| FAISS | Facebook AI Similarity Search — library for fast approximate nearest-neighbour search over dense vectors |
+| MRR@10 | Mean Reciprocal Rank at rank 10 — measures how early the first relevant passage appears |
+| nDCG@10 | Normalised Discounted Cumulative Gain at rank 10 — measures ranking quality across the entire top 10 |
+| Recall@100 | Fraction of all relevant passages appearing in the top 100 results |
+| delta | The numeric difference between two metric values (e.g., Variant 4 nDCG@10 minus Baseline 1 nDCG@10) |
+| ablation study | Systematic comparison of model variants, each with one component removed or changed, to isolate contributions |
+| dev set | Development / validation set — used for hyperparameter tuning and variant selection during training |
+| test set | Held-out evaluation set — used exactly once for final reported results |
+| in-domain | Same distribution as training data (mMARCO) |
+| out-of-domain | Different distribution from training data (other benchmarks) — optional supplementary evaluation |
+| hard negatives | Non-relevant passages that are retrieved by a strong system but annotated as non-relevant; more challenging than random negatives |
+| SoftQE | Pimpalkhute et al. (2024) — the paper this thesis directly builds on; demonstrated LLM expansion distillation for English |
+
+---
+
+*This document provides full context for implementation. All design decisions are final unless explicitly marked as to be determined during practical work. The base model, dataset, evaluation protocol, and distillation objective are fixed. The specific LLM for keyword generation is determined at the start of practical work.*
