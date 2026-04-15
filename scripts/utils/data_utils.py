@@ -2,8 +2,8 @@
 Shared data utilities for loading mMARCO TSV files and writing JSONL output.
 
 Used by:
-    scripts/01_prepare_dataset.py  — builds EN and DE JSONL files
-    scripts/02_translate_slovak.py — builds SK JSONL files after translation
+    scripts/02_prepare_dataset.py  — builds EN and DE JSONL files
+    scripts/03_translate_slovak.py — builds SK JSONL files after translation
 """
 
 import json
@@ -12,10 +12,10 @@ from collections import defaultdict
 
 from tqdm import tqdm
 
-RAW_DIR   = os.path.join("data", "raw")
+RAW_DIR   = os.path.join("data", "subsampled")
 OUT_DIR   = os.path.join("data", "processed")
-TRIPLES   = os.path.join("data", "triples.train.ids.small.tsv")
-QRELS_DEV = os.path.join("data", "qrels.dev.tsv")
+TRIPLES   = os.path.join("data", "subsampled", "triples.train.ids.small.tsv")
+QRELS_DEV = os.path.join("data", "subsampled", "qrels.dev.tsv")
 
 
 # ---------------------------------------------------------------------------

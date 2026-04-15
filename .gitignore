@@ -5,11 +5,7 @@ venv/
 .env
 
 # ── Raw data (large TSV/binary files) ────────────────────────────────────────
-data/raw/
-data/processed/
-data/keywords/
-data/*.tsv
-data/*.png
+data/
 
 # ── Model checkpoints and indices ────────────────────────────────────────────
 models/

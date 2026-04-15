@@ -1,37 +1,44 @@
 """
-Translate the full English mMARCO dataset into Slovak, then build SK JSONL files.
+Translate the pooled English mMARCO passages and all queries into Slovak,
+then build SK JSONL training and evaluation files.
+
+Requires data/processed/passage_pool.json produced by 01_subsample_dataset.py.
 
 Step 1 — Translation (this script):
-    Translates all three English TSV files and writes Slovak equivalents to
-    data/raw/sk_<model>/, preserving original IDs so that the existing triples
-    and qrels files remain valid for Slovak without any changes.
+    Translates the pooled collection subset and all query files, writing
+    Slovak TSV equivalents to data/raw/sk_<model>/.  Original IDs are
+    preserved so that the existing triples and qrels files remain valid
+    for Slovak without any changes.
 
     Input:
-        data/raw/en/english_collection.tsv        8.8 M passages
-        data/raw/en/english_queries.train.tsv     808 K queries
-        data/raw/en/english_queries.dev.tsv       101 K queries
+        data/subsampled/en/english_collection.tsv     ~500 K–600 K passages (already filtered)
+        data/subsampled/en/english_queries.train.tsv  queries used in subsampled triples
+        data/subsampled/en/english_queries.dev.tsv    all dev queries (~101 K)
 
     Output (per model):
-        data/raw/sk_helsinki/   — Helsinki-NLP/opus-mt-en-sk
-        data/raw/sk_nllb/       — facebook/nllb-200-distilled-<size>
+        data/subsampled/sk_helsinki/   — Helsinki-NLP/opus-mt-en-sk
+        data/subsampled/sk_nllb/       — facebook/nllb-200-distilled-1.3B
 
 Step 2 — JSONL construction (reuses functions from utils/data_utils.py):
     After translation, builds the SK training and evaluation JSONL files
-    using the same logic as 01_prepare_dataset.py did for EN and DE.
+    using the same logic as 02_prepare_dataset.py did for EN and DE.
 
     Output:
         data/processed/train_sk_<model>.jsonl
         data/processed/dev_sk_<model>.jsonl
 
-Resumable: each TSV output file is written line-by-line. If the script is
-interrupted, re-running it counts already-written lines and continues from
-where it left off — no translation work is lost.
+Resumable: each TSV output file is written line-by-line.  If the script is
+interrupted, re-running it reads already-translated IDs from the output file
+and continues from where it left off — no translation work is lost.
+Because passages are filtered (not every input line is translated), resume
+is ID-based rather than line-number-based.
 
 After this script completes, upload the SK TSV files to Hugging Face.
 
 Usage:
-    python scripts/02_translate_slovak.py [--model helsinki|nllb-600m|nllb-1.3b]
+    python scripts/03_translate_slovak.py [--model helsinki|nllb-1.3b]
                                           [--batch-size 32] [--device cpu|cuda]
+                                          [--max-lines N]
 """
 
 import argparse
@@ -47,7 +54,6 @@ from transformers import (
     MarianTokenizer,
 )
 
-# Allow imports from the scripts/ directory when run from the project root.
 sys.path.insert(0, os.path.dirname(__file__))
 
 from utils.data_utils import (
@@ -60,25 +66,29 @@ from utils.data_utils import (
 )
 
 # ---------------------------------------------------------------------------
+# Paths
+# ---------------------------------------------------------------------------
+
+EN_DIR = os.path.join("data", "subsampled", "en")
+
+# ---------------------------------------------------------------------------
 # Model registry
 # ---------------------------------------------------------------------------
 
 MODELS = {
     "helsinki":  "Helsinki-NLP/opus-mt-en-sk",
-    "nllb-600m": "facebook/nllb-200-distilled-600M",
     "nllb-1.3b": "facebook/nllb-200-distilled-1.3B",
 }
 
-# NLLB language code for Slovak (Latin script)
 NLLB_SK_CODE = "slk_Latn"
 
-EN_DIR = os.path.join("data", "raw", "en")
-
-# (source filename, output filename, known line count for the progress bar)
+# (source filename, progress-bar total)
+# Totals are approximate upper bounds used only for the tqdm progress bar;
+# actual line counts depend on subsampling parameters chosen in 01.
 FILES = [
-    ("english_collection.tsv",    "slovak_collection.tsv",    8_841_823),
-    ("english_queries.train.tsv", "slovak_queries.train.tsv",   808_731),
-    ("english_queries.dev.tsv",   "slovak_queries.dev.tsv",     101_093),
+    ("english_collection.tsv",    None),
+    ("english_queries.train.tsv", None),
+    ("english_queries.dev.tsv",   None),
 ]
 
 
@@ -122,7 +132,7 @@ class NLLBTranslator:
         )
         self.model = AutoModelForSeq2SeqLM.from_pretrained(model_name).to(device)
         self.model.eval()
-        self.tgt_lang_id = self.tokenizer.lang_code_to_id[NLLB_SK_CODE]
+        self.tgt_lang_id = self.tokenizer.convert_tokens_to_ids(NLLB_SK_CODE)
 
     def translate_batch(self, texts: list[str]) -> list[str]:
         tokens = self.tokenizer(
@@ -150,47 +160,76 @@ def build_translator(model_key: str, device: str, batch_size: int):
 
 
 # ---------------------------------------------------------------------------
-# Resumable TSV translation
+# Resumable, filterable TSV translation
 # ---------------------------------------------------------------------------
 
-def count_lines(path: str) -> int:
-    """Count lines in an existing file without loading it into memory."""
-    count = 0
-    with open(path, encoding="utf-8") as f:
-        for _ in f:
-            count += 1
-    return count
+def read_translated_ids(sk_path: str) -> set[str]:
+    """Return the set of IDs already present in an (incomplete) output file."""
+    translated: set[str] = set()
+    with open(sk_path, encoding="utf-8") as f:
+        for line in f:
+            parts = line.rstrip("\n").split("\t", 1)
+            if parts:
+                translated.add(parts[0])
+    return translated
 
 
 def translate_tsv(
     en_path: str,
     sk_path: str,
-    total_lines: int,
     translator,
+    allowed_ids: set[str] | None = None,
     max_lines: int | None = None,
 ) -> None:
-    """Translate en_path → sk_path, resuming from the last completed line.
+    """Translate en_path → sk_path, optionally filtering to allowed_ids.
 
-    Output format matches the input: original_id \\t translated_text
+    Parameters
+    ----------
+    en_path:     Source English TSV (id \\t text).
+    sk_path:     Destination Slovak TSV (id \\t translated_text).
+    translator:  HelsinkiTranslator or NLLBTranslator instance.
+    allowed_ids: If provided, only lines whose ID is in this set are
+                 translated.  Lines with other IDs are silently skipped.
+                 Used for the collection file to translate only pooled passages.
+                 Pass None to translate every line (used for query files).
+    max_lines:   Translate at most this many lines.  Useful for smoke-testing.
 
-    If max_lines is set, only that many lines are translated (useful for
-    smoke-testing the pipeline before committing to a full run).
+    Resume behaviour
+    ----------------
+    When allowed_ids is provided the output line count no longer matches the
+    input line count, so resume cannot use sequential line skipping.  Instead,
+    the function reads the IDs already present in sk_path and skips them while
+    streaming the input.  This adds one cheap O(n_done) read on resume but
+    keeps the implementation correct for filtered files.
     """
-    effective_total = min(total_lines, max_lines) if max_lines else total_lines
+    effective_total = len(allowed_ids) if allowed_ids is not None else None
+    if max_lines is not None:
+        effective_total = (
+            min(effective_total, max_lines) if effective_total is not None
+            else max_lines
+        )
 
-    already_done = 0
+    # Determine what has already been translated (ID-based resume).
+    already_translated: set[str] = set()
     if os.path.exists(sk_path):
-        already_done = count_lines(sk_path)
-        if already_done >= effective_total:
-            print(f"  Already complete ({already_done:,} lines). Skipping.")
+        already_translated = read_translated_ids(sk_path)
+        n_done = len(already_translated)
+        if effective_total is not None and n_done >= effective_total:
+            print(f"  Already complete ({n_done:,} lines). Skipping.")
             return
-        print(f"  Resuming from line {already_done:,} of {effective_total:,}.")
+        if n_done:
+            print(f"  Resuming: {n_done:,} IDs already translated.")
+
+    lines_written = len(already_translated)
 
     with open(en_path, encoding="utf-8") as fin, \
-         open(sk_path, "a", encoding="utf-8") as fout:
-
-        for _ in range(already_done):
-            next(fin)
+         open(sk_path, "a", encoding="utf-8") as fout, \
+         tqdm(
+             desc=f"  Translating {os.path.basename(en_path)}",
+             unit="lines",
+             initial=lines_written,
+             total=effective_total,
+         ) as pbar:
 
         batch_ids:   list[str] = []
         batch_texts: list[str] = []
@@ -198,34 +237,37 @@ def translate_tsv(
         def flush() -> None:
             if not batch_texts:
                 return
+            n = len(batch_texts)
             translated = translator.translate_batch(batch_texts)
             for tid, text in zip(batch_ids, translated):
                 fout.write(f"{tid}\t{text}\n")
             fout.flush()
+            pbar.update(n)
             batch_ids.clear()
             batch_texts.clear()
 
-        lines_written = already_done
-        for line in tqdm(
-            fin,
-            desc=f"  Translating {os.path.basename(en_path)}",
-            unit="lines",
-            initial=already_done,
-            total=effective_total,
-        ):
-            if max_lines and lines_written >= max_lines:
+        for line in fin:
+            if max_lines is not None and lines_written >= max_lines:
                 break
-            parts = line.rstrip("\n").split("\t")
+
+            parts = line.rstrip("\n").split("\t", 1)
             if len(parts) < 2:
                 continue
-            batch_ids.append(parts[0])
-            batch_texts.append(parts[1])
+            pid, text = parts[0], parts[1]
+
+            if allowed_ids is not None and pid not in allowed_ids:
+                continue  # not in pool — skip
+            if pid in already_translated:
+                continue  # already done — skip (resume)
+
+            batch_ids.append(pid)
+            batch_texts.append(text)
             lines_written += 1
 
             if len(batch_texts) >= translator.batch_size:
                 flush()
 
-        flush()  # handle the last partial batch
+        flush()  # final partial batch
 
     print(f"  Done → {sk_path}")
 
@@ -236,7 +278,10 @@ def translate_tsv(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Translate full English mMARCO dataset to Slovak, then build SK JSONL."
+        description=(
+            "Translate pooled English mMARCO passages and all queries to Slovak, "
+            "then build SK JSONL files."
+        )
     )
     parser.add_argument(
         "--model",
@@ -246,7 +291,6 @@ def main():
         help=(
             "Translation model to use. "
             "'helsinki' = Helsinki-NLP/opus-mt-en-sk, "
-            "'nllb-600m' = facebook/nllb-200-distilled-600M, "
             "'nllb-1.3b' = facebook/nllb-200-distilled-1.3B. "
             "(default: helsinki)"
         ),
@@ -270,7 +314,7 @@ def main():
         default=None,
         metavar="N",
         help=(
-            "Translate only the first N lines of each file. "
+            "Translate at most N lines per file. "
             "Useful for a quick smoke-test before a full run (e.g. --max-lines 100)."
         ),
     )
@@ -278,25 +322,30 @@ def main():
         "--max-train-rows",
         type=int,
         default=None,
-        help="Limit number of training triples when building SK JSONL (default: all ~39.8 M).",
+        help="Limit number of training triples when building SK JSONL (default: all).",
     )
     args = parser.parse_args()
-
-    # Model-specific output directory, e.g. data/raw/sk_helsinki/ or data/raw/sk_nllb_600m/
-    sk_dir = os.path.join("data", "raw", f"sk_{args.model.replace('-', '_')}")
-    os.makedirs(sk_dir, exist_ok=True)
-
-    print(f"Model   : {MODELS[args.model]}")
-    print(f"Output  : {os.path.abspath(sk_dir)}/")
-    if args.max_lines:
-        print(f"*** SMOKE-TEST MODE: translating only the first {args.max_lines:,} lines per file ***")
 
     # ------------------------------------------------------------------
     # Step 1 — Translate EN TSV files → SK TSV files
     # ------------------------------------------------------------------
+    lang_tag    = f"sk_{args.model.replace('-', '_')}"
+    lang_prefix = f"slovak_{args.model.replace('-', '_')}"
+
+    sk_dir = os.path.join("data", "subsampled", lang_tag)
+    os.makedirs(sk_dir, exist_ok=True)
+
+    print(f"\nModel  : {MODELS[args.model]}")
+    print(f"Output : {os.path.abspath(sk_dir)}/")
+    if args.max_lines:
+        print(f"*** SMOKE-TEST MODE: at most {args.max_lines:,} lines per file ***")
+
     translator = build_translator(args.model, args.device, args.batch_size)
 
-    for en_file, sk_file, total in FILES:
+    for en_file, _ in FILES:
+        # Derive the SK filename from lang_prefix so it matches what data_utils expects,
+        # e.g. english_collection.tsv → slovak_helsinki_collection.tsv
+        sk_file = en_file.replace("english_", f"{lang_prefix}_")
         en_path = os.path.join(EN_DIR, en_file)
         sk_path = os.path.join(sk_dir, sk_file)
 
@@ -308,7 +357,15 @@ def main():
             print(f"  [SKIP] {en_path} not found.")
             continue
 
-        translate_tsv(en_path, sk_path, total, translator, max_lines=args.max_lines)
+        # The collection is already filtered by 01_subsample_dataset.py,
+        # so all files are translated in full (no ID filtering needed here).
+        translate_tsv(
+            en_path,
+            sk_path,
+            translator,
+            allowed_ids=None,
+            max_lines=args.max_lines,
+        )
 
     print(f"\nTranslation complete. Slovak TSV files are in: {os.path.abspath(sk_dir)}/")
     print("Remember to upload them to Hugging Face before continuing.\n")
@@ -324,11 +381,6 @@ def main():
     print("\nReading dev qrels ...")
     qrels = read_qrels(QRELS_DEV)
     print(f"  {len(qrels):,} dev queries with relevance labels.")
-
-    # Language tag includes the model variant so both runs can coexist in
-    # data/processed/, e.g. train_sk_helsinki.jsonl / train_sk_nllb_600m.jsonl
-    lang_tag    = f"sk_{args.model.replace('-', '_')}"
-    lang_prefix = f"slovak_{args.model.replace('-', '_')}"
 
     print(f"\n{'='*60}")
     print(f" Language: SK  ({args.model})")

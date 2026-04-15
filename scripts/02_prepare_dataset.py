@@ -7,11 +7,11 @@ language / split using shared utilities from scripts/utils/data_utils.py.
     data/processed/train_en.jsonl    data/processed/dev_en.jsonl
     data/processed/train_de.jsonl    data/processed/dev_de.jsonl
 
-Slovak JSONL files are produced at the end of 02_translate_slovak.py,
+Slovak JSONL files are produced at the end of 03_translate_slovak.py,
 which reuses the same functions from data_utils.
 
 Usage:
-    python scripts/01_prepare_dataset.py [--max-train-rows N]
+    python scripts/02_prepare_dataset.py [--max-train-rows N]
 """
 
 import argparse

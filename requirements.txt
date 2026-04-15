@@ -23,3 +23,5 @@ matplotlib==3.8.0
 
 # ── Utilities ────────────────────────────────────────────────────────────────
 tqdm==4.66.0
+sentencepiece==0.2.0        # required by MarianTokenizer (Helsinki) and NLLB tokenizer
+sacremoses==0.1.1           # recommended by MarianTokenizer for text pre/post-processing
