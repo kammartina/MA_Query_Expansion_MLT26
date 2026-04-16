@@ -39,6 +39,8 @@ Usage:
     python scripts/03_translate_slovak.py [--model helsinki|nllb-1.3b]
                                           [--batch-size 32] [--device cpu|cuda]
                                           [--max-lines N]
+    
+    CUDA_VISIBLE_DEVICES=2 python scripts/03_translate_slovak.py --model nllb-1.3b --batch-size 64 --device cuda 2>&1 | tee -a logs/nllb.1.3b_translation.log
 """
 
 import argparse

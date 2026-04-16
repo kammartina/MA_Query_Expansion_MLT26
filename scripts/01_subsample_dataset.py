@@ -67,30 +67,52 @@ LANGUAGES = {
 # Step 1 — triples
 # ---------------------------------------------------------------------------
 
-def subsample_triples(max_rows: int | None, seed: int) -> tuple[set[str], set[str]]:
+def load_collection_ids(lang_code: str, lang_name: str) -> set[str]:
+    """Return the set of passage IDs present in a raw collection file."""
+    path = os.path.join(RAW_DIR, lang_code, f"{lang_name}_collection.tsv")
+    ids: set[str] = set()
+    if not os.path.exists(path):
+        print(f"  [WARN] {path} not found — skipping ID filter for {lang_code}.")
+        return ids
+    with open(path, encoding="utf-8") as f:
+        for line in tqdm(f, desc=f"Loading {lang_code} passage IDs", unit="lines"):
+            pid = line.split("\t", 1)[0]
+            ids.add(pid)
+    print(f"  {len(ids):,} passage IDs loaded from {lang_code} collection.")
+    return ids
+
+
+def subsample_triples(
+    max_rows: int | None, seed: int, valid_pids: set[str] | None = None
+) -> tuple[set[str], set[str]]:
     """Randomly sample max_rows triples and return (query_ids, passage_ids) seen.
 
-    Uses reservoir sampling (Algorithm R) to draw a uniform random sample in a
-    single pass without loading the full 39.8 M-row file into memory.  This
-    ensures the sampled triples cover the full range of topics in the dataset
-    rather than just those that appear at the top of the file.
+    Uses reservoir sampling (Algorithm R) over only the valid triples (those
+    whose positive and negative passage IDs both exist in valid_pids).  This
+    guarantees every selected triple is fully usable for training.
     """
     src = RAW_TRIPLES
     dst = os.path.join(OUT_DIR, os.path.basename(src))
     rng = random.Random(seed)
 
     reservoir: list[str] = []
+    valid_seen = 0
     with open(src, encoding="utf-8") as f:
-        for i, line in enumerate(tqdm(f, desc="Sampling triples", unit="rows")):
+        for line in tqdm(f, desc="Sampling triples", unit="rows"):
             parts = line.rstrip("\n").split("\t")
             if len(parts) < 3:
                 continue
+            if valid_pids is not None and (
+                parts[1] not in valid_pids or parts[2] not in valid_pids
+            ):
+                continue  # skip triples with missing passages
             if max_rows is None or len(reservoir) < max_rows:
                 reservoir.append(line)
             else:
-                j = rng.randint(0, i)
+                j = rng.randint(0, valid_seen)
                 if j < max_rows:
                     reservoir[j] = line
+            valid_seen += 1
 
     query_ids:   set[str] = set()
     passage_ids: set[str] = set()
@@ -113,41 +135,54 @@ def subsample_triples(max_rows: int | None, seed: int) -> tuple[set[str], set[st
 # Step 2 — qrels
 # ---------------------------------------------------------------------------
 
-def copy_qrels() -> set[str]:
-    """Copy qrels files unchanged and return passage IDs referenced."""
+def copy_qrels(valid_pids: set[str] | None = None) -> tuple[set[str], set[str]]:
+    """Filter qrels to passages present in valid_pids; return (passage_ids, query_ids)."""
     passage_ids: set[str] = set()
+    query_ids:   set[str] = set()
 
     for src in [RAW_QRELS_DEV, RAW_QRELS_SMALL]:
         if not os.path.exists(src):
             print(f"  [SKIP] {src} not found.")
             continue
         dst = os.path.join(OUT_DIR, os.path.basename(src))
-        shutil.copy2(src, dst)
-        print(f"Copied {src} → {dst}")
 
-        with open(dst, encoding="utf-8") as f:
-            for line in f:
+        kept = 0
+        skipped = 0
+        with open(src, encoding="utf-8") as fin, open(dst, "w", encoding="utf-8") as fout:
+            for line in fin:
                 parts = line.rstrip("\n").split("\t")
-                if len(parts) >= 3:
-                    passage_ids.add(parts[2])
+                if len(parts) < 3:
+                    continue
+                pid = parts[2]
+                if valid_pids is not None and pid not in valid_pids:
+                    skipped += 1
+                    continue
+                fout.write(line)
+                passage_ids.add(pid)
+                query_ids.add(parts[0])
+                kept += 1
+
+        print(f"Filtered {src} → {dst}  (kept {kept:,}, skipped {skipped:,})")
 
     print(f"  {len(passage_ids):,} unique passage IDs from qrels")
-    return passage_ids
+    print(f"  {len(query_ids):,} unique dev query IDs with a relevant passage")
+    return passage_ids, query_ids
 
 
 # ---------------------------------------------------------------------------
 # Step 3 — query files
 # ---------------------------------------------------------------------------
 
-def filter_queries(lang_code: str, lang_name: str, train_qids: set[str]) -> None:
+def filter_queries(
+    lang_code: str, lang_name: str, train_qids: set[str], dev_qids: set[str] | None = None
+) -> None:
     """Write subsampled query TSVs containing only the needed query IDs."""
     lang_out = os.path.join(OUT_DIR, lang_code)
     os.makedirs(lang_out, exist_ok=True)
 
-    # Training queries — only those referenced by subsampled triples
     for split, allowed_ids in [
         ("train", train_qids),
-        ("dev",   None),           # keep all dev queries for full evaluation
+        ("dev",   dev_qids),   # only queries whose relevant passage is in the corpus
     ]:
         src = os.path.join(RAW_DIR, lang_code, f"{lang_name}_queries.{split}.tsv")
         dst = os.path.join(lang_out, f"{lang_name}_queries.{split}.tsv")
@@ -247,13 +282,21 @@ def main():
     for lang_code in LANGUAGES:
         os.makedirs(os.path.join(OUT_DIR, lang_code), exist_ok=True)
 
-    # 1. Triples
-    print(f"\n{'='*60}\n Triples\n{'='*60}")
-    train_qids, train_pids = subsample_triples(args.max_train_rows, args.seed)
+    # 1. Triples — pre-load passage IDs so only fully usable triples are kept
+    print(f"\n{'='*60}\n Loading passage ID sets for triple filtering\n{'='*60}")
+    valid_pids: set[str] | None = None
+    for lang_code, lang_name in LANGUAGES.items():
+        ids = load_collection_ids(lang_code, lang_name)
+        if ids:
+            valid_pids = ids if valid_pids is None else valid_pids & ids
+    print(f"  {len(valid_pids):,} passage IDs present in all language collections.")
 
-    # 2. Qrels (copied unchanged; collect passage IDs for the collection)
+    print(f"\n{'='*60}\n Triples\n{'='*60}")
+    train_qids, train_pids = subsample_triples(args.max_train_rows, args.seed, valid_pids)
+
+    # 2. Qrels — filtered to passages that exist in the raw collections
     print(f"\n{'='*60}\n Qrels\n{'='*60}")
-    qrel_pids = copy_qrels()
+    qrel_pids, dev_qids = copy_qrels(valid_pids)
 
     # Passages that must be in the collection regardless of distractors
     required_pids = train_pids | qrel_pids
@@ -261,7 +304,7 @@ def main():
     # 3. Query files
     print(f"\n{'='*60}\n Query files\n{'='*60}")
     for lang_code, lang_name in LANGUAGES.items():
-        filter_queries(lang_code, lang_name, train_qids)
+        filter_queries(lang_code, lang_name, train_qids, dev_qids)
 
     # 4. Collection files
     print(f"\n{'='*60}\n Collections\n{'='*60}")
@@ -274,6 +317,7 @@ def main():
         "n_distractors":         args.n_distractors,
         "seed":                  args.seed,
         "n_train_queries":       len(train_qids),
+        "n_dev_queries":         len(dev_qids),
         "n_required_passages":   len(required_pids),
     }
     meta_path = os.path.join(OUT_DIR, "metadata.json")
