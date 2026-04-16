@@ -63,4 +63,12 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from codecarbon import EmissionsTracker
+
+    with EmissionsTracker(
+        project_name="02_prepare_dataset",
+        output_dir="logs/",
+        output_file="emissions.csv",
+        log_level="warning",
+    ):
+        main()
