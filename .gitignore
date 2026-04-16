@@ -4,8 +4,6 @@ env/
 venv/
 .env
 
-# ── Raw data (large TSV/binary files) ────────────────────────────────────────
-data/
 
 # ── Model checkpoints and indices ────────────────────────────────────────────
 models/
