@@ -28,3 +28,6 @@ sacremoses==0.1.1           # recommended by MarianTokenizer for text pre/post-p
 
 # ── Carbon tracking ──────────────────────────────────────────────────────────
 codecarbon==2.4.1           # tracks CPU/GPU/RAM energy and reports kg CO₂eq per run
+
+# ── Data & experiment versioning ─────────────────────────────────────────────
+dvc==3.67.1                 # version large data files, define pipeline stages, compare experiment metrics
