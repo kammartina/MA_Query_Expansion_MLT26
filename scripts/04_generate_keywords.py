@@ -67,9 +67,9 @@ SYSTEM_PROMPT = (
 )
 
 USER_TEMPLATE = (
-    "List 5 to 10 keywords and key phrases that a highly relevant document "
-    "would contain for the following search query. "
-    "Respond with the keywords only, separated by commas.\n\n"
+    "Generate between 5 and 10 keywords (no more than 10, no fewer than 5) that a highly relevant document would contain for the following search query. "
+    "Include synonyms and key phrases. "
+    "Output ONLY the keywords separated by commas.\n\n"
     "Query: {query}"
 )
 
@@ -109,11 +109,13 @@ _STRIP_PREFIXES = (
 )
 
 
-def parse_keywords(raw: str) -> list[str]:
+def parse_keywords(raw: str, truncated: bool = False) -> list[str]:
     """Return a clean list of keywords from raw model output.
 
     Strips common preambles some models prepend, takes only the first line
     (discarding any follow-up explanation), then splits on commas.
+    If the output was cut off at max_new_tokens, the last entry is dropped
+    because it may be a partial keyword.
     """
     text = raw.strip()
     for prefix in _STRIP_PREFIXES:
@@ -122,7 +124,10 @@ def parse_keywords(raw: str) -> list[str]:
             break
     text = text.split("\n")[0]
     keywords = [kw.strip(" .,;:-–") for kw in text.split(",")]
-    return [kw for kw in keywords if kw]
+    keywords = [kw for kw in keywords if kw]
+    if truncated and keywords:
+        keywords = keywords[:-1]
+    return keywords[:10]
 
 
 # ---------------------------------------------------------------------------
@@ -181,8 +186,12 @@ def generate_batch(
     tokenizer,
     device: str,
     max_new_tokens: int = 80,
-) -> list[str]:
-    """Run greedy decoding on a batch of prompts and return new tokens only."""
+) -> tuple[list[str], list[bool]]:
+    """Run greedy decoding on a batch of prompts.
+
+    Returns (decoded_texts, truncated_flags) where truncated_flags[i] is True
+    if generation hit max_new_tokens without emitting an EOS token.
+    """
     inputs = tokenizer(
         prompts,
         return_tensors="pt",
@@ -202,7 +211,12 @@ def generate_batch(
         )
 
     new_ids = output_ids[:, prompt_len:]
-    return tokenizer.batch_decode(new_ids, skip_special_tokens=True)
+    eos_id = tokenizer.eos_token_id
+    truncated = [
+        int(new_ids[i, -1]) != eos_id and new_ids.shape[1] == max_new_tokens
+        for i in range(new_ids.shape[0])
+    ]
+    return tokenizer.batch_decode(new_ids, skip_special_tokens=True), truncated
 
 
 # ---------------------------------------------------------------------------
@@ -317,10 +331,10 @@ def main():
                 queries = [b[1] for b in batch]
 
                 prompts     = [build_prompt(q, tokenizer) for q in queries]
-                raw_outputs = generate_batch(prompts, model, tokenizer, args.device)
+                raw_outputs, truncated_flags = generate_batch(prompts, model, tokenizer, args.device)
 
-                for qid, query, raw in zip(qids, queries, raw_outputs):
-                    keywords = parse_keywords(raw)
+                for qid, query, raw, truncated in zip(qids, queries, raw_outputs, truncated_flags):
+                    keywords = parse_keywords(raw, truncated)
                     record = {
                         "query_id": qid,
                         "query":    query,
@@ -337,12 +351,17 @@ def main():
 
 
 if __name__ == "__main__":
+    import os
     from codecarbon import EmissionsTracker
+
+    _visible = os.environ.get("CUDA_VISIBLE_DEVICES")
+    _gpu_ids = [int(x) for x in _visible.split(",")] if _visible else [0]
 
     with EmissionsTracker(
         project_name="04_generate_keywords",
         output_dir="logs/",
         output_file="emissions.csv",
         log_level="warning",
+        gpu_ids=_gpu_ids,
     ):
         main()
