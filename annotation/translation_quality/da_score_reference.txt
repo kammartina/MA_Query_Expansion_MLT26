@@ -1,0 +1,6 @@
+Range	    Interpretation
+0–10	    Completely incorrect / nonsensical
+~40	        Some meaning conveyed but major errors
+~60	        Most meaning conveyed, minor errors
+~80–90	    Mostly accurate, near-fluent
+100	        Perfect translation

@@ -1,0 +1,43 @@
+Direct Assessment (DA) — Annotation Guidelines
+Based on Graham et al. (2017)
+
+Task
+----
+You are evaluating the quality of machine translations from English into Slovak.
+For each item you will see:
+  - The original English text (query or document passage)
+  - The Slovak machine translation produced by one system
+
+Your task is to assign a score from 0 to 100 reflecting how well the Slovak translation
+expresses the meaning of the English original.
+
+Score Scale
+-----------
+ 0–10   Nonsensical or completely wrong — the translation bears no relation to the source.
+11–29   Very poor — major meaning errors, large parts untranslated or wrong.
+30–49   Poor — the gist is partially conveyed but with significant errors.
+50–69   Adequate — the core meaning is present but with noticeable errors or omissions.
+70–84   Good — the meaning is correctly conveyed with minor errors only.
+85–100  Excellent — the translation is accurate and reads naturally in Slovak.
+
+Instructions
+------------
+1. Read the English source carefully.
+2. Read the Slovak translation without looking back at the source.
+3. Re-read the Slovak translation while comparing it to the English source.
+4. Assign a score from 0 to 100.
+5. Do not assign round numbers (0, 50, 100) unless the case is truly extreme.
+6. Rate each item independently — do not adjust scores based on previously rated items.
+7. Do not look up words or use translation tools during annotation.
+
+What to focus on
+----------------
+- Adequacy: does the Slovak text convey the same meaning as the English original?
+- Fluency: does the Slovak text read naturally, with correct grammar and word choice?
+- Errors to penalise: mistranslated terms, missing content, wrong word forms,
+  unnatural phrasing, calques from English that do not exist in Slovak.
+
+What to ignore
+--------------
+- Stylistic preferences when the meaning is preserved.
+- Minor punctuation differences that do not affect meaning.

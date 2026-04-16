@@ -1,0 +1,340 @@
+
+"""
+Generate topic keywords for mMARCO training queries using an instruction-tuned LLM.
+
+Keywords are generated in the same language as the query (EN→EN, DE→DE, SK→SK).
+Each unique training query gets a list of 5–10 keywords that a relevant document
+would contain. This is a one-time offline operation; results are stored as JSONL.
+
+Input:
+    data/processed/train_en.jsonl            (EN)
+    data/processed/train_de.jsonl            (DE)
+    data/processed/train_sk_nllb_1.3b.jsonl  (SK)
+
+Output:
+    data/keywords/keywords_{lang}_{model}.jsonl
+    Each line: {"query_id": ..., "query": ..., "language": ..., "keywords": [...]}
+
+Resumable: on startup, already-completed query_ids are read from the output file
+and skipped.  The output file is written line-by-line so an interrupted run loses
+at most one batch.
+
+Usage:
+    python scripts/04_generate_keywords.py --lang en --model mistral
+    python scripts/04_generate_keywords.py --lang de --model eurollm --device cuda
+    python scripts/04_generate_keywords.py --lang sk --model mistral --max-queries 100
+"""
+
+import argparse
+import json
+import os
+import sys
+
+import torch
+from tqdm import tqdm
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+# ---------------------------------------------------------------------------
+# Registry
+# ---------------------------------------------------------------------------
+
+MODELS = {
+    "mistral": "mistralai/Mistral-7B-Instruct-v0.3",
+    "eurollm": "utter-project/EuroLLM-9B-Instruct",
+}
+
+
+def get_input_path(lang: str) -> str:
+    if lang == "sk":
+        return os.path.join("data", "processed", "train_sk_nllb_1.3b.jsonl")
+    return os.path.join("data", "processed", f"train_{lang}.jsonl")
+
+
+def get_output_path(lang: str, model_key: str) -> str:
+    out_dir = os.path.join("data", "keywords")
+    os.makedirs(out_dir, exist_ok=True)
+    return os.path.join(out_dir, f"keywords_{lang}_{model_key}.jsonl")
+
+
+# ---------------------------------------------------------------------------
+# Prompt
+# ---------------------------------------------------------------------------
+
+SYSTEM_PROMPT = (
+    "You are a search assistant specialised in information retrieval. "
+    "Your responses consist solely of comma-separated keyword lists — "
+    "no explanations, no numbering, no extra text."
+)
+
+USER_TEMPLATE = (
+    "List 5 to 10 keywords and key phrases that a highly relevant document "
+    "would contain for the following search query. "
+    "Respond with the keywords only, separated by commas.\n\n"
+    "Query: {query}"
+)
+
+
+def build_prompt(query: str, tokenizer) -> str:
+    """Format the query as a chat prompt using the model's template.
+
+    Falls back to merging the system prompt into the user turn for models
+    that do not support the system role.
+    """
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user",   "content": USER_TEMPLATE.format(query=query)},
+    ]
+    try:
+        return tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True
+        )
+    except Exception:
+        messages_fallback = [
+            {"role": "user", "content": f"{SYSTEM_PROMPT}\n\n{USER_TEMPLATE.format(query=query)}"}
+        ]
+        return tokenizer.apply_chat_template(
+            messages_fallback, tokenize=False, add_generation_prompt=True
+        )
+
+
+# ---------------------------------------------------------------------------
+# Output parsing
+# ---------------------------------------------------------------------------
+
+_STRIP_PREFIXES = (
+    "Keywords:", "keywords:",
+    "Key terms:", "key terms:",
+    "Schlüsselwörter:", "schlüsselwörter:",
+    "Kľúčové slová:", "kľúčové slová:",
+)
+
+
+def parse_keywords(raw: str) -> list[str]:
+    """Return a clean list of keywords from raw model output.
+
+    Strips common preambles some models prepend, takes only the first line
+    (discarding any follow-up explanation), then splits on commas.
+    """
+    text = raw.strip()
+    for prefix in _STRIP_PREFIXES:
+        if text.lower().startswith(prefix.lower()):
+            text = text[len(prefix):].strip()
+            break
+    text = text.split("\n")[0]
+    keywords = [kw.strip(" .,;:-–") for kw in text.split(",")]
+    return [kw for kw in keywords if kw]
+
+
+# ---------------------------------------------------------------------------
+# Resume helpers
+# ---------------------------------------------------------------------------
+
+def read_completed_ids(output_path: str) -> set[str]:
+    """Return the set of query_ids already present in the output file."""
+    completed: set[str] = set()
+    if not os.path.exists(output_path):
+        return completed
+    with open(output_path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                completed.add(json.loads(line)["query_id"])
+            except (json.JSONDecodeError, KeyError):
+                pass
+    return completed
+
+
+# ---------------------------------------------------------------------------
+# Query loading
+# ---------------------------------------------------------------------------
+
+def load_unique_queries(input_path: str) -> list[tuple[str, str]]:
+    """Return [(query_id, query_text)] with duplicates removed (first occurrence kept).
+
+    Training JSONL files contain one triplet per line, so the same query_id
+    appears multiple times.  Keywords need to be generated only once per query.
+    """
+    seen: set[str] = set()
+    queries: list[tuple[str, str]] = []
+    with open(input_path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            item = json.loads(line)
+            qid = item["query_id"]
+            if qid not in seen:
+                seen.add(qid)
+                queries.append((qid, item["query"]))
+    return queries
+
+
+# ---------------------------------------------------------------------------
+# Batch generation
+# ---------------------------------------------------------------------------
+
+def generate_batch(
+    prompts: list[str],
+    model,
+    tokenizer,
+    device: str,
+    max_new_tokens: int = 80,
+) -> list[str]:
+    """Run greedy decoding on a batch of prompts and return new tokens only."""
+    inputs = tokenizer(
+        prompts,
+        return_tensors="pt",
+        padding=True,
+        truncation=True,
+        max_length=1024,
+    ).to(device)
+
+    prompt_len = inputs["input_ids"].shape[1]
+
+    with torch.no_grad():
+        output_ids = model.generate(
+            **inputs,
+            max_new_tokens=max_new_tokens,
+            do_sample=False,
+            pad_token_id=tokenizer.eos_token_id,
+        )
+
+    new_ids = output_ids[:, prompt_len:]
+    return tokenizer.batch_decode(new_ids, skip_special_tokens=True)
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=(
+            "Generate topic keywords for mMARCO training queries using an "
+            "instruction-tuned LLM.  Keywords are produced in the same language "
+            "as each query and stored as a JSONL keyword map."
+        )
+    )
+    parser.add_argument(
+        "--lang",
+        required=True,
+        choices=["en", "de", "sk"],
+        help="Language of the queries to process.",
+    )
+    parser.add_argument(
+        "--model",
+        required=True,
+        choices=list(MODELS.keys()),
+        help=(
+            "'mistral' = mistralai/Mistral-7B-Instruct-v0.3, "
+            "'eurollm' = utter-project/EuroLLM-9B-Instruct."
+        ),
+    )
+    parser.add_argument(
+        "--device",
+        default="cuda",
+        choices=["cpu", "cuda"],
+        help="Torch device (default: cuda).",
+    )
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=8,
+        help="Number of queries per generation batch (default: 8).",
+    )
+    parser.add_argument(
+        "--max-queries",
+        type=int,
+        default=None,
+        metavar="N",
+        help=(
+            "Process at most N queries.  "
+            "Use for smoke-testing before a full run (e.g. --max-queries 100)."
+        ),
+    )
+    args = parser.parse_args()
+
+    input_path  = get_input_path(args.lang)
+    output_path = get_output_path(args.lang, args.model)
+    model_name  = MODELS[args.model]
+
+    if not os.path.exists(input_path):
+        print(f"[ERROR] Input file not found: {input_path}", file=sys.stderr)
+        sys.exit(1)
+
+    # ------------------------------------------------------------------
+    # Load queries, apply resume and limit
+    # ------------------------------------------------------------------
+    print(f"Loading queries from {input_path} ...")
+    all_queries = load_unique_queries(input_path)
+    print(f"  {len(all_queries):,} unique queries found.")
+
+    completed_ids = read_completed_ids(output_path)
+    if completed_ids:
+        print(f"  Resuming: {len(completed_ids):,} queries already completed.")
+
+    pending = [(qid, q) for qid, q in all_queries if qid not in completed_ids]
+
+    if args.max_queries is not None:
+        pending = pending[: args.max_queries]
+        print(f"  *** SMOKE-TEST MODE: processing at most {args.max_queries} queries ***")
+
+    if not pending:
+        print("Nothing to do.")
+        return
+
+    print(f"  Queries to generate: {len(pending):,}")
+
+    # ------------------------------------------------------------------
+    # Load model and tokenizer
+    # ------------------------------------------------------------------
+    print(f"\nLoading '{model_name}' on {args.device} ...")
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    tokenizer.padding_side = "left"
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+
+    dtype = torch.float16 if args.device == "cuda" else torch.float32
+    model = AutoModelForCausalLM.from_pretrained(
+        model_name,
+        torch_dtype=dtype,
+        device_map=args.device,
+    )
+    model.eval()
+    print("  Model loaded.\n")
+
+    # ------------------------------------------------------------------
+    # Generate keywords
+    # ------------------------------------------------------------------
+    n_written = 0
+    with open(output_path, "a", encoding="utf-8") as fout:
+        with tqdm(total=len(pending), unit="queries", desc="Generating keywords") as pbar:
+            for i in range(0, len(pending), args.batch_size):
+                batch   = pending[i : i + args.batch_size]
+                qids    = [b[0] for b in batch]
+                queries = [b[1] for b in batch]
+
+                prompts     = [build_prompt(q, tokenizer) for q in queries]
+                raw_outputs = generate_batch(prompts, model, tokenizer, args.device)
+
+                for qid, query, raw in zip(qids, queries, raw_outputs):
+                    keywords = parse_keywords(raw)
+                    record = {
+                        "query_id": qid,
+                        "query":    query,
+                        "language": args.lang,
+                        "keywords": keywords,
+                    }
+                    fout.write(json.dumps(record, ensure_ascii=False) + "\n")
+                    n_written += 1
+
+                fout.flush()
+                pbar.update(len(batch))
+
+    print(f"\nDone. {n_written:,} records written to {output_path}")
+
+
+if __name__ == "__main__":
+    main()
