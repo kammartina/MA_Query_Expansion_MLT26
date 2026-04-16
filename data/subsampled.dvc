@@ -1,6 +1,6 @@
 outs:
-- md5: 62a436ee330907c763c6e7bb9a874a2b.dir
-  size: 1815195488
+- md5: e4185ba5e617f01e3e2b1674cc12d618.dir
+  size: 552826750
   nfiles: 16
   hash: md5
   path: subsampled
