@@ -118,12 +118,24 @@ def parse_keywords(raw: str, truncated: bool = False) -> list[str]:
     because it may be a partial keyword.
     """
     text = raw.strip()
-    for prefix in _STRIP_PREFIXES:
-        if text.lower().startswith(prefix.lower()):
-            text = text[len(prefix):].strip()
+    lines = text.splitlines()
+    keyword_line = ""
+    for line in lines:
+        candidate = line.strip()
+        for prefix in _STRIP_PREFIXES:
+            if candidate.lower().startswith(prefix.lower()):
+                candidate = candidate[len(prefix):].strip()
+                break
+        if "," in candidate:
+            keyword_line = candidate
             break
-    text = text.split("\n")[0]
-    keywords = [kw.strip(" .,;:-–") for kw in text.split(",")]
+    if not keyword_line:
+        keyword_line = lines[0].strip() if lines else ""
+        for prefix in _STRIP_PREFIXES:
+            if keyword_line.lower().startswith(prefix.lower()):
+                keyword_line = keyword_line[len(prefix):].strip()
+                break
+    keywords = [kw.strip(" .,;:-–") for kw in keyword_line.split(",")]
     keywords = [kw for kw in keywords if kw]
     if truncated and keywords:
         keywords = keywords[:-1]

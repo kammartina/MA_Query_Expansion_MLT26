@@ -1,0 +1,345 @@
+"""
+Keyword quality annotation analysis.
+
+Reads completed annotation CSVs from annotation/keyword_quality/completed/,
+computes mean scores per model (Mistral vs EuroLLM) across four quality
+dimensions, measures inter-annotator agreement (Krippendorff's α), and tests
+statistical significance between models using the Wilcoxon signed-rank test
+(appropriate for Likert-scale data).
+
+Expected input files (any subset present is handled gracefully):
+    annotator{1,2,3}_{en,de,sk}_{mistral,eurollm}_keywords.csv
+
+Each file must have columns:
+    query_id, semantic_relevance, specificity,
+    linguistic_appropriateness, coverage
+
+Usage:
+    python scripts/05_keyword_quality_analysis.py
+    python scripts/05_keyword_quality_analysis.py --lang en   # one language only
+"""
+
+import argparse
+import os
+import sys
+from itertools import combinations
+
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+ROOT       = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+COMPLETED  = os.path.join(ROOT, "annotation", "keyword_quality", "completed")
+ANNOTATORS = ["annotator1", "annotator2", "annotator3"]
+MODELS     = ["mistral", "eurollm"]
+LANGUAGES  = ["en", "de", "sk"]
+DIMENSIONS = [
+    "semantic_relevance",
+    "specificity",
+    "linguistic_appropriateness",
+    "coverage",
+]
+
+
+# ---------------------------------------------------------------------------
+# Loading
+# ---------------------------------------------------------------------------
+
+def load_completed(languages: list[str]) -> dict[tuple[str, str, str], pd.DataFrame]:
+    """Return {(annotator, lang, model): DataFrame} for every file found."""
+    data = {}
+    for ann in ANNOTATORS:
+        for lang in languages:
+            for model in MODELS:
+                fname = f"{ann}_{lang}_{model}_keywords.csv"
+                path = os.path.join(COMPLETED, fname)
+                if not os.path.exists(path):
+                    continue
+                df = pd.read_csv(path)
+                missing = [c for c in ["query_id"] + DIMENSIONS if c not in df.columns]
+                if missing:
+                    print(f"  [!] Skipping {fname}: missing columns {missing}.")
+                    continue
+                df = df[["query_id"] + DIMENSIONS].copy()
+                for dim in DIMENSIONS:
+                    df[dim] = pd.to_numeric(df[dim], errors="coerce")
+                df = df.dropna(subset=DIMENSIONS, how="all")
+                if df.empty:
+                    print(f"  [!] Skipping {fname}: no valid scores found.")
+                    continue
+                data[(ann, lang, model)] = df.set_index("query_id")
+    return data
+
+
+# ---------------------------------------------------------------------------
+# Aggregation: mean scores per item across annotators
+# ---------------------------------------------------------------------------
+
+def aggregate_scores(
+    data: dict, lang: str, model: str
+) -> pd.DataFrame | None:
+    """Average each dimension across all annotators for one lang × model cell."""
+    frames = []
+    for ann in ANNOTATORS:
+        key = (ann, lang, model)
+        if key in data:
+            frames.append(data[key])
+    if not frames:
+        return None
+    combined = pd.concat(frames).groupby("query_id")[DIMENSIONS].mean()
+    return combined
+
+
+# ---------------------------------------------------------------------------
+# Krippendorff's alpha (interval metric)
+# ---------------------------------------------------------------------------
+
+def krippendorff_alpha_interval(ratings: np.ndarray) -> float:
+    """
+    Krippendorff's alpha for interval data.
+
+    ratings: 2-D array (n_annotators × n_items), np.nan for missing.
+    """
+    o_num, o_den = 0.0, 0.0
+    n_items = ratings.shape[1]
+    for i in range(n_items):
+        col = ratings[:, i]
+        valid = col[~np.isnan(col)]
+        m = len(valid)
+        if m < 2:
+            continue
+        for a, b in combinations(valid, 2):
+            o_num += (a - b) ** 2
+        o_den += m * (m - 1) / 2
+    if o_den == 0:
+        return float("nan")
+    Do = o_num / o_den
+
+    all_vals = ratings[~np.isnan(ratings)]
+    n = len(all_vals)
+    if n < 2:
+        return float("nan")
+    De = sum(
+        (all_vals[i] - all_vals[j]) ** 2
+        for i in range(n) for j in range(i + 1, n)
+    ) / (n * (n - 1) / 2)
+    if De == 0:
+        return float("nan")
+    return 1.0 - Do / De
+
+
+def compute_iaa(
+    data: dict, lang: str, model: str, dim: str
+) -> dict:
+    """Pearson r (all pairs) + Krippendorff's α for one lang × model × dimension."""
+    series: dict[str, pd.Series] = {}
+    for ann in ANNOTATORS:
+        key = (ann, lang, model)
+        if key not in data or dim not in data[key].columns:
+            continue
+        s = data[key][dim].dropna()
+        if not s.empty:
+            series[ann] = s
+
+    if len(series) < 2:
+        return {"pearson_pairs": [], "alpha": float("nan")}
+
+    ann_list = list(series.keys())
+    all_items = sorted(set.union(*[set(s.index) for s in series.values()]))
+    matrix = np.full((len(ann_list), len(all_items)), np.nan)
+    item_idx = {item: j for j, item in enumerate(all_items)}
+    for i, ann in enumerate(ann_list):
+        for item, score in series[ann].items():
+            matrix[i, item_idx[item]] = score
+
+    pearson_pairs = []
+    for i, j in combinations(range(len(ann_list)), 2):
+        mask = ~(np.isnan(matrix[i]) | np.isnan(matrix[j]))
+        if mask.sum() >= 2:
+            r, p = stats.pearsonr(matrix[i][mask], matrix[j][mask])
+            pearson_pairs.append({
+                "pair": f"{ann_list[i]} vs {ann_list[j]}",
+                "r": r, "p": p, "n": int(mask.sum()),
+            })
+
+    return {
+        "pearson_pairs": pearson_pairs,
+        "alpha": krippendorff_alpha_interval(matrix),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Significance test: Mistral vs EuroLLM
+# ---------------------------------------------------------------------------
+
+def wilcoxon_test(a: pd.Series, b: pd.Series) -> dict:
+    """Wilcoxon signed-rank test on shared items (non-parametric, for Likert data)."""
+    shared = a.index.intersection(b.index)
+    if len(shared) < 10:
+        return {"stat": float("nan"), "p": float("nan"), "n": len(shared)}
+    try:
+        stat, p = stats.wilcoxon(a[shared], b[shared], zero_method="wilcox")
+    except ValueError:
+        return {"stat": float("nan"), "p": float("nan"), "n": len(shared)}
+    return {"stat": stat, "p": p, "n": len(shared)}
+
+
+# ---------------------------------------------------------------------------
+# Formatting
+# ---------------------------------------------------------------------------
+
+def fmt_p(p: float) -> str:
+    if np.isnan(p):
+        return "n/a      "
+    if p < 0.001:
+        return "p < 0.001 ***"
+    if p < 0.01:
+        return f"p = {p:.3f} ** "
+    if p < 0.05:
+        return f"p = {p:.3f} *  "
+    return f"p = {p:.3f}    "
+
+
+def section(title: str) -> None:
+    print(f"\n{'='*65}")
+    print(f"  {title}")
+    print(f"{'='*65}")
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Analyse keyword quality annotation results."
+    )
+    parser.add_argument(
+        "--lang",
+        choices=LANGUAGES,
+        default=None,
+        help="Restrict analysis to one language (default: all).",
+    )
+    args = parser.parse_args()
+    languages = [args.lang] if args.lang else LANGUAGES
+
+    print("Loading completed annotation files ...")
+    data = load_completed(languages)
+    if not data:
+        print(f"\n[ERROR] No completed annotation files found in:\n  {COMPLETED}")
+        sys.exit(1)
+
+    found = sorted(f"{a}/{l}/{m}" for (a, l, m) in data)
+    print(f"  Found {len(data)} file(s): {', '.join(found)}")
+
+    # Aggregate per-item mean scores across annotators
+    agg: dict[tuple[str, str], pd.DataFrame] = {}
+    for lang in languages:
+        for model in MODELS:
+            scores = aggregate_scores(data, lang, model)
+            if scores is not None:
+                agg[(lang, model)] = scores
+
+    # ------------------------------------------------------------------
+    # 1. Mean scores per language × model × dimension
+    # ------------------------------------------------------------------
+    section("1. Mean Scores per Dimension  (Mistral vs EuroLLM)")
+
+    for lang in languages:
+        print(f"\n  [{lang.upper()}]")
+        header = f"  {'Dimension':<30}  {'Model':<10}  {'N':>4}  {'Mean':>6}  {'Std':>6}  {'Median':>6}"
+        print(header)
+        print(f"  {'-'*62}")
+        for dim in DIMENSIONS:
+            for model in MODELS:
+                key = (lang, model)
+                if key not in agg:
+                    print(f"  {dim:<30}  {model:<10}  {'—':>4}")
+                    continue
+                col = agg[key][dim].dropna()
+                print(
+                    f"  {dim:<30}  {model:<10}  {len(col):>4}  "
+                    f"{col.mean():>6.3f}  {col.std():>6.3f}  {col.median():>6.1f}"
+                )
+
+    # ------------------------------------------------------------------
+    # 2. Composite score (mean of all 4 dimensions)
+    # ------------------------------------------------------------------
+    section("2. Composite Score  (mean of all 4 dimensions)")
+
+    for lang in languages:
+        print(f"\n  [{lang.upper()}]")
+        for model in MODELS:
+            key = (lang, model)
+            if key not in agg:
+                continue
+            composite = agg[key][DIMENSIONS].mean(axis=1)
+            print(
+                f"  {model:<10}  N={len(composite)}  "
+                f"mean={composite.mean():.3f}  std={composite.std():.3f}  "
+                f"median={composite.median():.1f}"
+            )
+
+    # ------------------------------------------------------------------
+    # 3. Significance tests: Mistral vs EuroLLM  (Wilcoxon signed-rank)
+    # ------------------------------------------------------------------
+    section("3. Significance Tests  (Wilcoxon signed-rank, Mistral vs EuroLLM)")
+
+    for lang in languages:
+        print(f"\n  [{lang.upper()}]")
+        mis_key = (lang, "mistral")
+        eur_key = (lang, "eurollm")
+        if mis_key not in agg or eur_key not in agg:
+            print("    Insufficient data for comparison.")
+            continue
+        for dim in DIMENSIONS + ["composite"]:
+            if dim == "composite":
+                a = agg[mis_key][DIMENSIONS].mean(axis=1)
+                b = agg[eur_key][DIMENSIONS].mean(axis=1)
+            else:
+                a = agg[mis_key][dim].dropna()
+                b = agg[eur_key][dim].dropna()
+            result = wilcoxon_test(a, b)
+            shared = a.index.intersection(b.index)
+            direction = ""
+            if not np.isnan(result["stat"]) and len(shared) > 0:
+                diff = (a[shared] - b[shared]).mean()
+                direction = "Mistral > EuroLLM" if diff > 0 else "EuroLLM > Mistral"
+            label = f"{dim:<30}" if dim != "composite" else f"{'[composite]':<30}"
+            print(
+                f"  {label}  n={result['n']:>3}  "
+                f"W={result['stat']:>8.1f}  {fmt_p(result['p'])}  ({direction})"
+            )
+
+    # ------------------------------------------------------------------
+    # 4. Inter-annotator agreement per dimension
+    # ------------------------------------------------------------------
+    section("4. Inter-Annotator Agreement  (per dimension)")
+
+    for lang in languages:
+        for model in MODELS:
+            print(f"\n  [{lang.upper()} / {model}]")
+            any_data = any((ann, lang, model) in data for ann in ANNOTATORS)
+            if not any_data:
+                print("    No data.")
+                continue
+            for dim in DIMENSIONS:
+                iaa = compute_iaa(data, lang, model, dim)
+                alpha = iaa["alpha"]
+                alpha_str = f"{alpha:.3f}" if not np.isnan(alpha) else " n/a"
+                print(f"\n    {dim}")
+                if not iaa["pearson_pairs"]:
+                    print("      Fewer than 2 annotators — cannot compute agreement.")
+                    continue
+                for pair in iaa["pearson_pairs"]:
+                    print(
+                        f"      {pair['pair']:<35}  "
+                        f"r = {pair['r']:>6.3f}  {fmt_p(pair['p'])}  (n={pair['n']})"
+                    )
+                print(f"      {'Krippendorff α (interval)':<35}  α = {alpha_str}")
+
+    print("\n")
+
+
+if __name__ == "__main__":
+    main()

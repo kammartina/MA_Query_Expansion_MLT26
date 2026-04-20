@@ -33,3 +33,6 @@ logs/
 results/
 runs/
 *.log
+
+annotation/
+data/
