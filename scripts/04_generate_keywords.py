@@ -20,9 +20,9 @@ and skipped.  The output file is written line-by-line so an interrupted run lose
 at most one batch.
 
 Usage:
-    python scripts/04_generate_keywords.py --lang en --model mistral
-    python scripts/04_generate_keywords.py --lang de --model eurollm --device cuda
-    python scripts/04_generate_keywords.py --lang sk --model mistral --max-queries 100
+    python scripts/04_generate_keywords.py --lang en --model mistral-7b
+    python scripts/04_generate_keywords.py --lang de --model eurollm-9b --device cuda
+    python scripts/04_generate_keywords.py --lang sk --model mistral-7b --max-queries 100
 """
 
 import argparse
@@ -40,14 +40,14 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 # ---------------------------------------------------------------------------
 
 MODELS = {
-    "mistral":  "mistralai/Mistral-7B-Instruct-v0.3",
-    "eurollm":  "utter-project/EuroLLM-9B-Instruct",
-    "qwen3":    "Qwen/Qwen3-14B",
-    "qwen3-sk": "slovak-nlp/Qwen3-14B-sk",
+    "mistral-7b":    "mistralai/Mistral-7B-Instruct-v0.3",
+    "eurollm-9b":    "utter-project/EuroLLM-9B-Instruct",
+    "qwen3-14b":     "Qwen/Qwen3-14B",
+    "qwen3-14b-sk":  "slovak-nlp/Qwen3-14B-sk",
 }
 
 # Models that require thinking mode disabled via apply_chat_template
-_NO_THINK_MODELS = {"qwen3", "qwen3-sk"}
+_NO_THINK_MODELS = {"qwen3-14b", "qwen3-14b-sk"}
 
 
 def get_input_path(lang: str) -> str:
@@ -267,10 +267,10 @@ def main():
         required=True,
         choices=list(MODELS.keys()),
         help=(
-            "'mistral' = mistralai/Mistral-7B-Instruct-v0.3, "
-            "'eurollm' = utter-project/EuroLLM-9B-Instruct, "
-            "'qwen3' = Qwen/Qwen3-14B (EN/DE), "
-            "'qwen3-sk' = slovak-nlp/Qwen3-14B-sk (SK)."
+            "'mistral-7b' = mistralai/Mistral-7B-Instruct-v0.3, "
+            "'eurollm-9b' = utter-project/EuroLLM-9B-Instruct, "
+            "'qwen3-14b' = Qwen/Qwen3-14B (EN/DE), "
+            "'qwen3-14b-sk' = slovak-nlp/Qwen3-14B-sk (SK)."
         ),
     )
     parser.add_argument(

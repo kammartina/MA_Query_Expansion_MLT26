@@ -31,7 +31,7 @@ DATA_DIR = os.path.join(ROOT, "data", "keywords")
 OUT_DIR  = os.path.join(ROOT, "annotation", "keyword_quality", "templates")
 
 LANGUAGES = ["en", "de", "sk"]
-MODELS    = ["mistral", "eurollm"]
+MODELS    = ["mistral-7b", "eurollm-9b"]
 N         = 50
 
 SCORE_COLS = ["semantic_relevance", "specificity", "linguistic_appropriateness", "coverage"]

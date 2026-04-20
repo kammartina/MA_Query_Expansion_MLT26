@@ -30,10 +30,10 @@ SOURCES = {
         "docs":    os.path.join(DATA_SUBSAMPLED, "sk_helsinki", "slovak_helsinki_collection.tsv"),
         "col_sk":  "translation_sk_helsinki",
     },
-    "nllb": {
+    "nllb-1.3b": {
         "queries": os.path.join(DATA_SUBSAMPLED, "sk_nllb_1.3b", "slovak_nllb_1.3b_queries.dev.tsv"),
         "docs":    os.path.join(DATA_SUBSAMPLED, "sk_nllb_1.3b", "slovak_nllb_1.3b_collection.tsv"),
-        "col_sk":  "translation_sk_nllb",
+        "col_sk":  "translation_sk_nllb-1.3b",
     },
 }
 

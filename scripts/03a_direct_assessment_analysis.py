@@ -30,7 +30,7 @@ from scipy import stats
 ROOT       = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMPLETED  = os.path.join(ROOT, "annotation", "translation_quality", "completed")
 ANNOTATORS = ["annotator1", "annotator2", "annotator3"]
-SYSTEMS    = ["helsinki", "nllb"]
+SYSTEMS    = ["helsinki", "nllb-1.3b"]
 TYPES      = ["queries", "docs"]
 
 
@@ -276,7 +276,7 @@ def main() -> None:
 
     for itype in TYPES:
         hel = all_scores.get((itype, "helsinki"))
-        nll = all_scores.get((itype, "nllb"))
+        nll = all_scores.get((itype, "nllb-1.3b"))
         if hel is None or nll is None:
             print(f"  {itype}: insufficient data for comparison.")
             continue
@@ -323,8 +323,8 @@ def main() -> None:
         print(f"  {sys_:<10}  N={len(combined)}  mean={combined.mean():.3f}  std={combined.std():.3f}")
 
     # Combined significance test
-    hel_all = pd.concat([all_scores[(t, "helsinki")] for t in TYPES if (t, "helsinki") in all_scores]) if any((t, "helsinki") in all_scores for t in TYPES) else None
-    nll_all = pd.concat([all_scores[(t, "nllb")]    for t in TYPES if (t, "nllb")     in all_scores]) if any((t, "nllb")     in all_scores for t in TYPES) else None
+    hel_all = pd.concat([all_scores[(t, "helsinki")]   for t in TYPES if (t, "helsinki")   in all_scores]) if any((t, "helsinki")   in all_scores for t in TYPES) else None
+    nll_all = pd.concat([all_scores[(t, "nllb-1.3b")] for t in TYPES if (t, "nllb-1.3b") in all_scores]) if any((t, "nllb-1.3b") in all_scores for t in TYPES) else None
     if hel_all is not None and nll_all is not None:
         result = significance_test(hel_all, nll_all)
         direction = ""

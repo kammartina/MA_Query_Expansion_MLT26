@@ -31,7 +31,7 @@ from scipy import stats
 ROOT       = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMPLETED  = os.path.join(ROOT, "annotation", "keyword_quality", "completed")
 ANNOTATORS = ["annotator1", "annotator2", "annotator3"]
-MODELS     = ["mistral", "eurollm"]
+MODELS     = ["mistral-7b", "eurollm-9b"]
 LANGUAGES  = ["en", "de", "sk"]
 DIMENSIONS = [
     "semantic_relevance",
