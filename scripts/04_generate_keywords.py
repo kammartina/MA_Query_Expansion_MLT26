@@ -69,20 +69,26 @@ SYSTEM_PROMPT = (
 USER_TEMPLATE = (
     "Generate between 5 and 10 keywords (no more than 10, no fewer than 5) that a highly relevant document would contain for the following search query. "
     "Include synonyms and key phrases. "
+    "Do NOT repeat the keywords. "
+    "Output the keywords in {language} ONLY. "
     "Output ONLY the keywords separated by commas.\n\n"
     "Query: {query}"
 )
 
 
-def build_prompt(query: str, tokenizer) -> str:
+LANGUAGE_NAMES = {"en": "English", "de": "German", "sk": "Slovak"}
+
+
+def build_prompt(query: str, lang: str, tokenizer) -> str:
     """Format the query as a chat prompt using the model's template.
 
     Falls back to merging the system prompt into the user turn for models
     that do not support the system role.
     """
+    user_content = USER_TEMPLATE.format(query=query, language=LANGUAGE_NAMES[lang])
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user",   "content": USER_TEMPLATE.format(query=query)},
+        {"role": "user",   "content": user_content},
     ]
     try:
         return tokenizer.apply_chat_template(
@@ -90,7 +96,7 @@ def build_prompt(query: str, tokenizer) -> str:
         )
     except Exception:
         messages_fallback = [
-            {"role": "user", "content": f"{SYSTEM_PROMPT}\n\n{USER_TEMPLATE.format(query=query)}"}
+            {"role": "user", "content": f"{SYSTEM_PROMPT}\n\n{user_content}"}
         ]
         return tokenizer.apply_chat_template(
             messages_fallback, tokenize=False, add_generation_prompt=True
@@ -135,7 +141,7 @@ def parse_keywords(raw: str, truncated: bool = False) -> list[str]:
             if keyword_line.lower().startswith(prefix.lower()):
                 keyword_line = keyword_line[len(prefix):].strip()
                 break
-    keywords = [kw.strip(" .,;:-–") for kw in keyword_line.split(",")]
+    keywords = [kw.strip(" .,;:-–").lower() for kw in keyword_line.split(",")]
     keywords = [kw for kw in keywords if kw]
     if truncated and keywords:
         keywords = keywords[:-1]
@@ -342,7 +348,7 @@ def main():
                 qids    = [b[0] for b in batch]
                 queries = [b[1] for b in batch]
 
-                prompts     = [build_prompt(q, tokenizer) for q in queries]
+                prompts     = [build_prompt(q, args.lang, tokenizer) for q in queries]
                 raw_outputs, truncated_flags = generate_batch(prompts, model, tokenizer, args.device)
 
                 for qid, query, raw, truncated in zip(qids, queries, raw_outputs, truncated_flags):

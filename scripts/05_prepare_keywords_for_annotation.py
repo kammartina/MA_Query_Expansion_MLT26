@@ -4,6 +4,9 @@ Prepare annotation templates for keyword quality evaluation.
 Converts each keyword JSONL file into a CSV ready for human annotation.
 Produces one CSV per language × model combination (6 files total).
 
+For each language, selects the first 50 query_ids that have non-empty keywords
+in BOTH models, so annotators compare the same queries across models.
+
 Each CSV contains 50 rows with empty score columns for annotators to fill:
     semantic_relevance, specificity, linguistic_appropriateness, coverage
 
@@ -27,14 +30,9 @@ ROOT     = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data", "keywords")
 OUT_DIR  = os.path.join(ROOT, "annotation", "keyword_quality", "templates")
 
-FILES = [
-    ("en", "mistral",  "keywords_en_mistral.jsonl"),
-    ("en", "eurollm",  "keywords_en_eurollm.jsonl"),
-    ("de", "mistral",  "keywords_de_mistral.jsonl"),
-    ("de", "eurollm",  "keywords_de_eurollm.jsonl"),
-    ("sk", "mistral",  "keywords_sk_mistral.jsonl"),
-    ("sk", "eurollm",  "keywords_sk_eurollm.jsonl"),
-]
+LANGUAGES = ["en", "de", "sk"]
+MODELS    = ["mistral", "eurollm"]
+N         = 50
 
 SCORE_COLS = ["semantic_relevance", "specificity", "linguistic_appropriateness", "coverage"]
 
@@ -45,6 +43,25 @@ def load_jsonl(path: str) -> list[dict]:
         for line in f:
             rows.append(json.loads(line))
     return rows
+
+
+def select_shared_rows(rows_a: list[dict], rows_b: list[dict], n: int) -> list[str]:
+    """Return the first n query_ids with non-empty keywords in both model files.
+
+    Preserves the order from rows_a.
+    """
+    valid_b = {
+        row["query_id"]
+        for row in rows_b
+        if row.get("keywords")
+    }
+    shared = []
+    for row in rows_a:
+        if row.get("keywords") and row["query_id"] in valid_b:
+            shared.append(row["query_id"])
+        if len(shared) == n:
+            break
+    return shared
 
 
 def write_template(out_path: str, rows: list[dict]) -> None:
@@ -60,10 +77,22 @@ def write_template(out_path: str, rows: list[dict]) -> None:
 def main() -> None:
     os.makedirs(OUT_DIR, exist_ok=True)
 
-    for lang, model, filename in FILES:
-        rows = load_jsonl(os.path.join(DATA_DIR, filename))[:50]
-        out_path = os.path.join(OUT_DIR, f"{lang}_{model}_keywords.csv")
-        write_template(out_path, rows)
+    for lang in LANGUAGES:
+        data = {}
+        for model in MODELS:
+            path = os.path.join(DATA_DIR, f"keywords_{lang}_{model}.jsonl")
+            data[model] = load_jsonl(path)
+
+        shared_ids = select_shared_rows(data[MODELS[0]], data[MODELS[1]], N)
+        if len(shared_ids) < N:
+            print(f"  [WARN] {lang}: only {len(shared_ids)} shared queries with valid keywords (expected {N})")
+
+        shared_set = set(shared_ids)
+        for model in MODELS:
+            by_id = {row["query_id"]: row for row in data[model]}
+            rows = [by_id[qid] for qid in shared_ids if qid in by_id]
+            out_path = os.path.join(OUT_DIR, f"{lang}_{model}_keywords.csv")
+            write_template(out_path, rows)
 
     print("\nDone.")
 
