@@ -29,6 +29,7 @@ import argparse
 import json
 import os
 import sys
+import time
 
 import torch
 from tqdm import tqdm
@@ -39,9 +40,14 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 # ---------------------------------------------------------------------------
 
 MODELS = {
-    "mistral": "mistralai/Mistral-7B-Instruct-v0.3",
-    "eurollm": "utter-project/EuroLLM-9B-Instruct",
+    "mistral":  "mistralai/Mistral-7B-Instruct-v0.3",
+    "eurollm":  "utter-project/EuroLLM-9B-Instruct",
+    "qwen3":    "Qwen/Qwen3-14B",
+    "qwen3-sk": "slovak-nlp/Qwen3-14B-sk",
 }
+
+# Models that require thinking mode disabled via apply_chat_template
+_NO_THINK_MODELS = {"qwen3", "qwen3-sk"}
 
 
 def get_input_path(lang: str) -> str:
@@ -79,7 +85,7 @@ USER_TEMPLATE = (
 LANGUAGE_NAMES = {"en": "English", "de": "German", "sk": "Slovak"}
 
 
-def build_prompt(query: str, lang: str, tokenizer) -> str:
+def build_prompt(query: str, lang: str, tokenizer, model_key: str = "") -> str:
     """Format the query as a chat prompt using the model's template.
 
     Falls back to merging the system prompt into the user turn for models
@@ -90,16 +96,17 @@ def build_prompt(query: str, lang: str, tokenizer) -> str:
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user",   "content": user_content},
     ]
+    extra_kwargs = {"enable_thinking": False} if model_key in _NO_THINK_MODELS else {}
     try:
         return tokenizer.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True
+            messages, tokenize=False, add_generation_prompt=True, **extra_kwargs
         )
     except Exception:
         messages_fallback = [
             {"role": "user", "content": f"{SYSTEM_PROMPT}\n\n{user_content}"}
         ]
         return tokenizer.apply_chat_template(
-            messages_fallback, tokenize=False, add_generation_prompt=True
+            messages_fallback, tokenize=False, add_generation_prompt=True, **extra_kwargs
         )
 
 
@@ -261,7 +268,9 @@ def main():
         choices=list(MODELS.keys()),
         help=(
             "'mistral' = mistralai/Mistral-7B-Instruct-v0.3, "
-            "'eurollm' = utter-project/EuroLLM-9B-Instruct."
+            "'eurollm' = utter-project/EuroLLM-9B-Instruct, "
+            "'qwen3' = Qwen/Qwen3-14B (EN/DE), "
+            "'qwen3-sk' = slovak-nlp/Qwen3-14B-sk (SK)."
         ),
     )
     parser.add_argument(
@@ -331,7 +340,7 @@ def main():
     dtype = torch.float16 if args.device == "cuda" else torch.float32
     model = AutoModelForCausalLM.from_pretrained(
         model_name,
-        torch_dtype=dtype,
+        dtype=dtype,
         device_map=args.device,
     )
     model.eval()
@@ -341,6 +350,7 @@ def main():
     # Generate keywords
     # ------------------------------------------------------------------
     n_written = 0
+    t_start = time.perf_counter()
     with open(output_path, "a", encoding="utf-8") as fout:
         with tqdm(total=len(pending), unit="queries", desc="Generating keywords") as pbar:
             for i in range(0, len(pending), args.batch_size):
@@ -348,7 +358,7 @@ def main():
                 qids    = [b[0] for b in batch]
                 queries = [b[1] for b in batch]
 
-                prompts     = [build_prompt(q, args.lang, tokenizer) for q in queries]
+                prompts     = [build_prompt(q, args.lang, tokenizer, args.model) for q in queries]
                 raw_outputs, truncated_flags = generate_batch(prompts, model, tokenizer, args.device)
 
                 for qid, query, raw, truncated in zip(qids, queries, raw_outputs, truncated_flags):
@@ -363,9 +373,15 @@ def main():
                     n_written += 1
 
                 fout.flush()
+                elapsed = time.perf_counter() - t_start
+                pbar.set_postfix({"q/s": f"{n_written / elapsed:.2f}"})
                 pbar.update(len(batch))
 
+    elapsed = time.perf_counter() - t_start
+    mins, secs = divmod(int(elapsed), 60)
+    hours, mins = divmod(mins, 60)
     print(f"\nDone. {n_written:,} records written to {output_path}")
+    print(f"Time: {hours:02d}:{mins:02d}:{secs:02d} | Throughput: {n_written / elapsed:.2f} queries/sec")
 
 
 if __name__ == "__main__":

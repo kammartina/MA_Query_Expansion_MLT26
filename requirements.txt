@@ -1,25 +1,26 @@
 # ── Core ML framework ────────────────────────────────────────────────────────
-torch==2.3.0
-torchvision==0.18.0
+torch==2.6.0+cu126
+torchvision==0.21.0+cu126
 
 # ── Hugging Face ecosystem ───────────────────────────────────────────────────
-transformers==4.40.0
-sentence-transformers==2.7.0
-datasets==2.19.0
+transformers>=4.51.0        # 4.51+ required for Qwen3 tokenizer support
+tokenizers>=0.21.0          # required for Qwen3 tokenizer format
+sentence-transformers>=3.0.0
+datasets>=2.19.0
 evaluate==0.4.2
-accelerate==0.30.0          # required for multi-GPU / mixed-precision training
+accelerate>=0.34.0          # required for multi-GPU / mixed-precision training
 huggingface_hub==0.23.0
 
 # ── Vector search ────────────────────────────────────────────────────────────
 faiss-cpu==1.8.0             # swap for faiss-gpu if running on a CUDA GPU
 
 # ── Numerics & data ──────────────────────────────────────────────────────────
-numpy>=1.26.0,<2.0.0        # <2.0 avoids breaking API changes in downstream libs
-pandas==2.2.0
+numpy>=2.0.0
+pandas>=2.2.0
 scipy==1.13.0
 
 # ── Visualisation ────────────────────────────────────────────────────────────
-matplotlib==3.8.0
+matplotlib>=3.9.0
 
 # ── Utilities ────────────────────────────────────────────────────────────────
 tqdm==4.66.0
