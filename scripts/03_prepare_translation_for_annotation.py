@@ -2,18 +2,23 @@
 Prepare annotation templates for translation quality evaluation.
 
 Takes the first N queries (from the Slovak dev split) and the first N docs
-(from the Slovak collection) for both Helsinki-NLP and NLLB-1.3B translations,
-joins each with the corresponding English source text, and writes four CSVs
-ready for human DA (Direct Assessment) annotation.
+(from the Slovak collection) for Helsinki-NLP, NLLB-1.3B, and NLLB-3.3B
+translations, joins each with the corresponding English source text, and
+writes six CSVs ready for human DA (Direct Assessment) annotation.
+
+The same N query IDs and N doc IDs are used across all three models so that
+scores are directly comparable.
 
 Output files (annotation/translation_quality/templates/):
     queries_helsinki.csv
-    queries_nllb.csv
+    queries_nllb-1.3b.csv
+    queries_nllb-3.3b.csv
     docs_helsinki.csv
-    docs_nllb.csv
+    docs_nllb-1.3b.csv
+    docs_nllb-3.3b.csv
 
 Usage:
-    python scripts/03_translation_quality.py [--n 50]
+    python scripts/03_prepare_translation_for_annotation.py [--n 100]
 """
 
 import argparse
@@ -35,10 +40,15 @@ SOURCES = {
         "docs":    os.path.join(DATA_SUBSAMPLED, "sk_nllb_1.3b", "slovak_nllb_1.3b_collection.tsv"),
         "col_sk":  "translation_sk_nllb-1.3b",
     },
+    "nllb-3.3b": {
+        "queries": os.path.join(DATA_SUBSAMPLED, "sk_nllb_3.3b", "slovak_nllb_3.3b_queries.dev.tsv"),
+        "docs":    os.path.join(DATA_SUBSAMPLED, "sk_nllb_3.3b", "slovak_nllb_3.3b_collection.tsv"),
+        "col_sk":  "translation_sk_nllb-3.3b",
+    },
 }
 
-EN_QUERIES = os.path.join(ROOT, "data", "raw", "en", "english_queries.dev.tsv")
-EN_DOCS    = os.path.join(ROOT, "data", "raw", "en", "english_collection.tsv")
+EN_QUERIES = os.path.join(DATA_SUBSAMPLED, "en", "english_queries.dev.tsv")
+EN_DOCS    = os.path.join(DATA_SUBSAMPLED, "en", "english_collection.tsv")
 
 
 def load_tsv_lookup(path: str) -> dict[str, str]:
@@ -59,33 +69,34 @@ def write_template(
     sk_col: str,
     sk_tsv: str,
     en_lookup: dict[str, str],
-    n: int,
+    ref_ids: list[str],
 ) -> None:
-    rows_written = 0
+    """Write one annotation CSV using a fixed ordered list of IDs.
+
+    ref_ids guarantees the same rows appear in every model's template.
+    """
+    sk_lookup = load_tsv_lookup(sk_tsv)
     missing_en = 0
+    missing_sk = 0
 
-    with open(sk_tsv, encoding="utf-8") as src, \
-         open(out_path, "w", newline="", encoding="utf-8") as out:
-
+    with open(out_path, "w", newline="", encoding="utf-8") as out:
         writer = csv.writer(out)
         writer.writerow(["order", id_col, en_col, sk_col, "da_score"])
 
-        for line in src:
-            if rows_written >= n:
-                break
-            parts = line.rstrip("\n").split("\t", 1)
-            if len(parts) != 2:
-                continue
-            item_id, sk_text = parts
+        for i, item_id in enumerate(ref_ids, 1):
             en_text = en_lookup.get(item_id, "")
+            sk_text = sk_lookup.get(item_id, "")
             if not en_text:
                 missing_en += 1
-            writer.writerow([rows_written + 1, item_id, en_text, sk_text, ""])
-            rows_written += 1
+            if not sk_text:
+                missing_sk += 1
+            writer.writerow([i, item_id, en_text, sk_text, ""])
 
-    print(f"  Wrote {rows_written} rows → {os.path.relpath(out_path, ROOT)}", end="")
+    print(f"  Wrote {len(ref_ids)} rows → {os.path.relpath(out_path, ROOT)}", end="")
     if missing_en:
         print(f"  [!] {missing_en} rows had no English match", end="")
+    if missing_sk:
+        print(f"  [!] {missing_sk} rows had no Slovak match", end="")
     print()
 
 
@@ -93,13 +104,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Generate DA annotation templates for translation quality."
     )
-    parser.add_argument("--n", type=int, default=50, help="Number of items per template (default: 50).")
+    parser.add_argument("--n", type=int, default=100, help="Number of items per template (default: 100).")
     args = parser.parse_args()
 
-    print(f"Loading English sources ...")
+    print("Loading English sources ...")
     en_queries = load_tsv_lookup(EN_QUERIES)
     en_docs    = load_tsv_lookup(EN_DOCS)
     print(f"  {len(en_queries):,} EN queries, {len(en_docs):,} EN docs loaded.")
+
+    # Fix the reference IDs from the EN source so all models use the same rows.
+    ref_query_ids = list(en_queries.keys())[:args.n]
+    ref_doc_ids   = list(en_docs.keys())[:args.n]
+    print(f"  Reference sample: {len(ref_query_ids)} queries, {len(ref_doc_ids)} docs.")
 
     os.makedirs(OUT_DIR, exist_ok=True)
 
@@ -112,7 +128,7 @@ def main() -> None:
             sk_col    = cfg["col_sk"],
             sk_tsv    = cfg["queries"],
             en_lookup = en_queries,
-            n         = args.n,
+            ref_ids   = ref_query_ids,
         )
         write_template(
             out_path  = os.path.join(OUT_DIR, f"docs_{system}.csv"),
@@ -121,7 +137,7 @@ def main() -> None:
             sk_col    = cfg["col_sk"],
             sk_tsv    = cfg["docs"],
             en_lookup = en_docs,
-            n         = args.n,
+            ref_ids   = ref_doc_ids,
         )
 
     print("\nDone.")

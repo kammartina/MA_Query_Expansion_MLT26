@@ -17,7 +17,8 @@ Step 1 — Translation (this script):
 
     Output (per model):
         data/subsampled/sk_helsinki/   — Helsinki-NLP/opus-mt-en-sk
-        data/subsampled/sk_nllb/       — facebook/nllb-200-distilled-1.3B
+        data/subsampled/sk_nllb_1_3b/       — facebook/nllb-200-distilled-1.3B
+        data/subsampled/sk_nllb_3_3b/  — facebook/nllb-200-3.3B
 
 Step 2 — JSONL construction (reuses functions from utils/data_utils.py):
     After translation, builds the SK training and evaluation JSONL files
@@ -36,11 +37,12 @@ is ID-based rather than line-number-based.
 After this script completes, upload the SK TSV files to Hugging Face.
 
 Usage:
-    python scripts/03_translate_slovak.py [--model helsinki|nllb-1.3b]
+    python scripts/03_translate_slovak.py [--model helsinki|nllb-1.3b|nllb-3.3b]
                                           [--batch-size 32] [--device cpu|cuda]
                                           [--max-lines N]
-    
+
     CUDA_VISIBLE_DEVICES=2 python scripts/03_translate_slovak.py --model nllb-1.3b --batch-size 64 --device cuda 2>&1 | tee -a logs/nllb.1.3b_translation.log
+    CUDA_VISIBLE_DEVICES=2 python scripts/03_translate_slovak.py --model nllb-3.3b --batch-size 32 --device cuda 2>&1 | tee -a logs/nllb.3.3b_translation.log
 """
 
 import argparse
@@ -80,6 +82,7 @@ EN_DIR = os.path.join("data", "subsampled", "en")
 MODELS = {
     "helsinki":  "Helsinki-NLP/opus-mt-en-sk",
     "nllb-1.3b": "facebook/nllb-200-distilled-1.3B",
+    "nllb-3.3b": "facebook/nllb-200-3.3B",
 }
 
 NLLB_SK_CODE = "slk_Latn"
@@ -293,7 +296,8 @@ def main():
         help=(
             "Translation model to use. "
             "'helsinki' = Helsinki-NLP/opus-mt-en-sk, "
-            "'nllb-1.3b' = facebook/nllb-200-distilled-1.3B. "
+            "'nllb-1.3b' = facebook/nllb-200-distilled-1.3B, "
+            "'nllb-3.3b' = facebook/nllb-200-3.3B. "
             "(default: helsinki)"
         ),
     )
