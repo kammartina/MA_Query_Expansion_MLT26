@@ -37,7 +37,7 @@ A user submits a query in English, German, or Slovak. The fine-tuned retriever e
 ### Why it is novel
 
 - **SoftQE** (the paper this thesis builds on) demonstrated this distillation approach for English only, using full pseudo-documents as the expansion signal.
-- This thesis extends SoftQE to **three languages simultaneously** (EN, DE, SK) using **compact keyword lists** (5–10 terms) instead of pseudo-documents.
+- This thesis extends SoftQE to **three languages simultaneously** (EN, DE, SK) using **keyword lists** (5–10 terms) instead of pseudo-documents.
 - The 128-token sequence length of the base model makes keyword lists more practical than full pseudo-documents.
 
 ### The core asymmetry
@@ -56,6 +56,44 @@ The student encoder learns to produce, from the raw query alone, a vector that a
 
 ```
 project/
+│
+├── annotation/
+│   ├── translation_quality/
+│   │   ├── guidelines.txt                      # DA scoring instructions for annotators (Graham et al., 2017)
+│   │   ├── templates/                          # Blank CSVs distributed to annotators
+│   │   │   ├── queries_helsinki.csv            # columns: order, query_id, query_en, translation_sk_helsinki, da_score
+│   │   │   ├── queries_nllb.csv                # columns: order, query_id, query_en, translation_sk_nllb, da_score
+│   │   │   ├── docs_helsinki.csv               # columns: order, doc_id, doc_en, translation_sk_helsinki, da_score
+│   │   │   └── docs_nllb.csv                   # columns: order, doc_id, doc_en, translation_sk_nllb, da_score
+│   │   └── completed/                          # Filled CSVs returned by annotators
+│   │       ├── annotator1_queries_helsinki.csv
+│   │       ├── annotator1_queries_nllb.csv
+│   │       ├── annotator1_docs_helsinki.csv
+│   │       ├── annotator1_docs_nllb.csv
+│   │       ├── annotator2_queries_helsinki.csv
+│   │       ├── annotator2_queries_nllb.csv
+│   │       ├── annotator2_docs_helsinki.csv
+│   │       ├── annotator2_docs_nllb.csv
+│   │       ├── annotator3_queries_helsinki.csv
+│   │       ├── annotator3_queries_nllb.csv
+│   │       ├── annotator3_docs_helsinki.csv
+│   │       └── annotator3_docs_nllb.csv
+│   └── keyword_quality/
+│       ├── dimensions.txt                      # 4-dimension Likert rubric for annotators
+│       ├── templates/                          # Blank CSVs distributed to annotators (both models shuffled in, model name hidden)
+│       │   ├── en_keywords.csv                 # columns: order, query_id, query, keywords, semantic_relevance, specificity, linguistic_appropriateness, coverage
+│       │   ├── de_keywords.csv
+│       │   └── sk_keywords.csv
+│       └── completed/                          # Filled CSVs returned by annotators
+│           ├── annotator1_en.csv
+│           ├── annotator1_de.csv
+│           ├── annotator1_sk.csv
+│           ├── annotator2_en.csv
+│           ├── annotator2_de.csv
+│           ├── annotator2_sk.csv
+│           ├── annotator3_en.csv
+│           ├── annotator3_de.csv
+│           └── annotator3_sk.csv
 │
 ├── data/
 │   ├── raw/                        # Downloaded mMARCO files
@@ -100,16 +138,18 @@ project/
 │       └── final_results.json
 │
 ├── scripts/
-│   ├── 01_prepare_dataset.py
-│   ├── 02_translate_slovak.py
-│   ├── 03_generate_keywords.py
-│   ├── 04_inspect_keywords.py
-│   ├── 05_build_enriched_dataset.py
-│   ├── 06_train_teacher.py
-│   ├── 07_cache_embeddings.py
-│   ├── 08_train_student.py         # Accepts --variant argument
-│   ├── 09_build_faiss_index.py
-│   ├── 10_evaluate.py
+│   ├── 01_subsample_dataset.py
+│   ├── 02_prepare_dataset.py
+│   ├── 03_translate_slovak.py
+│   ├── 03a_direct_assessment_analysis.py      # Reads annotation/translation_quality/completed/; computes DA scores and inter-annotator agreement
+│   ├── 04_generate_keywords.py
+│   ├── 05_keyword_quality_analysis.py          # Reads annotation/keyword_quality/completed/; computes Krippendorff's α and model comparison
+│   ├── 06_build_enriched_dataset.py
+│   ├── 07_train_teacher.py
+│   ├── 08_cache_embeddings.py
+│   ├── 09_train_student.py                     # Accepts --variant argument
+│   ├── 10_build_faiss_index.py
+│   ├── 11_evaluate.py
 │   └── utils/
 │       ├── metrics.py              # MRR@10, nDCG@10, Recall@100
 │       ├── data_utils.py
@@ -171,32 +211,13 @@ ds_de = load_dataset("unicamp-dl/mmarco", "german")
 
 Each split contains: `query`, `positive_passages`, `negative_passages`
 
-### 4.2 Slovak — Machine Translation
+### 4.2 Slovak Dataset Creation — Machine Translation
 
 No official Slovak mMARCO exists. Translate the English queries and passages.
 
-**Translation options (in order of preference):**
-1. DeepL API (highest quality, requires API key)
-2. Helsinki-NLP OPUS-MT (`Helsinki-NLP/opus-mt-en-sk` on Hugging Face)
-3. MarianMT
-
-```python
-# Example using Helsinki-NLP
-from transformers import MarianMTModel, MarianTokenizer
-
-model_name = "Helsinki-NLP/opus-mt-en-sk"
-tokenizer = MarianTokenizer.from_pretrained(model_name)
-model = MarianMTModel.from_pretrained(model_name)
-
-def translate_batch(texts, batch_size=32):
-    results = []
-    for i in range(0, len(texts), batch_size):
-        batch = texts[i:i+batch_size]
-        tokens = tokenizer(batch, return_tensors="pt", padding=True, truncation=True, max_length=512)
-        translated = model.generate(**tokens)
-        results.extend([tokenizer.decode(t, skip_special_tokens=True) for t in translated])
-    return results
-```
+**Translation with the following models:**
+1. Helsinki-NLP OPUS-MT (`Helsinki-NLP/opus-mt-en-sk` on Hugging Face)
+2. NLLB-1.3B
 
 **What to translate:**
 - All training queries (hundreds of thousands — batch this carefully)
