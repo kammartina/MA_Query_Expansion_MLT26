@@ -145,13 +145,15 @@ class NLLBTranslator:
             return_tensors="pt",
             padding=True,
             truncation=True,
-            max_length=512,
+            max_length=1024,  # NLLB's actual encoder limit (was 512 → truncated long docs)
         ).to(self.device)
         with torch.no_grad():
             output = self.model.generate(
                 **tokens,
                 forced_bos_token_id=self.tgt_lang_id,
-                max_length=512,
+                max_new_tokens=1024,  # decoder budget independent of input length
+                num_beams=4,          # beam search avoids source-copy and repetition artifacts
+                early_stopping=True,
             )
         return self.tokenizer.batch_decode(output, skip_special_tokens=True)
 
