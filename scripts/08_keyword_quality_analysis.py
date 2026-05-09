@@ -15,8 +15,8 @@ Each file must have columns:
     linguistic_appropriateness, coverage
 
 Usage:
-    python scripts/05_keyword_quality_analysis.py
-    python scripts/05_keyword_quality_analysis.py --lang en   # one language only
+    python scripts/08_keyword_quality_analysis.py
+    python scripts/08_keyword_quality_analysis.py --lang en   # one language only
 """
 
 import argparse

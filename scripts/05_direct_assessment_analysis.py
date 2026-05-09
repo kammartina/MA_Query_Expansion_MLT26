@@ -14,8 +14,8 @@ Expected input files (any subset present is handled gracefully):
     annotator{1,2,3}_docs_nllb.csv
 
 Usage:
-    python scripts/03a_direct_assessment_analysis.py
-    python scripts/03a_direct_assessment_analysis.py --no-zscore   # raw scores only
+    python scripts/05_direct_assessment_analysis.py
+    python scripts/05_direct_assessment_analysis.py --no-zscore   # raw scores only
 """
 
 import argparse

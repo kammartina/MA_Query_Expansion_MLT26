@@ -19,7 +19,7 @@ Output files (annotation/keyword_quality/templates/):
     sk_eurollm_keywords.csv
 
 Usage:
-    python scripts/05_prepare_keywords_for_annotation.py
+    python scripts/07_prepare_keywords_for_annotation.py
 """
 
 import csv

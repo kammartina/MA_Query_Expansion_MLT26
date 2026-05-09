@@ -20,9 +20,9 @@ and skipped.  The output file is written line-by-line so an interrupted run lose
 at most one batch.
 
 Usage:
-    python scripts/04_generate_keywords.py --lang en --model mistral-7b
-    python scripts/04_generate_keywords.py --lang de --model eurollm-9b --device cuda
-    python scripts/04_generate_keywords.py --lang sk --model mistral-7b --max-queries 100
+    python scripts/06_generate_keywords.py --lang en --model mistral-7b
+    python scripts/06_generate_keywords.py --lang de --model eurollm-9b --device cuda
+    python scripts/06_generate_keywords.py --lang sk --model mistral-7b --max-queries 100
 """
 
 import argparse
@@ -392,7 +392,7 @@ if __name__ == "__main__":
     _gpu_ids = [int(x) for x in _visible.split(",")] if _visible else [0]
 
     with EmissionsTracker(
-        project_name="04_generate_keywords",
+        project_name="06_generate_keywords",
         output_dir="logs/",
         output_file="emissions.csv",
         log_level="warning",

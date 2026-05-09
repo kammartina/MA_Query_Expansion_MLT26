@@ -18,7 +18,7 @@ Output files (annotation/translation_quality/templates/):
     docs_nllb-3.3b.csv
 
 Usage:
-    python scripts/03_prepare_translation_for_annotation.py [--n 100]
+    python scripts/04_prepare_translation_for_annotation.py [--n 100]
 """
 
 import argparse
