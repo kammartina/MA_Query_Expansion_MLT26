@@ -136,7 +136,7 @@ class NLLBTranslator:
             model_name, src_lang="eng_Latn"
         )
         dtype = torch.float16 if device == "cuda" else torch.float32
-        self.model = AutoModelForSeq2SeqLM.from_pretrained(model_name, torch_dtype=dtype).to(device)
+        self.model = AutoModelForSeq2SeqLM.from_pretrained(model_name, dtype=dtype).to(device)
         self.model.eval()
         self.tgt_lang_id = self.tokenizer.convert_tokens_to_ids(NLLB_SK_CODE)
 
