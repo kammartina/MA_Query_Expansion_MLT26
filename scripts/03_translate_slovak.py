@@ -80,9 +80,10 @@ EN_DIR = os.path.join("data", "subsampled", "en")
 # ---------------------------------------------------------------------------
 
 MODELS = {
-    "helsinki":  "Helsinki-NLP/opus-mt-en-sk",
-    "nllb-1.3b": "facebook/nllb-200-distilled-1.3B",
-    "nllb-3.3b": "facebook/nllb-200-3.3B",
+    "helsinki":    "Helsinki-NLP/opus-mt-en-sk",
+    "nllb-1.3b":  "facebook/nllb-200-distilled-1.3B",
+    "nllb-3.3b":  "facebook/nllb-200-3.3B",
+    "madlad-7b":  "google/madlad400-7b-mt",
 }
 
 NLLB_SK_CODE = "slk_Latn"
@@ -159,10 +160,52 @@ class NLLBTranslator:
         return self.tokenizer.batch_decode(output, skip_special_tokens=True)
 
 
+class MADLADTranslator:
+    """MADLAD-400-based translator (google/madlad400-*-mt).
+
+    MADLAD uses a T5 architecture with a 4096-token context window, avoiding
+    the 1024-token hard limit of NLLB.  Translation is triggered by prepending
+    the target-language tag to the source text: "<2sk> {text}".
+    """
+
+    LANG_TAG = "<2sk>"
+
+    def __init__(self, model_name: str, device: str, batch_size: int):
+        self.device     = device
+        self.batch_size = batch_size
+        print(f"Loading '{model_name}' on {device} ...")
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name)
+        dtype = torch.float16 if device == "cuda" else torch.float32
+        self.model = AutoModelForSeq2SeqLM.from_pretrained(
+            model_name, dtype=dtype, device_map=device
+        )
+        self.model.eval()
+
+    def translate_batch(self, texts: list[str]) -> list[str]:
+        tagged = [f"{self.LANG_TAG} {t}" for t in texts]
+        tokens = self.tokenizer(
+            tagged,
+            return_tensors="pt",
+            padding=True,
+            truncation=True,
+            max_length=4096,
+        ).to(self.model.device)
+        with torch.no_grad():
+            output = self.model.generate(
+                **tokens,
+                max_new_tokens=4096,
+                num_beams=4,
+                early_stopping=True,
+            )
+        return self.tokenizer.batch_decode(output, skip_special_tokens=True)
+
+
 def build_translator(model_key: str, device: str, batch_size: int):
     model_name = MODELS[model_key]
     if model_key == "helsinki":
         return HelsinkiTranslator(model_name, device, batch_size)
+    elif model_key == "madlad-7b":
+        return MADLADTranslator(model_name, device, batch_size)
     else:
         return NLLBTranslator(model_name, device, batch_size)
 
@@ -300,7 +343,8 @@ def main():
             "Translation model to use. "
             "'helsinki' = Helsinki-NLP/opus-mt-en-sk, "
             "'nllb-1.3b' = facebook/nllb-200-distilled-1.3B, "
-            "'nllb-3.3b' = facebook/nllb-200-3.3B. "
+            "'nllb-3.3b' = facebook/nllb-200-3.3B, "
+            "'madlad-7b' = google/madlad400-7b-mt (4096-token context). "
             "(default: helsinki)"
         ),
     )

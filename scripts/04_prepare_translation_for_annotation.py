@@ -13,9 +13,11 @@ Output files (annotation/translation_quality/templates/):
     queries_helsinki.csv
     queries_nllb-1.3b.csv
     queries_nllb-3.3b.csv
+    queries_madlad-7b.csv
     docs_helsinki.csv
     docs_nllb-1.3b.csv
     docs_nllb-3.3b.csv
+    docs_madlad-7b.csv
 
 Usage:
     python scripts/04_prepare_translation_for_annotation.py [--n 100]
@@ -44,6 +46,11 @@ SOURCES = {
         "queries": os.path.join(DATA_SUBSAMPLED, "sk_nllb_3.3b", "slovak_nllb_3.3b_queries.dev.tsv"),
         "docs":    os.path.join(DATA_SUBSAMPLED, "sk_nllb_3.3b", "slovak_nllb_3.3b_collection.tsv"),
         "col_sk":  "translation_sk_nllb-3.3b",
+    },
+    "madlad-7b": {
+        "queries": os.path.join(DATA_SUBSAMPLED, "sk_madlad_7b", "slovak_madlad_7b_queries.dev.tsv"),
+        "docs":    os.path.join(DATA_SUBSAMPLED, "sk_madlad_7b", "slovak_madlad_7b_collection.tsv"),
+        "col_sk":  "translation_sk_madlad-7b",
     },
 }
 
