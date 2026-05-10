@@ -37,7 +37,7 @@ is ID-based rather than line-number-based.
 After this script completes, upload the SK TSV files to Hugging Face.
 
 Usage:
-    python scripts/03_translate_slovak.py [--model helsinki|nllb-1.3b|nllb-3.3b]
+    python scripts/03_translate_slovak.py [--model helsinki|nllb-1.3b|nllb-3.3b|madlad-7b]
                                           [--batch-size 32] [--device cpu|cuda]
                                           [--max-lines N]
 
@@ -176,9 +176,7 @@ class MADLADTranslator:
         print(f"Loading '{model_name}' on {device} ...")
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         dtype = torch.float16 if device == "cuda" else torch.float32
-        self.model = AutoModelForSeq2SeqLM.from_pretrained(
-            model_name, dtype=dtype, device_map=device
-        )
+        self.model = AutoModelForSeq2SeqLM.from_pretrained(model_name, dtype=dtype).to(device)
         self.model.eval()
 
     def translate_batch(self, texts: list[str]) -> list[str]:
@@ -189,7 +187,7 @@ class MADLADTranslator:
             padding=True,
             truncation=True,
             max_length=4096,
-        ).to(self.model.device)
+        ).to(self.device)
         with torch.no_grad():
             output = self.model.generate(
                 **tokens,
