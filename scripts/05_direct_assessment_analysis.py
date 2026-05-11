@@ -2,16 +2,31 @@
 Direct Assessment (DA) analysis for translation quality annotation.
 
 Reads completed annotation CSVs from annotation/translation_quality/completed/,
-computes mean DA scores per system (Helsinki vs NLLB) and item type (queries vs
-docs), applies per-annotator z-score standardisation following Graham et al.
-(2017), measures inter-annotator agreement (Pearson r + Krippendorff's α),
-and tests statistical significance between the two systems.
+computes mean DA scores per system and item type (queries vs docs), applies
+per-annotator z-score standardisation following Graham et al. (2017), measures
+inter-annotator agreement (Pearson r + Krippendorff's alpha), and tests
+statistical significance between all pairs of systems.
 
 Expected input files (any subset present is handled gracefully):
     annotator{1,2,3}_queries_helsinki.csv
-    annotator{1,2,3}_queries_nllb.csv
+    annotator{1,2,3}_queries_nllb-1.3b.csv
+    annotator{1,2,3}_queries_nllb-3.3b.csv
+    annotator{1,2,3}_queries_madlad-7b.csv
     annotator{1,2,3}_docs_helsinki.csv
-    annotator{1,2,3}_docs_nllb.csv
+    annotator{1,2,3}_docs_nllb-1.3b.csv
+    annotator{1,2,3}_docs_nllb-3.3b.csv
+    annotator{1,2,3}_docs_madlad-7b.csv
+
+Output (annotation/translation_quality/results/):
+    da_analysis_report.txt          full text report
+    table_mean_scores.png           mean DA scores per system x item type
+    table_significance.png          all-pairs significance test results
+    table_iaa.png                   inter-annotator agreement
+    table_overall.png               overall system ranking
+    bar_mean_scores.png             grouped bar chart: mean scores by system and type
+    box_score_distributions.png     box plots of score distributions per system
+    bar_overall.png                 overall system comparison bar chart
+    heatmap_significance.png        pairwise significance p-value heatmap
 
 Usage:
     python scripts/05_direct_assessment_analysis.py
@@ -23,15 +38,84 @@ import os
 import sys
 from itertools import combinations
 
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy import stats
 
 ROOT       = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMPLETED  = os.path.join(ROOT, "annotation", "translation_quality", "completed")
+RESULTS    = os.path.join(ROOT, "annotation", "translation_quality", "results")
 ANNOTATORS = ["annotator1", "annotator2", "annotator3"]
-SYSTEMS    = ["helsinki", "nllb-1.3b"]
-TYPES      = ["queries", "docs"]
+SYSTEMS    = ["helsinki", "nllb-1.3b", "nllb-3.3b", "madlad-7b"]
+SYSTEM_LABELS = {
+    "helsinki":  "Helsinki-NLP",
+    "nllb-1.3b": "NLLB-1.3B",
+    "nllb-3.3b": "NLLB-3.3B",
+    "madlad-7b": "MADLAD-7B",
+}
+TYPES  = ["queries", "docs"]
+COLORS = ["#4C72B0", "#DD8452", "#55A868", "#C44E52"]
+
+
+# ---------------------------------------------------------------------------
+# Output helpers
+# ---------------------------------------------------------------------------
+
+_log_lines: list[str] = []
+
+
+def tprint(*args) -> None:
+    """Print to stdout and accumulate for the text report."""
+    line = " ".join(str(a) for a in args)
+    print(line)
+    _log_lines.append(line)
+
+
+def save_text_report(path: str) -> None:
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(_log_lines) + "\n")
+
+
+def _mpl_style() -> str:
+    for name in ("seaborn-v0_8-whitegrid", "seaborn-whitegrid"):
+        if name in plt.style.available:
+            return name
+    return "default"
+
+
+def save_table_png(df: pd.DataFrame, title: str, path: str) -> None:
+    """Render a DataFrame as a PNG image."""
+    n_rows, n_cols = df.shape
+    fig_w = max(7, n_cols * 2.0)
+    fig_h = max(2, n_rows * 0.55 + 1.4)
+    fig, ax = plt.subplots(figsize=(fig_w, fig_h))
+    ax.axis("off")
+
+    tbl = ax.table(
+        cellText=[[str(v) for v in row] for row in df.values],
+        colLabels=list(df.columns),
+        rowLabels=list(df.index),
+        loc="center",
+        cellLoc="center",
+    )
+    tbl.auto_set_font_size(False)
+    tbl.set_fontsize(9)
+    tbl.scale(1.0, 1.7)
+
+    for j in range(n_cols):
+        tbl[0, j].set_facecolor("#4C72B0")
+        tbl[0, j].set_text_props(color="white", fontweight="bold")
+    for i in range(1, n_rows + 1):
+        tbl[i, -1].set_facecolor("#F0F0F0")
+
+    ax.set_title(title, fontsize=12, fontweight="bold", pad=16)
+    plt.tight_layout()
+    plt.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close()
+    tprint(f"  Saved table  → {os.path.relpath(path, ROOT)}")
 
 
 # ---------------------------------------------------------------------------
@@ -40,7 +124,7 @@ TYPES      = ["queries", "docs"]
 
 def load_completed() -> dict[tuple[str, str, str], pd.DataFrame]:
     """Return {(annotator, item_type, system): DataFrame} for every file found."""
-    data = {}
+    data: dict[tuple[str, str, str], pd.DataFrame] = {}
     for ann in ANNOTATORS:
         for itype in TYPES:
             for sys_ in SYSTEMS:
@@ -48,17 +132,16 @@ def load_completed() -> dict[tuple[str, str, str], pd.DataFrame]:
                 path = os.path.join(COMPLETED, fname)
                 if not os.path.exists(path):
                     continue
-                df = pd.read_csv(path)
+                df = pd.read_csv(path, sep=None, engine="python")
                 id_col = "query_id" if itype == "queries" else "doc_id"
-                score_col = "da_score"
-                if score_col not in df.columns or id_col not in df.columns:
-                    print(f"  [!] Skipping {fname}: missing expected columns.")
+                if "da_score" not in df.columns or id_col not in df.columns:
+                    tprint(f"  [!] Skipping {fname}: missing expected columns.")
                     continue
-                df = df[[id_col, score_col]].rename(columns={id_col: "item_id"})
+                df = df[[id_col, "da_score"]].rename(columns={id_col: "item_id"})
                 df["da_score"] = pd.to_numeric(df["da_score"], errors="coerce")
                 df = df.dropna(subset=["da_score"])
                 if df.empty:
-                    print(f"  [!] Skipping {fname}: no valid scores found.")
+                    tprint(f"  [!] Skipping {fname}: no valid scores found.")
                     continue
                 data[(ann, itype, sys_)] = df
     return data
@@ -68,11 +151,17 @@ def load_completed() -> dict[tuple[str, str, str], pd.DataFrame]:
 # Z-score standardisation (Graham et al. 2017)
 # ---------------------------------------------------------------------------
 
-def zscore_annotator(df: pd.DataFrame) -> pd.DataFrame:
-    """Return copy of df with da_score replaced by z-standardised scores."""
+def _zscore_params(data: dict, ann: str) -> tuple[float, float]:
+    """Global mean and std for one annotator across ALL their files."""
+    all_vals = pd.concat(
+        [data[key]["da_score"] for key in data if key[0] == ann]
+    )
+    return float(all_vals.mean()), float(all_vals.std(ddof=1))
+
+
+def _apply_zscore(df: pd.DataFrame, mean: float, std: float) -> pd.DataFrame:
+    """Return copy of df with da_score replaced by z-scores using given params."""
     df = df.copy()
-    mean = df["da_score"].mean()
-    std  = df["da_score"].std(ddof=1)
     if std == 0 or np.isnan(std):
         df["da_score"] = 0.0
     else:
@@ -88,17 +177,15 @@ def krippendorff_alpha_interval(ratings: np.ndarray) -> float:
     """
     Compute Krippendorff's alpha for interval data.
 
-    ratings: 2-D array of shape (n_annotators, n_items).
-             np.nan for missing values.
+    ratings: 2-D array (n_annotators, n_items); np.nan for missing values.
     """
-    n_ann, n_items = ratings.shape
+    _, n_items = ratings.shape
 
-    # Observed disagreement
     o_num, o_den = 0.0, 0.0
     for i in range(n_items):
-        col = ratings[:, i]
+        col   = ratings[:, i]
         valid = col[~np.isnan(col)]
-        m = len(valid)
+        m     = len(valid)
         if m < 2:
             continue
         for a, b in combinations(valid, 2):
@@ -109,21 +196,17 @@ def krippendorff_alpha_interval(ratings: np.ndarray) -> float:
         return float("nan")
     Do = o_num / o_den
 
-    # Expected disagreement
     all_vals = ratings[~np.isnan(ratings)]
     n = len(all_vals)
     if n < 2:
         return float("nan")
-    e_num = sum(
+    De = sum(
         (all_vals[i] - all_vals[j]) ** 2
         for i in range(n)
         for j in range(i + 1, n)
-    )
-    De = e_num / (n * (n - 1) / 2)
+    ) / (n * (n - 1) / 2)
 
-    if De == 0:
-        return float("nan")
-    return 1.0 - Do / De
+    return float("nan") if De == 0 else 1.0 - Do / De
 
 
 # ---------------------------------------------------------------------------
@@ -131,21 +214,25 @@ def krippendorff_alpha_interval(ratings: np.ndarray) -> float:
 # ---------------------------------------------------------------------------
 
 def compute_iaa(data: dict, itype: str, sys_: str, use_zscore: bool) -> dict:
-    """Pearson r (all pairs) + Krippendorff's alpha for one itype × system cell."""
-    frames = {}
+    """Pearson r (all pairs) + Krippendorff's alpha for one itype x system cell."""
+    frames: dict[str, pd.Series] = {}
     for ann in ANNOTATORS:
         key = (ann, itype, sys_)
         if key not in data:
             continue
-        df = zscore_annotator(data[key]) if use_zscore else data[key].copy()
+        if use_zscore:
+            mu, sigma = _zscore_params(data, ann)
+            df = _apply_zscore(data[key], mu, sigma)
+        else:
+            df = data[key].copy()
         frames[ann] = df.set_index("item_id")["da_score"]
 
     if len(frames) < 2:
         return {"pearson_pairs": [], "alpha": float("nan")}
 
-    ann_list = list(frames.keys())
+    ann_list  = list(frames.keys())
     all_items = sorted(set.union(*[set(s.index) for s in frames.values()]))
-    matrix = np.full((len(ann_list), len(all_items)), np.nan)
+    matrix    = np.full((len(ann_list), len(all_items)), np.nan)
     for i, ann in enumerate(ann_list):
         for j, item in enumerate(all_items):
             if item in frames[ann].index:
@@ -153,40 +240,39 @@ def compute_iaa(data: dict, itype: str, sys_: str, use_zscore: bool) -> dict:
 
     pearson_pairs = []
     for i, j in combinations(range(len(ann_list)), 2):
-        a_scores, b_scores = matrix[i], matrix[j]
-        mask = ~(np.isnan(a_scores) | np.isnan(b_scores))
+        mask = ~(np.isnan(matrix[i]) | np.isnan(matrix[j]))
         if mask.sum() >= 2:
-            r, p = stats.pearsonr(a_scores[mask], b_scores[mask])
+            r, p = stats.pearsonr(matrix[i][mask], matrix[j][mask])
             pearson_pairs.append({
                 "pair": f"{ann_list[i]} vs {ann_list[j]}",
-                "r": r,
-                "p": p,
-                "n": int(mask.sum()),
+                "r": r, "p": p, "n": int(mask.sum()),
             })
 
-    alpha = krippendorff_alpha_interval(matrix)
-    return {"pearson_pairs": pearson_pairs, "alpha": alpha}
+    return {"pearson_pairs": pearson_pairs, "alpha": krippendorff_alpha_interval(matrix)}
 
 
 # ---------------------------------------------------------------------------
 # Mean DA scores + significance test
 # ---------------------------------------------------------------------------
 
-def mean_scores(data: dict, itype: str, sys_: str, use_zscore: bool) -> pd.Series | None:
-    """Aggregate z-standardised (or raw) scores across all annotators for one cell."""
+def mean_scores(
+    data: dict, itype: str, sys_: str, use_zscore: bool
+) -> pd.Series | None:
+    """Aggregate scores across all annotators for one itype x system cell."""
     parts = []
     for ann in ANNOTATORS:
         key = (ann, itype, sys_)
         if key not in data:
             continue
-        df = zscore_annotator(data[key]) if use_zscore else data[key].copy()
+        if use_zscore:
+            mu, sigma = _zscore_params(data, ann)
+            df = _apply_zscore(data[key], mu, sigma)
+        else:
+            df = data[key].copy()
         parts.append(df.set_index("item_id")["da_score"])
-
     if not parts:
         return None
-
-    combined = pd.concat(parts).groupby("item_id").mean()
-    return combined
+    return pd.concat(parts).groupby("item_id").mean()
 
 
 def significance_test(a: pd.Series, b: pd.Series) -> dict:
@@ -203,21 +289,207 @@ def significance_test(a: pd.Series, b: pd.Series) -> dict:
 # ---------------------------------------------------------------------------
 
 def fmt_p(p: float) -> str:
-    if np.isnan(p):
-        return "n/a"
-    if p < 0.001:
-        return "p < 0.001 ***"
-    if p < 0.01:
-        return f"p = {p:.3f} **"
-    if p < 0.05:
-        return f"p = {p:.3f} *"
+    if np.isnan(p):   return "n/a"
+    if p < 0.001:     return "p < 0.001 ***"
+    if p < 0.01:      return f"p = {p:.3f} **"
+    if p < 0.05:      return f"p = {p:.3f} *"
     return f"p = {p:.3f}"
 
 
 def section(title: str) -> None:
-    print(f"\n{'='*60}")
-    print(f"  {title}")
-    print(f"{'='*60}")
+    tprint(f"\n{'='*62}")
+    tprint(f"  {title}")
+    tprint(f"{'='*62}")
+
+
+# ---------------------------------------------------------------------------
+# Plots
+# ---------------------------------------------------------------------------
+
+def plot_bar_mean_scores(
+    all_scores: dict, score_type: str, path: str
+) -> None:
+    """Grouped bar chart: mean DA score per system x item type with SEM error bars."""
+    plt.style.use(_mpl_style())
+    active = [s for s in SYSTEMS if any((t, s) in all_scores for t in TYPES)]
+    x     = np.arange(len(active))
+    width = 0.35
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    for k, itype in enumerate(TYPES):
+        means, errs = [], []
+        for sys_ in active:
+            sc = all_scores.get((itype, sys_))
+            means.append(sc.mean() if sc is not None else np.nan)
+            errs.append(sc.sem()  if sc is not None else 0.0)
+        offset = (k - 0.5) * width
+        ax.bar(
+            x + offset, means, width,
+            label=itype.capitalize(), color=COLORS[k],
+            yerr=errs, capsize=4, alpha=0.85, error_kw={"elinewidth": 1.2},
+        )
+
+    ax.set_xticks(x)
+    ax.set_xticklabels([SYSTEM_LABELS[s] for s in active], fontsize=11)
+    ax.set_ylabel(f"Mean DA score ({score_type})", fontsize=12)
+    ax.set_title(
+        "Mean Translation Quality by System and Item Type",
+        fontsize=13, fontweight="bold",
+    )
+    ax.legend(fontsize=11)
+    ax.grid(axis="y", alpha=0.4)
+    plt.tight_layout()
+    plt.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close()
+    tprint(f"  Saved graph  → {os.path.relpath(path, ROOT)}")
+
+
+def plot_box_distributions(
+    data: dict, use_zscore: bool, path: str
+) -> None:
+    """Side-by-side box plots: score distributions per system for queries and docs."""
+    plt.style.use(_mpl_style())
+    fig, axes = plt.subplots(1, 2, figsize=(14, 6), sharey=True)
+
+    for ax, itype in zip(axes, TYPES):
+        plot_data, labels = [], []
+        for sys_ in SYSTEMS:
+            parts = []
+            for ann in ANNOTATORS:
+                key = (ann, itype, sys_)
+                if key not in data:
+                    continue
+                if use_zscore:
+                    mu, sigma = _zscore_params(data, ann)
+                    df = _apply_zscore(data[key], mu, sigma)
+                else:
+                    df = data[key].copy()
+                parts.append(df["da_score"].values)
+            if parts:
+                plot_data.append(np.concatenate(parts))
+                labels.append(SYSTEM_LABELS[sys_])
+
+        if not plot_data:
+            ax.set_title(f"{itype.capitalize()} — no data")
+            continue
+
+        bp = ax.boxplot(plot_data, patch_artist=True, notch=False,
+                        medianprops={"color": "black", "linewidth": 1.5})
+        ax.set_xticklabels(labels)
+        for patch, color in zip(bp["boxes"], COLORS):
+            patch.set_facecolor(color)
+            patch.set_alpha(0.7)
+
+        ax.set_title(itype.capitalize(), fontsize=13, fontweight="bold")
+        ax.set_ylabel("DA score", fontsize=11)
+        ax.tick_params(axis="x", labelsize=10)
+        ax.grid(axis="y", alpha=0.4)
+
+    fig.suptitle(
+        "Score Distributions by System and Item Type",
+        fontsize=14, fontweight="bold",
+    )
+    plt.tight_layout()
+    plt.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close()
+    tprint(f"  Saved graph  → {os.path.relpath(path, ROOT)}")
+
+
+def plot_overall_bar(
+    all_scores: dict, score_type: str, path: str
+) -> None:
+    """Bar chart of overall mean DA scores (queries + docs combined) per system."""
+    plt.style.use(_mpl_style())
+    active, means, sems = [], [], []
+    for sys_ in SYSTEMS:
+        parts = [all_scores[(t, sys_)] for t in TYPES if (t, sys_) in all_scores]
+        if not parts:
+            continue
+        combined = pd.concat(parts)
+        active.append(sys_)
+        means.append(combined.mean())
+        sems.append(combined.sem())
+
+    if not active:
+        return
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+    x    = np.arange(len(active))
+    bars = ax.bar(
+        x, means, color=COLORS[:len(active)],
+        yerr=sems, capsize=5, alpha=0.85, error_kw={"elinewidth": 1.2},
+    )
+    for bar, m in zip(bars, means):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height() + max(sems) * 0.15,
+            f"{m:.3f}", ha="center", va="bottom", fontsize=10, fontweight="bold",
+        )
+
+    ax.set_xticks(x)
+    ax.set_xticklabels([SYSTEM_LABELS[s] for s in active], fontsize=11)
+    ax.set_ylabel(f"Mean DA score ({score_type})", fontsize=12)
+    ax.set_title(
+        "Overall Translation Quality — All Systems",
+        fontsize=13, fontweight="bold",
+    )
+    ax.grid(axis="y", alpha=0.4)
+    plt.tight_layout()
+    plt.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close()
+    tprint(f"  Saved graph  → {os.path.relpath(path, ROOT)}")
+
+
+def plot_significance_heatmap(all_scores: dict, path: str) -> None:
+    """Heatmap of pairwise paired t-test p-values across all systems (combined)."""
+    plt.style.use(_mpl_style())
+    active = [s for s in SYSTEMS if any((t, s) in all_scores for t in TYPES)]
+    n      = len(active)
+
+    combined = {}
+    for sys_ in active:
+        parts = [all_scores[(t, sys_)] for t in TYPES if (t, sys_) in all_scores]
+        if parts:
+            combined[sys_] = pd.concat(parts)
+
+    p_mat = np.full((n, n), np.nan)
+    for i in range(n):
+        for j in range(n):
+            if i == j:
+                p_mat[i, j] = 1.0
+            elif active[i] in combined and active[j] in combined:
+                p_mat[i, j] = significance_test(combined[active[i]], combined[active[j]])["p"]
+
+    labels = [SYSTEM_LABELS[s] for s in active]
+    fig, ax = plt.subplots(figsize=(7, 6))
+    im = ax.imshow(p_mat, cmap="RdYlGn_r", vmin=0, vmax=0.1, aspect="auto")
+
+    for i in range(n):
+        for j in range(n):
+            if np.isnan(p_mat[i, j]):
+                continue
+            text  = "—" if p_mat[i, j] == 1.0 else f"{p_mat[i,j]:.3f}"
+            stars = (
+                "***" if p_mat[i, j] < 0.001 else
+                "**"  if p_mat[i, j] < 0.01  else
+                "*"   if p_mat[i, j] < 0.05  else ""
+            )
+            ax.text(j, i, f"{text}\n{stars}", ha="center", va="center", fontsize=9)
+
+    ax.set_xticks(range(n))
+    ax.set_yticks(range(n))
+    ax.set_xticklabels(labels, fontsize=10, rotation=20, ha="right")
+    ax.set_yticklabels(labels, fontsize=10)
+    cbar = plt.colorbar(im, ax=ax, shrink=0.8)
+    cbar.set_label("p-value", fontsize=10)
+    ax.set_title(
+        "Pairwise Significance — Paired t-test (p-values)",
+        fontsize=12, fontweight="bold",
+    )
+    plt.tight_layout()
+    plt.savefig(path, dpi=150, bbox_inches="tight")
+    plt.close()
+    tprint(f"  Saved graph  → {os.path.relpath(path, ROOT)}")
 
 
 # ---------------------------------------------------------------------------
@@ -233,60 +505,93 @@ def main() -> None:
         action="store_true",
         help="Use raw scores instead of per-annotator z-score standardisation.",
     )
-    args = parser.parse_args()
+    args      = parser.parse_args()
     use_zscore = not args.no_zscore
 
-    print("Loading completed annotation files ...")
+    os.makedirs(RESULTS, exist_ok=True)
+
+    tprint("Loading completed annotation files ...")
     data = load_completed()
     if not data:
-        print(f"\n[ERROR] No completed annotation files found in:\n  {COMPLETED}")
+        tprint(f"\n[ERROR] No completed annotation files found in:\n  {COMPLETED}")
+        save_text_report(os.path.join(RESULTS, "da_analysis_report.txt"))
         sys.exit(1)
 
     found = sorted(f"{a}/{t}/{s}" for (a, t, s) in data)
-    print(f"  Found {len(data)} file(s): {', '.join(found)}")
+    tprint(f"  Found {len(data)} file(s): {', '.join(found)}")
     score_type = "z-standardised" if use_zscore else "raw"
-    print(f"  Score type: {score_type}")
+    tprint(f"  Score type : {score_type}")
 
     # ------------------------------------------------------------------
-    # 1. Mean DA scores per system × item type
+    # 1. Mean DA scores per system x item type
     # ------------------------------------------------------------------
-    section("1. Mean DA Scores  (Helsinki vs NLLB)")
+    section("1. Mean DA Scores — All Systems")
 
     all_scores: dict[tuple[str, str], pd.Series] = {}
-    header = f"  {'Item type':<10}  {'System':<10}  {'N items':>7}  {'Mean':>7}  {'Std':>7}  {'Median':>7}"
-    print(header)
-    print(f"  {'-'*60}")
+    rows_mean = []
+    tprint(f"  {'Item type':<10}  {'System':<12}  {'N':>5}  {'Mean':>7}  {'Std':>7}  {'Median':>7}  {'SEM':>7}")
+    tprint(f"  {'-'*62}")
 
     for itype in TYPES:
         for sys_ in SYSTEMS:
-            scores = mean_scores(data, itype, sys_, use_zscore)
-            if scores is None or scores.empty:
-                print(f"  {itype:<10}  {sys_:<10}  {'—':>7}")
+            sc = mean_scores(data, itype, sys_, use_zscore)
+            if sc is None or sc.empty:
+                tprint(f"  {itype:<10}  {sys_:<12}  {'—':>5}")
                 continue
-            all_scores[(itype, sys_)] = scores
-            print(
-                f"  {itype:<10}  {sys_:<10}  {len(scores):>7}  "
-                f"{scores.mean():>7.3f}  {scores.std():>7.3f}  {scores.median():>7.3f}"
+            all_scores[(itype, sys_)] = sc
+            tprint(
+                f"  {itype:<10}  {sys_:<12}  {len(sc):>5}  "
+                f"{sc.mean():>7.3f}  {sc.std():>7.3f}  {sc.median():>7.3f}  {sc.sem():>7.3f}"
             )
+            rows_mean.append({
+                "Item type": itype, "System": SYSTEM_LABELS[sys_],
+                "N": len(sc),
+                "Mean": f"{sc.mean():.3f}", "Std": f"{sc.std():.3f}",
+                "Median": f"{sc.median():.3f}", "SEM": f"{sc.sem():.3f}",
+            })
+
+    if rows_mean:
+        df_mean = pd.DataFrame(rows_mean).set_index(["Item type", "System"])
+        save_table_png(
+            df_mean.reset_index(),
+            f"Mean DA Scores per System and Item Type ({score_type})",
+            os.path.join(RESULTS, "table_mean_scores.png"),
+        )
 
     # ------------------------------------------------------------------
-    # 2. Significance tests: Helsinki vs NLLB
+    # 2. Statistical significance — all system pairs
     # ------------------------------------------------------------------
-    section("2. Statistical Significance  (Helsinki vs NLLB, paired t-test)")
+    section("2. Statistical Significance — All System Pairs (paired t-test)")
 
+    rows_sig = []
     for itype in TYPES:
-        hel = all_scores.get((itype, "helsinki"))
-        nll = all_scores.get((itype, "nllb-1.3b"))
-        if hel is None or nll is None:
-            print(f"  {itype}: insufficient data for comparison.")
-            continue
-        result = significance_test(hel, nll)
-        direction = ""
-        if not np.isnan(result["t"]):
-            direction = "Helsinki > NLLB" if result["t"] > 0 else "NLLB > Helsinki"
-        print(
-            f"  {itype:<8}  n={result['n']}  t={result['t']:>7.3f}  "
-            f"{fmt_p(result['p'])}  ({direction})"
+        tprint(f"\n  [{itype}]")
+        sys_present = [s for s in SYSTEMS if (itype, s) in all_scores]
+        for s1, s2 in combinations(sys_present, 2):
+            res = significance_test(all_scores[(itype, s1)], all_scores[(itype, s2)])
+            direction = ""
+            if not np.isnan(res["t"]):
+                direction = (
+                    f"{SYSTEM_LABELS[s1]} > {SYSTEM_LABELS[s2]}" if res["t"] > 0
+                    else f"{SYSTEM_LABELS[s2]} > {SYSTEM_LABELS[s1]}"
+                )
+            tprint(
+                f"    {SYSTEM_LABELS[s1]:<14} vs {SYSTEM_LABELS[s2]:<14}  "
+                f"n={res['n']}  t={res['t']:>7.3f}  {fmt_p(res['p'])}  ({direction})"
+            )
+            rows_sig.append({
+                "Item type": itype,
+                "System A": SYSTEM_LABELS[s1], "System B": SYSTEM_LABELS[s2],
+                "n": res["n"], "t": f"{res['t']:.3f}", "p": fmt_p(res["p"]),
+                "Direction": direction,
+            })
+
+    if rows_sig:
+        df_sig = pd.DataFrame(rows_sig).set_index(["Item type", "System A", "System B"])
+        save_table_png(
+            df_sig.reset_index(),
+            f"Statistical Significance — All System Pairs ({score_type})",
+            os.path.join(RESULTS, "table_significance.png"),
         )
 
     # ------------------------------------------------------------------
@@ -294,48 +599,125 @@ def main() -> None:
     # ------------------------------------------------------------------
     section("3. Inter-Annotator Agreement")
 
+    rows_iaa = []
     for itype in TYPES:
         for sys_ in SYSTEMS:
             iaa = compute_iaa(data, itype, sys_, use_zscore)
-            print(f"\n  [{itype} / {sys_}]")
+            tprint(f"\n  [{itype} / {sys_}]")
             if not iaa["pearson_pairs"]:
-                print("    Fewer than 2 annotators — cannot compute agreement.")
-                continue
-            for pair in iaa["pearson_pairs"]:
-                print(
-                    f"    {pair['pair']:<35}  r = {pair['r']:>6.3f}  "
-                    f"{fmt_p(pair['p'])}  (n={pair['n']})"
+                tprint("    Fewer than 2 annotators — cannot compute agreement.")
+                alpha_str = "n/a"
+            else:
+                for pair in iaa["pearson_pairs"]:
+                    tprint(
+                        f"    {pair['pair']:<38}  r = {pair['r']:>6.3f}  "
+                        f"{fmt_p(pair['p'])}  (n={pair['n']})"
+                    )
+                alpha_str = (
+                    f"{iaa['alpha']:.3f}" if not np.isnan(iaa["alpha"]) else "n/a"
                 )
-            alpha = iaa["alpha"]
-            alpha_str = f"{alpha:.3f}" if not np.isnan(alpha) else "n/a"
-            print(f"    {'Krippendorff α (interval)':<35}  α = {alpha_str}")
+                tprint(f"    {'Krippendorff alpha (interval)':<38}  alpha = {alpha_str}")
+
+            for pair in iaa["pearson_pairs"]:
+                rows_iaa.append({
+                    "Item type": itype, "System": SYSTEM_LABELS[sys_],
+                    "Pair": pair["pair"],
+                    "r": f"{pair['r']:.3f}", "p": fmt_p(pair["p"]), "n": pair["n"],
+                    "Krippendorff alpha": alpha_str,
+                })
+
+    if rows_iaa:
+        df_iaa = pd.DataFrame(rows_iaa)
+        save_table_png(
+            df_iaa,
+            f"Inter-Annotator Agreement ({score_type})",
+            os.path.join(RESULTS, "table_iaa.png"),
+        )
 
     # ------------------------------------------------------------------
-    # 4. Per-system summary across both item types
+    # 4. Overall system comparison (queries + docs combined)
     # ------------------------------------------------------------------
     section("4. Overall System Comparison (queries + docs combined)")
 
+    rows_overall = []
+    tprint(f"  {'System':<14}  {'N':>5}  {'Mean':>7}  {'Std':>7}  {'Median':>7}")
+    tprint(f"  {'-'*48}")
     for sys_ in SYSTEMS:
         parts = [all_scores[(t, sys_)] for t in TYPES if (t, sys_) in all_scores]
         if not parts:
             continue
-        combined = pd.concat(parts)
-        print(f"  {sys_:<10}  N={len(combined)}  mean={combined.mean():.3f}  std={combined.std():.3f}")
+        comb = pd.concat(parts)
+        tprint(
+            f"  {SYSTEM_LABELS[sys_]:<14}  {len(comb):>5}  "
+            f"{comb.mean():>7.3f}  {comb.std():>7.3f}  {comb.median():>7.3f}"
+        )
+        rows_overall.append({
+            "System": SYSTEM_LABELS[sys_],
+            "N": len(comb),
+            "Mean": f"{comb.mean():.3f}",
+            "Std": f"{comb.std():.3f}",
+            "Median": f"{comb.median():.3f}",
+        })
 
-    # Combined significance test
-    hel_all = pd.concat([all_scores[(t, "helsinki")]   for t in TYPES if (t, "helsinki")   in all_scores]) if any((t, "helsinki")   in all_scores for t in TYPES) else None
-    nll_all = pd.concat([all_scores[(t, "nllb-1.3b")] for t in TYPES if (t, "nllb-1.3b") in all_scores]) if any((t, "nllb-1.3b") in all_scores for t in TYPES) else None
-    if hel_all is not None and nll_all is not None:
-        result = significance_test(hel_all, nll_all)
+    tprint(f"\n  All-pairs significance (combined):")
+    sys_present_all = [
+        s for s in SYSTEMS
+        if any((t, s) in all_scores for t in TYPES)
+    ]
+    combined_scores = {
+        sys_: pd.concat([all_scores[(t, sys_)] for t in TYPES if (t, sys_) in all_scores])
+        for sys_ in sys_present_all
+    }
+    for s1, s2 in combinations(sys_present_all, 2):
+        res = significance_test(combined_scores[s1], combined_scores[s2])
         direction = ""
-        if not np.isnan(result["t"]):
-            direction = "Helsinki > NLLB" if result["t"] > 0 else "NLLB > Helsinki"
-        print(
-            f"\n  Combined t-test  n={result['n']}  t={result['t']:.3f}  "
-            f"{fmt_p(result['p'])}  ({direction})"
+        if not np.isnan(res["t"]):
+            direction = (
+                f"{SYSTEM_LABELS[s1]} > {SYSTEM_LABELS[s2]}" if res["t"] > 0
+                else f"{SYSTEM_LABELS[s2]} > {SYSTEM_LABELS[s1]}"
+            )
+        tprint(
+            f"    {SYSTEM_LABELS[s1]:<14} vs {SYSTEM_LABELS[s2]:<14}  "
+            f"n={res['n']}  t={res['t']:>7.3f}  {fmt_p(res['p'])}  ({direction})"
         )
 
-    print("\n")
+    if rows_overall:
+        df_overall = pd.DataFrame(rows_overall).set_index("System")
+        save_table_png(
+            df_overall.reset_index(),
+            f"Overall System Comparison — Queries + Docs Combined ({score_type})",
+            os.path.join(RESULTS, "table_overall.png"),
+        )
+
+    # ------------------------------------------------------------------
+    # 5. Graphs
+    # ------------------------------------------------------------------
+    section("5. Generating Graphs")
+
+    plot_bar_mean_scores(
+        all_scores, score_type,
+        os.path.join(RESULTS, "bar_mean_scores.png"),
+    )
+    plot_box_distributions(
+        data, use_zscore,
+        os.path.join(RESULTS, "box_score_distributions.png"),
+    )
+    plot_overall_bar(
+        all_scores, score_type,
+        os.path.join(RESULTS, "bar_overall.png"),
+    )
+    plot_significance_heatmap(
+        all_scores,
+        os.path.join(RESULTS, "heatmap_significance.png"),
+    )
+
+    # ------------------------------------------------------------------
+    # Save text report
+    # ------------------------------------------------------------------
+    report_path = os.path.join(RESULTS, "da_analysis_report.txt")
+    save_text_report(report_path)
+    tprint(f"\n  Text report  → {os.path.relpath(report_path, ROOT)}")
+    tprint("\nDone.\n")
 
 
 if __name__ == "__main__":
