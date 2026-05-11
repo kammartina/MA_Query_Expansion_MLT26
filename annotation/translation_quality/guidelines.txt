@@ -34,3 +34,16 @@ What to focus on:
 What to ignore:
 - Pure stylistic preferences when the meaning is preserved (e.g. two valid ways of saying the same thing).
 - Minor punctuation differences that do not affect meaning or naturalness.
+
+Handling skipped content:
+When the model omits part of the source text, base your score on both what was skipped and how well the translated portion was rendered. Do NOT assign a fixed low score for any omission — the penalty should be proportional to the communicative importance of the missing content.
+
+Use these guidelines:
+- Minor or peripheral content skipped (e.g. a title, byline, attribution, metadata label, or a single closing sentence of low informational value) and the rest of the translation is accurate and fluent: score in the 60–84 range depending on translation quality.
+- One full meaningful sentence or a small passage skipped, but the core meaning of the item is still conveyed: score in the 30–60 range depending on how central the missing content is.
+- A large portion of the text is untranslated or the translation cuts off early, leaving the core meaning incomplete: score in the 11–29 range.
+- The translation is entirely absent or bears no relation to the source: score in the 0–10 range.
+
+Additionally, distinguish skipped content from added content (hallucination):
+- If the model omits source content, penalise proportionally as above.
+- If the model adds information not present in the source (hallucination), this is also an adequacy error and should be penalised regardless of whether other content was skipped. Hallucinated content that introduces false or misleading information warrants a stronger penalty than a simple omission of the same length.
