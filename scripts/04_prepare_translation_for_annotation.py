@@ -35,22 +35,18 @@ SOURCES = {
     "helsinki": {
         "queries": os.path.join(DATA_SUBSAMPLED, "sk_helsinki", "slovak_helsinki_queries.dev.tsv"),
         "docs":    os.path.join(DATA_SUBSAMPLED, "sk_helsinki", "slovak_helsinki_collection.tsv"),
-        "col_sk":  "translation_sk_helsinki",
     },
     "nllb-1.3b": {
         "queries": os.path.join(DATA_SUBSAMPLED, "sk_nllb_1.3b", "slovak_nllb_1.3b_queries.dev.tsv"),
         "docs":    os.path.join(DATA_SUBSAMPLED, "sk_nllb_1.3b", "slovak_nllb_1.3b_collection.tsv"),
-        "col_sk":  "translation_sk_nllb-1.3b",
     },
     "nllb-3.3b": {
         "queries": os.path.join(DATA_SUBSAMPLED, "sk_nllb_3.3b", "slovak_nllb_3.3b_queries.dev.tsv"),
         "docs":    os.path.join(DATA_SUBSAMPLED, "sk_nllb_3.3b", "slovak_nllb_3.3b_collection.tsv"),
-        "col_sk":  "translation_sk_nllb-3.3b",
     },
     "madlad-7b": {
         "queries": os.path.join(DATA_SUBSAMPLED, "sk_madlad_7b", "slovak_madlad_7b_queries.dev.tsv"),
         "docs":    os.path.join(DATA_SUBSAMPLED, "sk_madlad_7b", "slovak_madlad_7b_collection.tsv"),
-        "col_sk":  "translation_sk_madlad-7b",
     },
 }
 
@@ -73,7 +69,6 @@ def write_template(
     out_path: str,
     id_col: str,
     en_col: str,
-    sk_col: str,
     sk_tsv: str,
     en_lookup: dict[str, str],
     ref_ids: list[str],
@@ -81,6 +76,8 @@ def write_template(
     """Write one annotation CSV using a fixed ordered list of IDs.
 
     ref_ids guarantees the same rows appear in every model's template.
+    The Slovak translation column is always named "translation_sk" to keep
+    annotation blind with respect to the model that produced it.
     """
     sk_lookup = load_tsv_lookup(sk_tsv)
     missing_en = 0
@@ -88,7 +85,7 @@ def write_template(
 
     with open(out_path, "w", newline="", encoding="utf-8") as out:
         writer = csv.writer(out)
-        writer.writerow(["order", id_col, en_col, sk_col, "da_score"])
+        writer.writerow(["order", id_col, en_col, "translation_sk", "da_score"])
 
         for i, item_id in enumerate(ref_ids, 1):
             en_text = en_lookup.get(item_id, "")
@@ -132,7 +129,6 @@ def main() -> None:
             out_path  = os.path.join(OUT_DIR, f"queries_{system}.csv"),
             id_col    = "query_id",
             en_col    = "query_en",
-            sk_col    = cfg["col_sk"],
             sk_tsv    = cfg["queries"],
             en_lookup = en_queries,
             ref_ids   = ref_query_ids,
@@ -141,7 +137,6 @@ def main() -> None:
             out_path  = os.path.join(OUT_DIR, f"docs_{system}.csv"),
             id_col    = "doc_id",
             en_col    = "doc_en",
-            sk_col    = cfg["col_sk"],
             sk_tsv    = cfg["docs"],
             en_lookup = en_docs,
             ref_ids   = ref_doc_ids,
