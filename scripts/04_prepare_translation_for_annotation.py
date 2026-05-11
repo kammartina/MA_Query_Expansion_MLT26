@@ -76,7 +76,7 @@ def write_template(
     """Write one annotation CSV using a fixed ordered list of IDs.
 
     ref_ids guarantees the same rows appear in every model's template.
-    The Slovak translation column is always named "translation_sk" to keep
+    The Slovak translation column is always named "translate_sk" to keep
     annotation blind with respect to the model that produced it.
     """
     sk_lookup = load_tsv_lookup(sk_tsv)
@@ -85,7 +85,7 @@ def write_template(
 
     with open(out_path, "w", newline="", encoding="utf-8") as out:
         writer = csv.writer(out)
-        writer.writerow(["order", id_col, en_col, "translation_sk", "da_score"])
+        writer.writerow(["order", id_col, en_col, "translate_sk", "da_score"])
 
         for i, item_id in enumerate(ref_ids, 1):
             en_text = en_lookup.get(item_id, "")
