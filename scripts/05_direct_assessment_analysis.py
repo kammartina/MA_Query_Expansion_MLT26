@@ -40,6 +40,7 @@ from itertools import combinations
 
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.patches
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -323,12 +324,23 @@ def plot_bar_mean_scores(
             means.append(sc.mean() if sc is not None else np.nan)
             errs.append(sc.sem()  if sc is not None else 0.0)
         offset = (k - 0.5) * width
-        ax.bar(
+        bars = ax.bar(
             x + offset, means, width,
             label=itype.capitalize(), color=COLORS[k],
             yerr=errs, capsize=4, alpha=0.85, error_kw={"elinewidth": 1.2},
         )
+        for bar, m in zip(bars, means):
+            if not np.isnan(m):
+                va = "bottom" if m >= 0 else "top"
+                offset_y = 0.02 if m >= 0 else -0.02
+                ax.text(
+                    bar.get_x() + bar.get_width() / 2,
+                    m + offset_y,
+                    f"{m:.2f}", ha="center", va=va, fontsize=8, color="#333333",
+                )
 
+    ax.axhline(0, color="black", linewidth=0.8, linestyle="--", alpha=0.5,
+               label="Annotator mean (z=0)")
     ax.set_xticks(x)
     ax.set_xticklabels([SYSTEM_LABELS[s] for s in active], fontsize=11)
     ax.set_ylabel(f"Mean DA score ({score_type})", fontsize=12)
@@ -336,7 +348,7 @@ def plot_bar_mean_scores(
         "Mean Translation Quality by System and Item Type",
         fontsize=13, fontweight="bold",
     )
-    ax.legend(fontsize=11)
+    ax.legend(fontsize=10, loc="upper left")
     ax.grid(axis="y", alpha=0.4)
     plt.tight_layout()
     plt.savefig(path, dpi=150, bbox_inches="tight")
@@ -380,10 +392,21 @@ def plot_box_distributions(
             patch.set_facecolor(color)
             patch.set_alpha(0.7)
 
+        ax.axhline(0, color="black", linewidth=0.8, linestyle="--", alpha=0.5)
         ax.set_title(itype.capitalize(), fontsize=13, fontweight="bold")
-        ax.set_ylabel("DA score", fontsize=11)
+        ax.set_ylabel("DA score (z-standardised)" if use_zscore else "DA score (raw)",
+                      fontsize=11)
         ax.tick_params(axis="x", labelsize=10)
         ax.grid(axis="y", alpha=0.4)
+
+        legend_patches = [
+            matplotlib.patches.Patch(facecolor=COLORS[k], alpha=0.7,
+                                     label=SYSTEM_LABELS[s])
+            for k, s in enumerate(
+                [s for s in SYSTEMS if SYSTEM_LABELS[s] in labels]
+            )
+        ]
+        ax.legend(handles=legend_patches, fontsize=9, loc="lower right")
 
     fig.suptitle(
         "Score Distributions by System and Item Type",
@@ -420,12 +443,15 @@ def plot_overall_bar(
         yerr=sems, capsize=5, alpha=0.85, error_kw={"elinewidth": 1.2},
     )
     for bar, m in zip(bars, means):
+        va = "bottom" if m >= 0 else "top"
+        offset_y = max(sems) * 0.15 if m >= 0 else -max(sems) * 0.15
         ax.text(
             bar.get_x() + bar.get_width() / 2,
-            bar.get_height() + max(sems) * 0.15,
-            f"{m:.3f}", ha="center", va="bottom", fontsize=10, fontweight="bold",
+            m + offset_y,
+            f"{m:.3f}", ha="center", va=va, fontsize=10, fontweight="bold",
         )
 
+    ax.axhline(0, color="black", linewidth=0.8, linestyle="--", alpha=0.5)
     ax.set_xticks(x)
     ax.set_xticklabels([SYSTEM_LABELS[s] for s in active], fontsize=11)
     ax.set_ylabel(f"Mean DA score ({score_type})", fontsize=12)
@@ -433,6 +459,11 @@ def plot_overall_bar(
         "Overall Translation Quality — All Systems",
         fontsize=13, fontweight="bold",
     )
+    legend_patches = [
+        matplotlib.patches.Patch(facecolor=COLORS[k], alpha=0.85, label=SYSTEM_LABELS[s])
+        for k, s in enumerate(active)
+    ]
+    ax.legend(handles=legend_patches, fontsize=10, loc="upper left")
     ax.grid(axis="y", alpha=0.4)
     plt.tight_layout()
     plt.savefig(path, dpi=150, bbox_inches="tight")
@@ -441,50 +472,78 @@ def plot_overall_bar(
 
 
 def plot_significance_heatmap(all_scores: dict, path: str) -> None:
-    """Heatmap of pairwise paired t-test p-values across all systems (combined)."""
+    """Full symmetric heatmap of pairwise paired t-test results (queries+docs combined).
+
+    Colour encodes |t|-statistic so the gradient reflects effect size rather than
+    being dominated by a single extreme p-value.  Cells show exact p-values plus
+    significance stars.  Diagonal shows system names on a grey background.
+    """
     plt.style.use(_mpl_style())
-    active = [s for s in SYSTEMS if any((t, s) in all_scores for t in TYPES)]
+    active = [s for s in SYSTEMS if any((itype, s) in all_scores for itype in TYPES)]
     n      = len(active)
+    labels = [SYSTEM_LABELS[s] for s in active]
 
     combined = {}
     for sys_ in active:
-        parts = [all_scores[(t, sys_)] for t in TYPES if (t, sys_) in all_scores]
+        parts = [all_scores[(itype, sys_)] for itype in TYPES if (itype, sys_) in all_scores]
         if parts:
             combined[sys_] = pd.concat(parts)
 
+    # Full symmetric |t| and p matrices; diagonal stays NaN (greyed out)
+    t_mat = np.full((n, n), np.nan)
     p_mat = np.full((n, n), np.nan)
     for i in range(n):
         for j in range(n):
-            if i == j:
-                p_mat[i, j] = 1.0
-            elif active[i] in combined and active[j] in combined:
-                p_mat[i, j] = significance_test(combined[active[i]], combined[active[j]])["p"]
+            if i != j and active[i] in combined and active[j] in combined:
+                res = significance_test(combined[active[i]], combined[active[j]])
+                if not np.isnan(res["t"]):
+                    t_mat[i, j] = abs(res["t"])
+                    p_mat[i, j] = res["p"]
 
-    labels = [SYSTEM_LABELS[s] for s in active]
-    fig, ax = plt.subplots(figsize=(7, 6))
-    im = ax.imshow(p_mat, cmap="RdYlGn_r", vmin=0, vmax=0.1, aspect="auto")
+    vmax = float(np.nanmax(t_mat)) * 1.05 if not np.all(np.isnan(t_mat)) else 10.0
+
+    cmap = matplotlib.colormaps["YlOrRd"].copy()
+    cmap.set_bad("#EBEBEB")
+
+    fig, ax = plt.subplots(figsize=(8, 7))
+    im = ax.imshow(
+        np.ma.masked_invalid(t_mat), cmap=cmap,
+        vmin=0, vmax=vmax, aspect="equal", interpolation="nearest",
+    )
+
+    # White cell borders
+    for k in range(n + 1):
+        ax.axhline(k - 0.5, color="white", linewidth=2, zorder=3)
+        ax.axvline(k - 0.5, color="white", linewidth=2, zorder=3)
 
     for i in range(n):
         for j in range(n):
-            if np.isnan(p_mat[i, j]):
-                continue
-            text  = "—" if p_mat[i, j] == 1.0 else f"{p_mat[i,j]:.3f}"
-            stars = (
-                "***" if p_mat[i, j] < 0.001 else
-                "**"  if p_mat[i, j] < 0.01  else
-                "*"   if p_mat[i, j] < 0.05  else ""
-            )
-            ax.text(j, i, f"{text}\n{stars}", ha="center", va="center", fontsize=9)
+            if i == j:
+                ax.text(j, i, labels[i], ha="center", va="center",
+                        fontsize=9, color="#555555", style="italic", zorder=4)
+            elif not np.isnan(p_mat[i, j]):
+                p    = p_mat[i, j]
+                tval = t_mat[i, j]
+                stars = "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "n.s."
+                p_str = (f"p={p:.1e}" if p < 1e-6 else
+                         f"p={p:.2e}" if p < 0.001 else
+                         f"p={p:.3f}")
+                fgcolor = "white" if tval > vmax * 0.55 else "#222222"
+                ax.text(j, i, f"{stars}\n{p_str}", ha="center", va="center",
+                        fontsize=8.5, color=fgcolor,
+                        fontweight="bold" if stars != "n.s." else "normal", zorder=4)
 
     ax.set_xticks(range(n))
     ax.set_yticks(range(n))
-    ax.set_xticklabels(labels, fontsize=10, rotation=20, ha="right")
-    ax.set_yticklabels(labels, fontsize=10)
-    cbar = plt.colorbar(im, ax=ax, shrink=0.8)
-    cbar.set_label("p-value", fontsize=10)
+    ax.set_xticklabels(labels, fontsize=10.5, rotation=25, ha="right")
+    ax.set_yticklabels(labels, fontsize=10.5)
+
+    cbar = plt.colorbar(im, ax=ax, shrink=0.8, pad=0.02)
+    cbar.set_label("|t|-statistic (effect size)", fontsize=10)
+
     ax.set_title(
-        "Pairwise Significance — Paired t-test (p-values)",
-        fontsize=12, fontweight="bold",
+        "Pairwise Significance — Paired t-test\n(queries + docs combined)",
+        fontsize=12, fontweight="bold", pad=12,
     )
     plt.tight_layout()
     plt.savefig(path, dpi=150, bbox_inches="tight")
