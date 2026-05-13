@@ -191,7 +191,7 @@ class MADLADTranslator:
         with torch.no_grad():
             output = self.model.generate(
                 **tokens,
-                max_new_tokens=4096,
+                max_new_tokens=512,
                 num_beams=4,
                 early_stopping=True,
             )
