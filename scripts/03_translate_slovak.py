@@ -50,7 +50,12 @@ import os
 import sys
 
 import torch
+from dotenv import load_dotenv
+from huggingface_hub import HfApi
 from tqdm import tqdm
+
+load_dotenv()
+HF_REPO = os.environ.get("HF_REPO")
 from transformers import (
     AutoModelForSeq2SeqLM,
     AutoTokenizer,
@@ -212,6 +217,20 @@ def build_translator(model_key: str, device: str, batch_size: int):
 # Resumable, filterable TSV translation
 # ---------------------------------------------------------------------------
 
+def push_to_hf(local_path: str, hf_repo: str) -> None:
+    repo_path = os.path.relpath(local_path, "data")  # data/subsampled/... → subsampled/...
+    try:
+        HfApi().upload_file(
+            path_or_fileobj=local_path,
+            path_in_repo=repo_path,
+            repo_id=hf_repo,
+            repo_type="dataset",
+        )
+        print(f"  [HF] Pushed {repo_path} to {hf_repo}")
+    except Exception as e:
+        print(f"  [HF] Push failed (will retry next interval): {e}")
+
+
 def read_translated_ids(sk_path: str) -> set[str]:
     """Return the set of IDs already present in an (incomplete) output file."""
     translated: set[str] = set()
@@ -229,6 +248,8 @@ def translate_tsv(
     translator,
     allowed_ids: set[str] | None = None,
     max_lines: int | None = None,
+    hf_repo: str | None = None,
+    hf_push_every: int | None = None,
 ) -> None:
     """Translate en_path → sk_path, optionally filtering to allowed_ids.
 
@@ -270,6 +291,7 @@ def translate_tsv(
             print(f"  Resuming: {n_done:,} IDs already translated.")
 
     lines_written = len(already_translated)
+    lines_since_push = 0
 
     with open(en_path, encoding="utf-8") as fin, \
          open(sk_path, "a", encoding="utf-8") as fout, \
@@ -284,6 +306,7 @@ def translate_tsv(
         batch_texts: list[str] = []
 
         def flush() -> None:
+            nonlocal lines_since_push
             if not batch_texts:
                 return
             n = len(batch_texts)
@@ -292,6 +315,10 @@ def translate_tsv(
                 fout.write(f"{tid}\t{text}\n")
             fout.flush()
             pbar.update(n)
+            lines_since_push += n
+            if hf_repo and hf_push_every and lines_since_push >= hf_push_every:
+                push_to_hf(sk_path, hf_repo)
+                lines_since_push = 0
             batch_ids.clear()
             batch_texts.clear()
 
@@ -375,6 +402,13 @@ def main():
         default=None,
         help="Limit number of training triples when building SK JSONL (default: all).",
     )
+    parser.add_argument(
+        "--hf-push-every",
+        type=int,
+        default=1000,
+        metavar="N",
+        help="Push progress to Hugging Face every N translated lines (default: 1000). Set 0 to disable.",
+    )
     args = parser.parse_args()
 
     # ------------------------------------------------------------------
@@ -416,6 +450,8 @@ def main():
             translator,
             allowed_ids=None,
             max_lines=args.max_lines,
+            hf_repo=HF_REPO,
+            hf_push_every=args.hf_push_every or None,
         )
 
     print(f"\nTranslation complete. Slovak TSV files are in: {os.path.abspath(sk_dir)}/")
