@@ -3,3 +3,4 @@
 ['remote "hf_remote"']
     url = https://huggingface.co/datasets/kammartina/MA_Query_Expansion_MLT26
     password = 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
+    user = kammartina
