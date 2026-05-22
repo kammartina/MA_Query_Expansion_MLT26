@@ -35,4 +35,5 @@ runs/
 *.log
 
 annotation/
-data/
+/annotation
+/logs
