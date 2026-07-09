@@ -53,6 +53,8 @@ The project uses **mMARCO** (Multilingual MARCO), a multilingual extension of MS
 
 Due to the scale of mMARCO (~39.8M training triples), the dataset is subsampled to **50,000 training triples** (~45.9K unique queries) plus **100K distractor passages** to maintain realistic retrieval difficulty. Development sets cover ~7K queries per language.
 
+The processed data used in this project is hosted on the Hugging Face Hub: [`kammartina/MA_Query_Expansion_MLT26`](https://huggingface.co/datasets/kammartina/MA_Query_Expansion_MLT26).
+
 ---
 
 ## Repository Structure
@@ -135,6 +137,13 @@ pip install -r requirements.txt
 ```
 
 Key packages: `torch`, `transformers`, `sentence-transformers`, `datasets`, `faiss-cpu`, `accelerate`.
+
+---
+
+## Tooling
+
+- **DVC** — data versioning for the `data/`, `annotation/`, and `logs/` folders (content tracked via `.dvc` files in git; actual data stored outside the repo).
+- **CodeCarbon** — being explored to track and report the estimated carbon emissions of training runs.
 
 ---
 
