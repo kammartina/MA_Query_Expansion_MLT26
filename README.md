@@ -1,6 +1,6 @@
 # Topic-Enriched Query Expansion for Multilingual Retrieval-Augmented Generation
 
-**Master's Thesis | MLT26**
+**Master's Thesis | MLT26 | Practical Part**
 
 ---
 
@@ -11,7 +11,7 @@ This repository contains the implementation for a Master's thesis exploring **of
 The work directly builds on and extends the **SoftQE** method (Pimpalkhute et al., 2024), which demonstrated offline knowledge distillation for query expansion using LLM-generated pseudo-documents. This thesis adapts the SoftQE framework in two key ways:
 
 1. **Multilingual scope** — the model is trained jointly on English, German, and Slovak, rather than English only.
-2. **Compact keywords instead of pseudo-documents** — a list of 5–10 topic keywords per query replaces full pseudo-documents, reducing token footprint and hallucination risk, which is critical for models with a 128-token sequence limit.
+2. **Compact keywords instead of pseudo-documents** — a list of 5–10 topic keywords per query replaces full pseudo-documents, reducing token footprint and hallucination risk.
 
 ---
 
@@ -19,9 +19,7 @@ The work directly builds on and extends the **SoftQE** method (Pimpalkhute et al
 
 The central research question is:
 
-> *Can a multilingual bi-encoder retriever learn to produce topic-enriched query representations from raw queries alone, by distilling knowledge from keyword-augmented training signals — and does this yield measurable retrieval gains over a baseline trained without keywords?*
-
-The expected outcome is a student encoder that matches (or approximates) the retrieval quality of a runtime LLM-expanded system, at a fraction of the inference cost.
+> *To what extent can synthetic contextual enrichment mitigate cross lingual performance disparities in information retrieval across languages with varying resource levels? The main research question is further divided into two sub-questions. First, focusing on the technical aspect, to what extent can a SoftQE-style, distillation based representation learning framework effectively leverage synthetically keyword-level enriched queries to support multilingual information retrieval? Second, regarding the linguistic aspect, to what extent do the retrieval performance gain from synthetic contextual enrichment differ between high resource and low resource languages, such as Slovak? Together, these questions address how a unified retriever handles structural language differences and learning objectives during knowledge transfer.*
 
 ---
 
@@ -51,9 +49,9 @@ The project uses **mMARCO** (Multilingual MARCO), a multilingual extension of MS
 |---|---|
 | English (EN) | Official mMARCO subset (Hugging Face) |
 | German (DE) | Official mMARCO subset (Hugging Face) |
-| Slovak (SK) | Machine-translated from EN via Helsinki-NLP OPUS-MT or NLLB-200 |
+| Slovak (SK) | Machine-translated from EN, comparing Helsinki-NLP OPUS-MT, NLLB-200 (1.3B / 3.3B), and MADLAD-400-7B |
 
-Due to the scale of mMARCO (~39.8M training triples), the dataset is subsampled to **2 million training triples** plus ~500K distractor passages to maintain realistic retrieval difficulty. Development sets cover ~59K queries per language.
+Due to the scale of mMARCO (~39.8M training triples), the dataset is subsampled to **50,000 training triples** (~45.9K unique queries) plus **100K distractor passages** to maintain realistic retrieval difficulty. Development sets cover ~7K queries per language.
 
 ---
 
@@ -62,22 +60,34 @@ Due to the scale of mMARCO (~39.8M training triples), the dataset is subsampled 
 ```
 MA_Query_Expansion_MLT26/
 ├── scripts/
-│   ├── 00_data_raw_eda.ipynb       # Exploratory data analysis of raw mMARCO
-│   ├── 01_subsample_dataset.py     # Reservoir-sample mMARCO to 2M triples
-│   ├── 02_prepare_dataset.py       # Build EN/DE JSONL from subsampled TSVs
-│   ├── 03_translate_slovak.py      # Translate EN→SK and build Slovak JSONL
+│   ├── 00_data_raw_eda.ipynb                    # Exploratory data analysis of raw mMARCO
+│   ├── 01_subsample_dataset.py                  # Reservoir-sample mMARCO training triples
+│   ├── 02_prepare_dataset.py                    # Build EN/DE JSONL from subsampled TSVs
+│   ├── 03_translate_slovak.py                   # Translate EN→SK (Helsinki/NLLB/MADLAD) and build Slovak JSONL
+│   ├── 04_prepare_translation_for_annotation.py # Build DA annotation templates for SK translation quality
+│   ├── 05_direct_assessment_analysis.py         # Score/analyze completed translation-quality annotations
+│   ├── 06_generate_keywords.py                  # Generate per-query topic keywords via LLM
+│   ├── 07_prepare_keywords_for_annotation.py    # Build annotation templates for keyword quality
+│   ├── 08_keyword_quality_analysis.py           # Score/analyze completed keyword-quality annotations
 │   └── utils/
-│       └── data_utils.py           # Shared loaders and JSONL writers
-├── data/                           # (not tracked in git — large files)
-│   ├── raw/                        # Original downloaded mMARCO TSVs
-│   ├── subsampled/                 # Filtered TSVs and Slovak translations
-│   └── processed/                  # Final JSONL files for training
-├── PROJECT_PIPELINE.md             # Full technical specification and pipeline design
+│       └── data_utils.py                        # Shared loaders and JSONL writers
+├── data/                                        # Content DVC-tracked (*.dvc files in git; data itself is not)
+│   ├── raw/                                     # Original downloaded mMARCO TSVs
+│   ├── subsampled/                              # Main subsample: filtered TSVs + Slovak translations - IN USE
+│   ├── subsampled_100K/                         # Larger pilot subsample (100K training rows) - NOT IN USE
+│   ├── processed/                                # Final JSONL files for training (main subsample) - IN USE
+│   ├── processed_100K/                          # Final JSONL files for training (100K pilot subsample) - NOT IN USE
+│   └── keywords/                                # LLM-generated topic keywords (output of 06_*)
+├── annotation/                                  # Human annotation templates, completed scores, and results
+│   ├── translation_quality/                     # DA annotation for SK translation systems
+│   └── keyword_quality/                         # Annotation for keyword quality dimensions
+├── logs/                                        # Training run logs
+├── PROJECT_PIPELINE.md                          # Full technical specification and pipeline design
 ├── requirements.txt
 └── pyrightconfig.json
 ```
 
-Planned scripts (04–10) covering keyword generation, enriched dataset construction, teacher training, student distillation, FAISS indexing, baselines, and evaluation are specified in `PROJECT_PIPELINE.md`.
+Further scripts are coming...
 
 ---
 
@@ -112,7 +122,7 @@ Final reported results use held-out test sets (touched exactly once). Variant se
 
 ## Base Model
 
-[`sentence-transformers/paraphrase-multilingual-mpnet-base-v2`](https://huggingface.co/sentence-transformers/paraphrase-multilingual-mpnet-base-v2) — XLM-RoBERTa backbone, 768-dim embeddings, 128-token max length, ~278M parameters.
+[`Alibaba-NLP/gte-multilingual-base`](https://huggingface.co/Alibaba-NLP/gte-multilingual-base) — encoder-only transformer backbone, 768-dim embeddings, supports up to 8192-token sequences, ~305M parameters. Usable via `sentence-transformers` (`trust_remote_code=True`, requires `sentence-transformers>=3.0.0`).
 
 ---
 

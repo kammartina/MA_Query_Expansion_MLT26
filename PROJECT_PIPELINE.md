@@ -1,7 +1,7 @@
 # Topic-Enriched Query Expansion for Multilingual RAG Systems
 ## Master's Thesis — Complete Implementation Pipeline
 
-**Base model:** `sentence-transformers/paraphrase-multilingual-mpnet-base-v2`  
+**Base model:** `Alibaba-NLP/gte-multilingual-base`  
 **Languages:** English (EN), German (DE), Slovak (SK)  
 **Dataset:** mMARCO (EN + DE from Hugging Face; SK machine-translated)  
 **Core method:** SoftQE-style offline knowledge distillation (Pimpalkhute et al., 2024)  
@@ -38,7 +38,7 @@ A user submits a query in English, German, or Slovak. The fine-tuned retriever e
 
 - **SoftQE** (the paper this thesis builds on) demonstrated this distillation approach for English only, using full pseudo-documents as the expansion signal.
 - This thesis extends SoftQE to **three languages simultaneously** (EN, DE, SK) using **keyword lists** (5–10 terms) instead of pseudo-documents.
-- The 128-token sequence length of the base model makes keyword lists more practical than full pseudo-documents.
+- Keyword lists reduce token footprint and hallucination risk compared to full pseudo-documents, independent of the base model's sequence length limit.
 
 ### The core asymmetry
 
@@ -173,7 +173,7 @@ project/
 ```bash
 # Python 3.10+
 pip install torch torchvision
-pip install sentence-transformers>=2.7.0
+pip install sentence-transformers>=3.0.0
 pip install transformers>=4.40.0
 pip install datasets
 pip install faiss-gpu   # or faiss-cpu if no GPU
@@ -183,15 +183,16 @@ pip install scipy       # for statistical significance testing
 pip install evaluate    # Hugging Face evaluate library
 ```
 
-**Hardware:** NVIDIA GPU with at least 16GB VRAM recommended. Training has been designed to run on a single consumer GPU following TAS-B (Hofstätter et al., 2021).
+**Hardware:** ...
 
-**Base model:** `sentence-transformers/paraphrase-multilingual-mpnet-base-v2`
-- Backbone: XLM-RoBERTa
+**Base model:** `Alibaba-NLP/gte-multilingual-base`
+- Backbone: encoder-only transformer (GTE architecture)
 - Embedding dimension: 768
-- Max sequence length: 128 tokens
-- Pooling: mean pooling (no final L2 normalisation)
-- Parameters: ~278M
-- Languages: 50+, including EN, DE, SK
+- Max sequence length: 8192 tokens
+- Pooling: CLS token pooling with final L2 normalisation
+- Parameters: ~305M
+- Languages: 70+, including EN, DE, SK
+- Usable via `sentence-transformers` (`trust_remote_code=True`, requires `sentence-transformers>=3.0.0`)
 
 ---
 
@@ -217,36 +218,22 @@ No official Slovak mMARCO exists. Translate the English queries and passages.
 
 **Translation with the following models:**
 1. Helsinki-NLP OPUS-MT (`Helsinki-NLP/opus-mt-en-sk` on Hugging Face)
-2. NLLB-1.3B
+2. NLLB-200, distilled 1.3B (`facebook/nllb-200-distilled-1.3B`)
+3. NLLB-200, 3.3B (`facebook/nllb-200-3.3B`)
+4. MADLAD-400, 7B (`google/madlad400-7b-mt`)
 
 **What to translate:**
-- All training queries (hundreds of thousands — batch this carefully)
+- All training queries (~45.9K unique queries from the 50,000-triple subsample)
 - The dev queries (~6,980)
 - The test queries (~6,980)
 - All passages referenced by translated queries (positive + hard negatives)
+- The 100K distractor passages (needed to maintain realistic retrieval difficulty)
 
 **Important:** Preserve the original `query_id` and `passage_id` mappings throughout translation so that relevance labels remain valid.
 
 ### 4.3 Hard Negatives
 
-- EN and DE: use pre-mined hard negatives already in mMARCO distribution
-- SK: generate hard negatives using BM25 retrieval over the translated passage collection
-
-```python
-# BM25 hard negative mining for Slovak
-# Use rank_bm25 or pyserini
-from rank_bm25 import BM25Okapi
-
-corpus = [passage.split() for passage in sk_passages]
-bm25 = BM25Okapi(corpus)
-
-def get_hard_negatives(query, top_k=10, positive_ids=set()):
-    query_tokens = query.split()
-    scores = bm25.get_scores(query_tokens)
-    ranked_ids = scores.argsort()[::-1]
-    # Return top-k that are not in the positive set
-    return [pid for pid in ranked_ids if pid not in positive_ids][:top_k]
-```
+Hard negatives are the pre-mined `(query_id, positive_id, negative_id)` triples already in the mMARCO distribution — mined once, in English. Because `query_id`/`passage_id` mappings are preserved throughout translation (§4.2), the same `negative_id` is reused for EN, DE, and SK: each language simply looks up that ID in its own translated passage collection. No separate hard-negative mining (e.g. BM25) is needed or done for SK.
 
 ### 4.4 Output Format
 
@@ -330,11 +317,11 @@ Before any training begins, conduct a manual quality inspection of a random samp
 - Language correctness: are they grammatically appropriate in the target language?
 - Coverage: do they capture synonyms and related technical terms?
 
-Document findings in `notebooks/keyword_quality_inspection.ipynb` with:
-- Summary statistics (average keyword count, proportion assessed as relevant)
-- Qualitative observations per language
-- Any systematic failure modes identified
-- Decision: proceed with training or adjust prompt / LLM
+Rather than a notebook, quality inspection runs through the human annotation pipeline in `annotation/keyword_quality/`:
+- `scripts/07_prepare_keywords_for_annotation.py` builds per-language, per-model annotation CSVs into `annotation/keyword_quality/templates/`.
+- Annotators score each keyword list on the four dimensions above and return completed CSVs to `annotation/keyword_quality/completed/`.
+- `scripts/08_keyword_quality_analysis.py` reads the completed CSVs, computes mean scores per candidate LLM across the four dimensions, measures inter-annotator agreement (Krippendorff's α), and tests significance between models with the Wilcoxon signed-rank test.
+- Decision: proceed with training or adjust prompt / LLM based on these results.
 
 ---
 
@@ -345,7 +332,7 @@ Document findings in `notebooks/keyword_quality_inspection.ipynb` with:
 Combine each raw query with its keyword string using the model's separator token:
 
 ```python
-SEP_TOKEN = "</s>"  # XLM-RoBERTa separator token
+SEP_TOKEN = "</s>"  # gte-multilingual-base tokenizer separator token
 
 def build_enriched_query(query: str, keywords: str) -> str:
     return f"{query} {SEP_TOKEN} {keywords}"
@@ -358,14 +345,14 @@ def build_enriched_query(query: str, keywords: str) -> str:
 
 ### 6.2 Sequence Length Check
 
-The base model has a **128-token maximum**. After tokenization, the enriched query must fit within this limit.
+The base model has an **8192-token maximum**, so a raw query plus 5–10 keywords is very unlikely to require truncation. The check is retained as a safety net rather than a binding constraint.
 
 ```python
 from transformers import AutoTokenizer
 
-tokenizer = AutoTokenizer.from_pretrained("sentence-transformers/paraphrase-multilingual-mpnet-base-v2")
+tokenizer = AutoTokenizer.from_pretrained("Alibaba-NLP/gte-multilingual-base", trust_remote_code=True)
 
-def check_and_truncate(query, keywords, max_length=128):
+def check_and_truncate(query, keywords, max_length=8192):
     enriched = build_enriched_query(query, keywords)
     tokens = tokenizer(enriched, truncation=False)
     if len(tokens["input_ids"]) > max_length:
@@ -381,7 +368,7 @@ def check_and_truncate(query, keywords, max_length=128):
     return enriched
 ```
 
-Document: what percentage of enriched queries required truncation and how many keywords were removed on average.
+Document: what percentage of enriched queries required truncation and how many keywords were removed on average (expected to be near zero given the 8192-token limit).
 
 ---
 
@@ -405,7 +392,7 @@ from sentence_transformers import SentenceTransformer, InputExample
 from sentence_transformers.losses import MultipleNegativesRankingLoss
 from torch.utils.data import DataLoader
 
-model = SentenceTransformer("sentence-transformers/paraphrase-multilingual-mpnet-base-v2")
+model = SentenceTransformer("Alibaba-NLP/gte-multilingual-base", trust_remote_code=True)
 
 # Build training examples
 train_examples = []
@@ -442,7 +429,7 @@ model.fit(
 
 ### 7.4 Language mixing in batches
 
-All three languages are mixed in each training batch. No language-specific batches. The model learns multilingual retrieval from the shared XLM-RoBERTa embedding space.
+All three languages are mixed in each training batch. No language-specific batches. The model learns multilingual retrieval from the shared gte-multilingual-base embedding space.
 
 ### 7.5 After training: cache embeddings
 
@@ -707,7 +694,7 @@ Three baselines are evaluated alongside the four student variants.
 
 ```python
 # Simply load the off-the-shelf model, no training
-baseline1 = SentenceTransformer("sentence-transformers/paraphrase-multilingual-mpnet-base-v2")
+baseline1 = SentenceTransformer("Alibaba-NLP/gte-multilingual-base", trust_remote_code=True)
 # Note: this model uses a different passage index than the teacher
 # A separate FAISS index must be built for Baseline 1
 ```
@@ -885,7 +872,7 @@ Repeat for MRR@10 and Recall@100.
 
 SoftQE (Pimpalkhute et al., 2024) uses full pseudo-documents (~100–300 tokens) generated by GPT-3.5. This thesis uses compact keyword lists (5–10 terms, ~20–40 tokens) for three reasons:
 
-1. The base model has a **128-token maximum sequence length**. A raw query (10–30 tokens) + separator + pseudo-document often exceeds this limit, forcing truncation of the query itself. Keywords fit comfortably.
+1. Keywords keep the enriched input compact and predictable in length, regardless of the base model's sequence length limit (the current base model, gte-multilingual-base, supports up to 8192 tokens — this was a binding constraint under the earlier 128-token base model, where a raw query + separator + pseudo-document could exceed the limit and force truncation of the query itself).
 2. Keyword lists are **less susceptible to hallucination** — a list of relevant terms is easier for an LLM to generate accurately than a coherent paragraph.
 3. Keywords are **more language-neutral** — shorter, denser representations carry across languages more cleanly than full sentences with syntactic structure.
 
