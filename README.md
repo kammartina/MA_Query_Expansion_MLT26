@@ -99,7 +99,7 @@ Further scripts are coming...
 |---|---|---|
 | Dataset subsampling | `01_subsample_dataset.py` | Done |
 | EN/DE JSONL preparation | `02_prepare_dataset.py` | Done |
-| Slovak translation & JSONL | `03_translate_slovak.py` | In progress |
+| Slovak translation & JSONL | `03_translate_slovak.py` | Done |
 | LLM keyword generation | `04_*` | Not started |
 | Enriched input construction | `05_*` | Not started |
 | Teacher training | `06_*` | Not started |
