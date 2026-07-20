@@ -21,7 +21,7 @@ at most one batch.
 
 Usage:
     python scripts/06_generate_keywords.py --lang en --model mistral-7b
-    python scripts/06_generate_keywords.py --lang de --model eurollm-9b --device cuda
+    python scripts/06_generate_keywords.py --lang de --model eurollm-9b-instruct --device cuda
     python scripts/06_generate_keywords.py --lang sk --model mistral-7b --max-queries 100
     python scripts/06_generate_keywords.py --lang en --model eurollm-9b-base --max-queries 100
     python scripts/06_generate_keywords.py --lang en --model qwen3-30b-a3b --max-queries 100
@@ -42,16 +42,16 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 # ---------------------------------------------------------------------------
 
 MODELS = {
-    "mistral-7b":      "mistralai/Mistral-7B-Instruct-v0.3",
-    "eurollm-9b":      "utter-project/EuroLLM-9B-Instruct",
-    "eurollm-9b-base": "utter-project/EuroLLM-9B",
-    "qwen3-14b":       "Qwen/Qwen3-14B",
-    "qwen3-14b-sk":    "slovak-nlp/Qwen3-14B-sk",
-    "qwen3-30b-a3b":   "Qwen/Qwen3-30B-A3B",
+    "mistral-7b":          "mistralai/Mistral-7B-Instruct-v0.3",
+    "eurollm-9b-instruct": "utter-project/EuroLLM-9B-Instruct",
+    "eurollm-9b-base":     "utter-project/EuroLLM-9B",
+    "qwen3-14b":           "Qwen/Qwen3-14B",
+    "qwen3-14b-sk":        "slovak-nlp/Qwen3-14B-sk",
+    "qwen3-30b-a3b":       "Qwen/Qwen3-30B-A3B-Instruct-2507",
 }
 
 # Models that require thinking mode disabled via apply_chat_template
-_NO_THINK_MODELS = {"qwen3-14b", "qwen3-14b-sk", "qwen3-30b-a3b"}
+_NO_THINK_MODELS = {"qwen3-14b", "qwen3-14b-sk"}
 
 # Base (non-instruct) models with no chat template: prompted as plain completions
 _BASE_MODELS = {"eurollm-9b-base"}
@@ -166,6 +166,8 @@ def parse_keywords(raw: str, truncated: bool = False) -> list[str]:
     keywords = [kw for kw in keywords if kw]
     if truncated and keywords:
         keywords = keywords[:-1]
+    seen: set[str] = set()
+    keywords = [kw for kw in keywords if not (kw in seen or seen.add(kw))]
     return keywords[:10]
 
 
@@ -246,6 +248,7 @@ def generate_batch(
             **inputs,
             max_new_tokens=max_new_tokens,
             do_sample=False,
+            no_repeat_ngram_size=3,
             pad_token_id=tokenizer.eos_token_id,
         )
 
@@ -282,11 +285,11 @@ def main():
         choices=list(MODELS.keys()),
         help=(
             "'mistral-7b' = mistralai/Mistral-7B-Instruct-v0.3, "
-            "'eurollm-9b' = utter-project/EuroLLM-9B-Instruct, "
+            "'eurollm-9b-instruct' = utter-project/EuroLLM-9B-Instruct, "
             "'eurollm-9b-base' = utter-project/EuroLLM-9B (gated, no chat template), "
             "'qwen3-14b' = Qwen/Qwen3-14B (EN/DE), "
             "'qwen3-14b-sk' = slovak-nlp/Qwen3-14B-sk (SK), "
-            "'qwen3-30b-a3b' = Qwen/Qwen3-30B-A3B (MoE, multi-GPU)."
+            "'qwen3-30b-a3b' = Qwen/Qwen3-30B-A3B-Instruct-2507 (MoE, multi-GPU, no thinking mode)."
         ),
     )
     parser.add_argument(
@@ -354,7 +357,10 @@ def main():
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    dtype = torch.float16 if args.device == "cuda" else torch.float32
+    # "auto" loads each checkpoint in its own native dtype (e.g. bfloat16 for
+    # Qwen3/MoE models) instead of forcing float16, which can overflow in
+    # MoE routing and produce degenerate (empty/garbage) generations.
+    dtype = "auto" if args.device == "cuda" else torch.float32
     model = AutoModelForCausalLM.from_pretrained(
         model_name,
         dtype=dtype,
