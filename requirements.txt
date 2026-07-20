@@ -26,6 +26,7 @@ matplotlib>=3.9.0
 tqdm==4.66.0
 sentencepiece==0.2.0        # required by MarianTokenizer (Helsinki) and NLLB tokenizer
 sacremoses==0.1.1           # recommended by MarianTokenizer for text pre/post-processing
+protobuf==7.35.1            # required to convert slow->fast Llama tokenizers (e.g. EuroLLM)
 
 # ── Carbon tracking ──────────────────────────────────────────────────────────
 codecarbon==2.4.1           # tracks CPU/GPU/RAM energy and reports kg CO₂eq per run

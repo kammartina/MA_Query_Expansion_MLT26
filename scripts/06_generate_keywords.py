@@ -7,9 +7,9 @@ Each unique training query gets a list of 5–10 keywords that a relevant docume
 would contain. This is a one-time offline operation; results are stored as JSONL.
 
 Input:
-    data/processed/train_en.jsonl            (EN)
-    data/processed/train_de.jsonl            (DE)
-    data/processed/train_sk_nllb_1.3b.jsonl  (SK)
+    data/processed/train_en.jsonl             (EN)
+    data/processed/train_de.jsonl             (DE)
+    data/processed/train_sk_madlad_7b.jsonl   (SK)
 
 Output:
     data/keywords/keywords_{lang}_{model}.jsonl
@@ -62,7 +62,7 @@ _MULTI_GPU_MODELS = {"qwen3-30b-a3b"}
 
 def get_input_path(lang: str) -> str:
     if lang == "sk":
-        return os.path.join("data", "processed", "train_sk_nllb_1.3b.jsonl")
+        return os.path.join("data", "processed", "train_sk_madlad_7b.jsonl")
     return os.path.join("data", "processed", f"train_{lang}.jsonl")
 
 
