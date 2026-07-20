@@ -23,6 +23,8 @@ Usage:
     python scripts/06_generate_keywords.py --lang en --model mistral-7b
     python scripts/06_generate_keywords.py --lang de --model eurollm-9b --device cuda
     python scripts/06_generate_keywords.py --lang sk --model mistral-7b --max-queries 100
+    python scripts/06_generate_keywords.py --lang en --model eurollm-9b-base --max-queries 100
+    python scripts/06_generate_keywords.py --lang en --model qwen3-30b-a3b --max-queries 100
 """
 
 import argparse
@@ -40,14 +42,22 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 # ---------------------------------------------------------------------------
 
 MODELS = {
-    "mistral-7b":    "mistralai/Mistral-7B-Instruct-v0.3",
-    "eurollm-9b":    "utter-project/EuroLLM-9B-Instruct",
-    "qwen3-14b":     "Qwen/Qwen3-14B",
-    "qwen3-14b-sk":  "slovak-nlp/Qwen3-14B-sk",
+    "mistral-7b":      "mistralai/Mistral-7B-Instruct-v0.3",
+    "eurollm-9b":      "utter-project/EuroLLM-9B-Instruct",
+    "eurollm-9b-base": "utter-project/EuroLLM-9B",
+    "qwen3-14b":       "Qwen/Qwen3-14B",
+    "qwen3-14b-sk":    "slovak-nlp/Qwen3-14B-sk",
+    "qwen3-30b-a3b":   "Qwen/Qwen3-30B-A3B",
 }
 
 # Models that require thinking mode disabled via apply_chat_template
-_NO_THINK_MODELS = {"qwen3-14b", "qwen3-14b-sk"}
+_NO_THINK_MODELS = {"qwen3-14b", "qwen3-14b-sk", "qwen3-30b-a3b"}
+
+# Base (non-instruct) models with no chat template: prompted as plain completions
+_BASE_MODELS = {"eurollm-9b-base"}
+
+# Models too large to fit on a single GPU: dispatched across all visible GPUs
+_MULTI_GPU_MODELS = {"qwen3-30b-a3b"}
 
 
 def get_input_path(lang: str) -> str:
@@ -89,9 +99,13 @@ def build_prompt(query: str, lang: str, tokenizer, model_key: str = "") -> str:
     """Format the query as a chat prompt using the model's template.
 
     Falls back to merging the system prompt into the user turn for models
-    that do not support the system role.
+    that do not support the system role. Base (non-instruct) models have no
+    chat template at all, so they get a plain completion-style prompt ending
+    in "Keywords:" to prime the continuation.
     """
     user_content = USER_TEMPLATE.format(query=query, language=LANGUAGE_NAMES[lang])
+    if model_key in _BASE_MODELS:
+        return f"{SYSTEM_PROMPT}\n\n{user_content}\nKeywords:"
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user",   "content": user_content},
@@ -209,7 +223,7 @@ def generate_batch(
     prompts: list[str],
     model,
     tokenizer,
-    device: str,
+    device: "str | torch.device",
     max_new_tokens: int = 80,
 ) -> tuple[list[str], list[bool]]:
     """Run greedy decoding on a batch of prompts.
@@ -269,8 +283,10 @@ def main():
         help=(
             "'mistral-7b' = mistralai/Mistral-7B-Instruct-v0.3, "
             "'eurollm-9b' = utter-project/EuroLLM-9B-Instruct, "
+            "'eurollm-9b-base' = utter-project/EuroLLM-9B (gated, no chat template), "
             "'qwen3-14b' = Qwen/Qwen3-14B (EN/DE), "
-            "'qwen3-14b-sk' = slovak-nlp/Qwen3-14B-sk (SK)."
+            "'qwen3-14b-sk' = slovak-nlp/Qwen3-14B-sk (SK), "
+            "'qwen3-30b-a3b' = Qwen/Qwen3-30B-A3B (MoE, multi-GPU)."
         ),
     )
     parser.add_argument(
@@ -331,7 +347,8 @@ def main():
     # ------------------------------------------------------------------
     # Load model and tokenizer
     # ------------------------------------------------------------------
-    print(f"\nLoading '{model_name}' on {args.device} ...")
+    device_map = "auto" if args.model in _MULTI_GPU_MODELS else args.device
+    print(f"\nLoading '{model_name}' (device_map={device_map!r}) ...")
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     tokenizer.padding_side = "left"
     if tokenizer.pad_token is None:
@@ -341,10 +358,11 @@ def main():
     model = AutoModelForCausalLM.from_pretrained(
         model_name,
         dtype=dtype,
-        device_map=args.device,
+        device_map=device_map,
     )
     model.eval()
-    print("  Model loaded.\n")
+    gen_device = model.device
+    print(f"  Model loaded (generation device: {gen_device}).\n")
 
     # ------------------------------------------------------------------
     # Generate keywords
@@ -359,7 +377,7 @@ def main():
                 queries = [b[1] for b in batch]
 
                 prompts     = [build_prompt(q, args.lang, tokenizer, args.model) for q in queries]
-                raw_outputs, truncated_flags = generate_batch(prompts, model, tokenizer, args.device)
+                raw_outputs, truncated_flags = generate_batch(prompts, model, tokenizer, gen_device)
 
                 for qid, query, raw, truncated in zip(qids, queries, raw_outputs, truncated_flags):
                     keywords = parse_keywords(raw, truncated)
