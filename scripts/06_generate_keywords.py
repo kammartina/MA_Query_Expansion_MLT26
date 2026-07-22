@@ -25,6 +25,7 @@ Usage:
     python scripts/06_generate_keywords.py --lang sk --model mistral-7b --max-queries 100
     python scripts/06_generate_keywords.py --lang en --model eurollm-9b-base --max-queries 100
     python scripts/06_generate_keywords.py --lang en --model qwen3-30b-a3b --max-queries 100
+    python scripts/06_generate_keywords.py --lang en --model qwen3-8b --max-queries 100
 """
 
 import argparse
@@ -45,13 +46,14 @@ MODELS = {
     "mistral-7b":          "mistralai/Mistral-7B-Instruct-v0.3",
     "eurollm-9b-instruct": "utter-project/EuroLLM-9B-Instruct",
     "eurollm-9b-base":     "utter-project/EuroLLM-9B",
+    "qwen3-8b":            "Qwen/Qwen3-8B",
     "qwen3-14b":           "Qwen/Qwen3-14B",
     "qwen3-14b-sk":        "slovak-nlp/Qwen3-14B-sk",
     "qwen3-30b-a3b":       "Qwen/Qwen3-30B-A3B-Instruct-2507",
 }
 
 # Models that require thinking mode disabled via apply_chat_template
-_NO_THINK_MODELS = {"qwen3-14b", "qwen3-14b-sk"}
+_NO_THINK_MODELS = {"qwen3-8b", "qwen3-14b", "qwen3-14b-sk"}
 
 # Base (non-instruct) models with no chat template: prompted as plain completions
 _BASE_MODELS = {"eurollm-9b-base"}
@@ -287,6 +289,7 @@ def main():
             "'mistral-7b' = mistralai/Mistral-7B-Instruct-v0.3, "
             "'eurollm-9b-instruct' = utter-project/EuroLLM-9B-Instruct, "
             "'eurollm-9b-base' = utter-project/EuroLLM-9B (gated, no chat template), "
+            "'qwen3-8b' = Qwen/Qwen3-8B (EN/DE), "
             "'qwen3-14b' = Qwen/Qwen3-14B (EN/DE), "
             "'qwen3-14b-sk' = slovak-nlp/Qwen3-14B-sk (SK), "
             "'qwen3-30b-a3b' = Qwen/Qwen3-30B-A3B-Instruct-2507 (MoE, multi-GPU, no thinking mode)."
