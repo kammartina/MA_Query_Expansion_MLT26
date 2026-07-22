@@ -8,7 +8,7 @@ For each language, selects the first 50 query_ids that have non-empty keywords
 in BOTH models, so annotators compare the same queries across models.
 
 Each CSV contains 50 rows with empty score columns for annotators to fill:
-    semantic_relevance, specificity, linguistic_appropriateness, coverage
+    semantic_relevance, expansion_quality, linguistic_appropriateness
 
 Output files (annotation/keyword_quality/templates/):
     en_mistral_keywords.csv
@@ -34,7 +34,7 @@ LANGUAGES = ["en", "de", "sk"]
 MODELS    = ["mistral-7b", "eurollm-9b"]
 N         = 50
 
-SCORE_COLS = ["semantic_relevance", "specificity", "linguistic_appropriateness", "coverage"]
+SCORE_COLS = ["semantic_relevance", "expansion_quality", "linguistic_appropriateness"]
 
 
 def load_jsonl(path: str) -> list[dict]:

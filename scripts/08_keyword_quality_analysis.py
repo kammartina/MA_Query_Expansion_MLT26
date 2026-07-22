@@ -2,7 +2,7 @@
 Keyword quality annotation analysis.
 
 Reads completed annotation CSVs from annotation/keyword_quality/completed/,
-computes mean scores per model (Mistral vs EuroLLM) across four quality
+computes mean scores per model (Mistral vs EuroLLM) across three quality
 dimensions, measures inter-annotator agreement (Krippendorff's α), and tests
 statistical significance between models using the Wilcoxon signed-rank test
 (appropriate for Likert-scale data).
@@ -11,8 +11,7 @@ Expected input files (any subset present is handled gracefully):
     annotator{1,2,3}_{en,de,sk}_{mistral,eurollm}_keywords.csv
 
 Each file must have columns:
-    query_id, semantic_relevance, specificity,
-    linguistic_appropriateness, coverage
+    query_id, semantic_relevance, expansion_quality, linguistic_appropriateness
 
 Usage:
     python scripts/08_keyword_quality_analysis.py
@@ -35,9 +34,8 @@ MODELS     = ["mistral-7b", "eurollm-9b"]
 LANGUAGES  = ["en", "de", "sk"]
 DIMENSIONS = [
     "semantic_relevance",
-    "specificity",
+    "expansion_quality",
     "linguistic_appropriateness",
-    "coverage",
 ]
 
 
@@ -265,7 +263,7 @@ def main() -> None:
     # ------------------------------------------------------------------
     # 2. Composite score (mean of all 4 dimensions)
     # ------------------------------------------------------------------
-    section("2. Composite Score  (mean of all 4 dimensions)")
+    section("2. Composite Score  (mean of all 3 dimensions)")
 
     for lang in languages:
         print(f"\n  [{lang.upper()}]")

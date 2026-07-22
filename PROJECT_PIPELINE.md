@@ -81,7 +81,7 @@ project/
 │   └── keyword_quality/
 │       ├── dimensions.txt                      # 4-dimension Likert rubric for annotators
 │       ├── templates/                          # Blank CSVs distributed to annotators (both models shuffled in, model name hidden)
-│       │   ├── en_keywords.csv                 # columns: order, query_id, query, keywords, semantic_relevance, specificity, linguistic_appropriateness, coverage
+│       │   ├── en_keywords.csv                 # columns: order, query_id, query, keywords, semantic_relevance, expansion_quality, linguistic_appropriateness
 │       │   ├── de_keywords.csv
 │       │   └── sk_keywords.csv
 │       └── completed/                          # Filled CSVs returned by annotators
@@ -313,14 +313,13 @@ Before any training begins, conduct a manual quality inspection of a random samp
 
 **Inspect for:**
 - Semantic relevance: do the keywords reflect the conceptual domain of the query?
-- Specificity: do they go beyond simple paraphrase of the query?
-- Language correctness: are they grammatically appropriate in the target language?
-- Coverage: do they capture synonyms and related technical terms?
+- Expansion quality: do they go beyond simple paraphrase of the query, covering synonyms and related technical terms?
+- Linguistic appropriateness: are they grammatically appropriate in the target language?
 
 Rather than a notebook, quality inspection runs through the human annotation pipeline in `annotation/keyword_quality/`:
 - `scripts/07_prepare_keywords_for_annotation.py` builds per-language, per-model annotation CSVs into `annotation/keyword_quality/templates/`.
-- Annotators score each keyword list on the four dimensions above and return completed CSVs to `annotation/keyword_quality/completed/`.
-- `scripts/08_keyword_quality_analysis.py` reads the completed CSVs, computes mean scores per candidate LLM across the four dimensions, measures inter-annotator agreement (Krippendorff's α), and tests significance between models with the Wilcoxon signed-rank test.
+- Annotators score each keyword list on the three dimensions above and return completed CSVs to `annotation/keyword_quality/completed/`.
+- `scripts/08_keyword_quality_analysis.py` reads the completed CSVs, computes mean scores per candidate LLM across the three dimensions, measures inter-annotator agreement (Krippendorff's α), and tests significance between models with the Wilcoxon signed-rank test.
 - Decision: proceed with training or adjust prompt / LLM based on these results.
 
 ---
