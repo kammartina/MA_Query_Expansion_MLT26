@@ -3,19 +3,35 @@ Keyword quality annotation analysis.
 
 Reads completed annotation CSVs from annotation/keyword_quality/completed/,
 computes mean scores per model across three quality dimensions, measures
-inter-annotator agreement (Krippendorff's α), and tests statistical
-significance between every pair of models using the Wilcoxon signed-rank test
-(appropriate for Likert-scale data).
+inter-annotator agreement (Krippendorff's α) among the human panel, and
+tests statistical significance between every pair of models using the
+Wilcoxon signed-rank test (appropriate for Likert-scale data).
 
 Models are discovered per language from the completed files present, rather
 than hardcoded, since the candidate models differ across languages (e.g.
 Slovak has an extra SK-tuned variant).
 
+Rater roles:
+    HUMAN_ANNOTATORS = annotator1, annotator2
+        The human panel. All primary statistics (mean scores, composite
+        scores, model-vs-model significance, IAA) are computed from these
+        two only.
+    llm_judge
+        A transparently-labeled LLM judge added as a third, separate rater
+        (see Section 5). Never pooled into the human Krippendorff's α or
+        the primary model comparison — mixing a differently-behaved rater
+        into "inter-annotator" agreement would misrepresent human-rater
+        reliability. Instead it is validated against the human mean.
+
 Expected input files (any subset present is handled gracefully):
-    annotator{1,2,3}_{en,de,sk}_{model}_keywords.csv
+    annotator{1,2}_{en,de,sk}_{model}.csv
+    llm_judge_{en,de,sk}_{model}.csv
 
 Each file must have columns:
     query_id, semantic_relevance, expansion_quality, linguistic_appropriateness
+
+Output (annotation/keyword_quality/results/):
+    keyword_quality_report.txt      full text report
 
 Usage:
     python scripts/08_keyword_quality_analysis.py
@@ -33,15 +49,39 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-ROOT       = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-COMPLETED  = os.path.join(ROOT, "annotation", "keyword_quality", "completed")
-ANNOTATORS = ["annotator1", "annotator2", "annotator3"]
-LANGUAGES  = ["en", "de", "sk"]
+ROOT             = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+COMPLETED        = os.path.join(ROOT, "annotation", "keyword_quality", "completed")
+RESULTS          = os.path.join(ROOT, "annotation", "keyword_quality", "results")
+HUMAN_ANNOTATORS = ["annotator1", "annotator2"]
+LLM_JUDGE        = "llm_judge"
+ALL_RATERS       = HUMAN_ANNOTATORS + [LLM_JUDGE]
+LANGUAGES        = ["en", "de", "sk"]
 DIMENSIONS = [
     "semantic_relevance",
     "expansion_quality",
     "linguistic_appropriateness",
 ]
+
+RATER_RE = re.compile(r"^(?:annotator\d+|llm_judge)_(.+)$")
+
+
+# ---------------------------------------------------------------------------
+# Output helpers
+# ---------------------------------------------------------------------------
+
+_log_lines: list[str] = []
+
+
+def tprint(*args) -> None:
+    """Print to stdout and accumulate for the text report."""
+    line = " ".join(str(a) for a in args)
+    print(line)
+    _log_lines.append(line)
+
+
+def save_text_report(path: str) -> None:
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(_log_lines) + "\n")
 
 
 # ---------------------------------------------------------------------------
@@ -52,13 +92,17 @@ def discover_models(languages: list[str]) -> dict[str, list[str]]:
     """Find all model names with completed annotation files, per language."""
     models_by_lang: dict[str, list[str]] = {}
     for lang in languages:
-        pattern = os.path.join(COMPLETED, f"annotator*_{lang}_*_keywords.csv")
+        pattern = os.path.join(COMPLETED, f"*_{lang}_*.csv")
         models = set()
         for path in glob.glob(pattern):
-            fname = os.path.basename(path)
-            m = re.match(rf"^annotator\d+_{re.escape(lang)}_(.+)_keywords\.csv$", fname)
-            if m:
-                models.add(m.group(1))
+            fname = os.path.basename(path)[:-len(".csv")]
+            m = RATER_RE.match(fname)
+            if not m:
+                continue
+            rest = m.group(1)
+            prefix = f"{lang}_"
+            if rest.startswith(prefix):
+                models.add(rest[len(prefix):])
         models_by_lang[lang] = sorted(models)
     return models_by_lang
 
@@ -70,42 +114,42 @@ def discover_models(languages: list[str]) -> dict[str, list[str]]:
 def load_completed(
     languages: list[str], models_by_lang: dict[str, list[str]]
 ) -> dict[tuple[str, str, str], pd.DataFrame]:
-    """Return {(annotator, lang, model): DataFrame} for every file found."""
+    """Return {(rater, lang, model): DataFrame} for every file found."""
     data = {}
-    for ann in ANNOTATORS:
+    for rater in ALL_RATERS:
         for lang in languages:
             for model in models_by_lang[lang]:
-                fname = f"{ann}_{lang}_{model}_keywords.csv"
+                fname = f"{rater}_{lang}_{model}.csv"
                 path = os.path.join(COMPLETED, fname)
                 if not os.path.exists(path):
                     continue
                 df = pd.read_csv(path)
                 missing = [c for c in ["query_id"] + DIMENSIONS if c not in df.columns]
                 if missing:
-                    print(f"  [!] Skipping {fname}: missing columns {missing}.")
+                    tprint(f"  [!] Skipping {fname}: missing columns {missing}.")
                     continue
                 df = df[["query_id"] + DIMENSIONS].copy()
                 for dim in DIMENSIONS:
                     df[dim] = pd.to_numeric(df[dim], errors="coerce")
                 df = df.dropna(subset=DIMENSIONS, how="all")
                 if df.empty:
-                    print(f"  [!] Skipping {fname}: no valid scores found.")
+                    tprint(f"  [!] Skipping {fname}: no valid scores found.")
                     continue
-                data[(ann, lang, model)] = df.set_index("query_id")
+                data[(rater, lang, model)] = df.set_index("query_id")
     return data
 
 
 # ---------------------------------------------------------------------------
-# Aggregation: mean scores per item across annotators
+# Aggregation: mean scores per item across the human panel
 # ---------------------------------------------------------------------------
 
 def aggregate_scores(
-    data: dict, lang: str, model: str
+    data: dict, lang: str, model: str, raters: list[str] = HUMAN_ANNOTATORS
 ) -> pd.DataFrame | None:
-    """Average each dimension across all annotators for one lang × model cell."""
+    """Average each dimension across the given raters for one lang × model cell."""
     frames = []
-    for ann in ANNOTATORS:
-        key = (ann, lang, model)
+    for rater in raters:
+        key = (rater, lang, model)
         if key in data:
             frames.append(data[key])
     if not frames:
@@ -153,36 +197,36 @@ def krippendorff_alpha_interval(ratings: np.ndarray) -> float:
 
 
 def compute_iaa(
-    data: dict, lang: str, model: str, dim: str
+    data: dict, lang: str, model: str, dim: str, raters: list[str] = HUMAN_ANNOTATORS
 ) -> dict:
     """Pearson r (all pairs) + Krippendorff's α for one lang × model × dimension."""
     series: dict[str, pd.Series] = {}
-    for ann in ANNOTATORS:
-        key = (ann, lang, model)
+    for rater in raters:
+        key = (rater, lang, model)
         if key not in data or dim not in data[key].columns:
             continue
         s = data[key][dim].dropna()
         if not s.empty:
-            series[ann] = s
+            series[rater] = s
 
     if len(series) < 2:
         return {"pearson_pairs": [], "alpha": float("nan")}
 
-    ann_list = list(series.keys())
+    rater_list = list(series.keys())
     all_items = sorted(set.union(*[set(s.index) for s in series.values()]))
-    matrix = np.full((len(ann_list), len(all_items)), np.nan)
+    matrix = np.full((len(rater_list), len(all_items)), np.nan)
     item_idx = {item: j for j, item in enumerate(all_items)}
-    for i, ann in enumerate(ann_list):
-        for item, score in series[ann].items():
+    for i, rater in enumerate(rater_list):
+        for item, score in series[rater].items():
             matrix[i, item_idx[item]] = score
 
     pearson_pairs = []
-    for i, j in combinations(range(len(ann_list)), 2):
+    for i, j in combinations(range(len(rater_list)), 2):
         mask = ~(np.isnan(matrix[i]) | np.isnan(matrix[j]))
         if mask.sum() >= 2:
             r, p = stats.pearsonr(matrix[i][mask], matrix[j][mask])
             pearson_pairs.append({
-                "pair": f"{ann_list[i]} vs {ann_list[j]}",
+                "pair": f"{rater_list[i]} vs {rater_list[j]}",
                 "r": r, "p": p, "n": int(mask.sum()),
             })
 
@@ -225,9 +269,9 @@ def fmt_p(p: float) -> str:
 
 
 def section(title: str) -> None:
-    print(f"\n{'='*65}")
-    print(f"  {title}")
-    print(f"{'='*65}")
+    tprint(f"\n{'='*65}")
+    tprint(f"  {title}")
+    tprint(f"{'='*65}")
 
 
 # ---------------------------------------------------------------------------
@@ -247,21 +291,25 @@ def main() -> None:
     args = parser.parse_args()
     languages = [args.lang] if args.lang else LANGUAGES
 
+    os.makedirs(RESULTS, exist_ok=True)
+    report_path = os.path.join(RESULTS, "keyword_quality_report.txt")
+
     models_by_lang = discover_models(languages)
     for lang in languages:
         models = models_by_lang[lang]
-        print(f"[{lang.upper()}] models found: {', '.join(models) if models else '(none)'}")
+        tprint(f"[{lang.upper()}] models found: {', '.join(models) if models else '(none)'}")
 
-    print("\nLoading completed annotation files ...")
+    tprint("\nLoading completed annotation files ...")
     data = load_completed(languages, models_by_lang)
     if not data:
-        print(f"\n[ERROR] No completed annotation files found in:\n  {COMPLETED}")
+        tprint(f"\n[ERROR] No completed annotation files found in:\n  {COMPLETED}")
+        save_text_report(report_path)
         sys.exit(1)
 
-    found = sorted(f"{a}/{l}/{m}" for (a, l, m) in data)
-    print(f"  Found {len(data)} file(s): {', '.join(found)}")
+    found = sorted(f"{r}/{l}/{m}" for (r, l, m) in data)
+    tprint(f"  Found {len(data)} file(s): {', '.join(found)}")
 
-    # Aggregate per-item mean scores across annotators
+    # Aggregate per-item mean scores across the human panel only
     agg: dict[tuple[str, str], pd.DataFrame] = {}
     for lang in languages:
         for model in models_by_lang[lang]:
@@ -270,23 +318,23 @@ def main() -> None:
                 agg[(lang, model)] = scores
 
     # ------------------------------------------------------------------
-    # 1. Mean scores per language × model × dimension
+    # 1. Mean scores per language × model × dimension  (human panel)
     # ------------------------------------------------------------------
-    section("1. Mean Scores per Dimension  (per model)")
+    section("1. Mean Scores per Dimension  (human panel: annotator1 + annotator2)")
 
     for lang in languages:
-        print(f"\n  [{lang.upper()}]")
+        tprint(f"\n  [{lang.upper()}]")
         header = f"  {'Dimension':<30}  {'Model':<20}  {'N':>4}  {'Mean':>6}  {'Std':>6}  {'Median':>6}"
-        print(header)
-        print(f"  {'-'*72}")
+        tprint(header)
+        tprint(f"  {'-'*72}")
         for dim in DIMENSIONS:
             for model in models_by_lang[lang]:
                 key = (lang, model)
                 if key not in agg:
-                    print(f"  {dim:<30}  {model:<20}  {'—':>4}")
+                    tprint(f"  {dim:<30}  {model:<20}  {'—':>4}")
                     continue
                 col = agg[key][dim].dropna()
-                print(
+                tprint(
                     f"  {dim:<30}  {model:<20}  {len(col):>4}  "
                     f"{col.mean():>6.3f}  {col.std():>6.3f}  {col.median():>6.1f}"
                 )
@@ -294,16 +342,16 @@ def main() -> None:
     # ------------------------------------------------------------------
     # 2. Composite score (mean of all 3 dimensions)
     # ------------------------------------------------------------------
-    section("2. Composite Score  (mean of all 3 dimensions)")
+    section("2. Composite Score  (mean of all 3 dimensions, human panel)")
 
     for lang in languages:
-        print(f"\n  [{lang.upper()}]")
+        tprint(f"\n  [{lang.upper()}]")
         for model in models_by_lang[lang]:
             key = (lang, model)
             if key not in agg:
                 continue
             composite = agg[key][DIMENSIONS].mean(axis=1)
-            print(
+            tprint(
                 f"  {model:<20}  N={len(composite)}  "
                 f"mean={composite.mean():.3f}  std={composite.std():.3f}  "
                 f"median={composite.median():.1f}"
@@ -312,19 +360,19 @@ def main() -> None:
     # ------------------------------------------------------------------
     # 3. Significance tests between every pair of models (Wilcoxon signed-rank)
     # ------------------------------------------------------------------
-    section("3. Significance Tests  (Wilcoxon signed-rank, every model pair)")
+    section("3. Significance Tests  (Wilcoxon signed-rank, every model pair, human panel)")
 
     for lang in languages:
-        print(f"\n  [{lang.upper()}]")
+        tprint(f"\n  [{lang.upper()}]")
         models = models_by_lang[lang]
         if len(models) < 2:
-            print("    Insufficient models for comparison.")
+            tprint("    Insufficient models for comparison.")
             continue
         for model_a, model_b in combinations(models, 2):
             key_a, key_b = (lang, model_a), (lang, model_b)
             if key_a not in agg or key_b not in agg:
                 continue
-            print(f"\n    {model_a} vs {model_b}")
+            tprint(f"\n    {model_a} vs {model_b}")
             for dim in DIMENSIONS + ["composite"]:
                 if dim == "composite":
                     a = agg[key_a][DIMENSIONS].mean(axis=1)
@@ -339,39 +387,71 @@ def main() -> None:
                     diff = (a[shared] - b[shared]).mean()
                     direction = f"{model_a} > {model_b}" if diff > 0 else f"{model_b} > {model_a}"
                 label = f"{dim:<30}" if dim != "composite" else f"{'[composite]':<30}"
-                print(
+                tprint(
                     f"    {label}  n={result['n']:>3}  "
                     f"W={result['stat']:>8.1f}  {fmt_p(result['p'])}  ({direction})"
                 )
 
     # ------------------------------------------------------------------
-    # 4. Inter-annotator agreement per dimension
+    # 4. Inter-annotator agreement per dimension  (human panel only)
     # ------------------------------------------------------------------
-    section("4. Inter-Annotator Agreement  (per dimension)")
+    section("4. Inter-Annotator Agreement  (human panel only, per dimension)")
 
     for lang in languages:
         for model in models_by_lang[lang]:
-            print(f"\n  [{lang.upper()} / {model}]")
-            any_data = any((ann, lang, model) in data for ann in ANNOTATORS)
+            tprint(f"\n  [{lang.upper()} / {model}]")
+            any_data = any((rater, lang, model) in data for rater in HUMAN_ANNOTATORS)
             if not any_data:
-                print("    No data.")
+                tprint("    No data.")
                 continue
             for dim in DIMENSIONS:
                 iaa = compute_iaa(data, lang, model, dim)
                 alpha = iaa["alpha"]
                 alpha_str = f"{alpha:.3f}" if not np.isnan(alpha) else " n/a"
-                print(f"\n    {dim}")
+                tprint(f"\n    {dim}")
                 if not iaa["pearson_pairs"]:
-                    print("      Fewer than 2 annotators — cannot compute agreement.")
+                    tprint("      Fewer than 2 human annotators — cannot compute agreement.")
                     continue
                 for pair in iaa["pearson_pairs"]:
-                    print(
+                    tprint(
                         f"      {pair['pair']:<35}  "
                         f"r = {pair['r']:>6.3f}  {fmt_p(pair['p'])}  (n={pair['n']})"
                     )
-                print(f"      {'Krippendorff α (interval)':<35}  α = {alpha_str}")
+                tprint(f"      {'Krippendorff α (interval)':<35}  α = {alpha_str}")
 
-    print("\n")
+    # ------------------------------------------------------------------
+    # 5. LLM judge vs human-mean  (validation, not pooled into IAA above)
+    # ------------------------------------------------------------------
+    section("5. LLM Judge vs Human Mean  (validation only)")
+
+    for lang in languages:
+        for model in models_by_lang[lang]:
+            key = (lang, model)
+            judge_key = (LLM_JUDGE, lang, model)
+            if key not in agg or judge_key not in data:
+                continue
+            tprint(f"\n  [{lang.upper()} / {model}]")
+            human = agg[key]
+            judge = data[judge_key]
+            for dim in DIMENSIONS + ["composite"]:
+                h = human[DIMENSIONS].mean(axis=1) if dim == "composite" else human[dim].dropna()
+                j = judge[DIMENSIONS].mean(axis=1) if dim == "composite" else judge[dim].dropna()
+                shared = h.index.intersection(j.index)
+                if len(shared) < 2:
+                    tprint(f"    {dim:<30}  insufficient overlap")
+                    continue
+                r, p = stats.pearsonr(h[shared], j[shared])
+                bias = (j[shared] - h[shared]).mean()
+                label = f"{dim:<30}" if dim != "composite" else f"{'[composite]':<30}"
+                tprint(
+                    f"    {label}  n={len(shared):>3}  "
+                    f"r = {r:>6.3f}  {fmt_p(p)}  "
+                    f"mean(llm - human) = {bias:+.3f}"
+                )
+
+    save_text_report(report_path)
+    tprint(f"\n  Text report  → {os.path.relpath(report_path, ROOT)}")
+    tprint("\nDone.\n")
 
 
 if __name__ == "__main__":
