@@ -2,13 +2,17 @@
 Keyword quality annotation analysis.
 
 Reads completed annotation CSVs from annotation/keyword_quality/completed/,
-computes mean scores per model (Mistral vs EuroLLM) across three quality
-dimensions, measures inter-annotator agreement (Krippendorff's α), and tests
-statistical significance between models using the Wilcoxon signed-rank test
+computes mean scores per model across three quality dimensions, measures
+inter-annotator agreement (Krippendorff's α), and tests statistical
+significance between every pair of models using the Wilcoxon signed-rank test
 (appropriate for Likert-scale data).
 
+Models are discovered per language from the completed files present, rather
+than hardcoded, since the candidate models differ across languages (e.g.
+Slovak has an extra SK-tuned variant).
+
 Expected input files (any subset present is handled gracefully):
-    annotator{1,2,3}_{en,de,sk}_{mistral,eurollm}_keywords.csv
+    annotator{1,2,3}_{en,de,sk}_{model}_keywords.csv
 
 Each file must have columns:
     query_id, semantic_relevance, expansion_quality, linguistic_appropriateness
@@ -19,7 +23,9 @@ Usage:
 """
 
 import argparse
+import glob
 import os
+import re
 import sys
 from itertools import combinations
 
@@ -30,7 +36,6 @@ from scipy import stats
 ROOT       = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMPLETED  = os.path.join(ROOT, "annotation", "keyword_quality", "completed")
 ANNOTATORS = ["annotator1", "annotator2", "annotator3"]
-MODELS     = ["mistral-7b", "eurollm-9b"]
 LANGUAGES  = ["en", "de", "sk"]
 DIMENSIONS = [
     "semantic_relevance",
@@ -40,15 +45,36 @@ DIMENSIONS = [
 
 
 # ---------------------------------------------------------------------------
+# Discovery
+# ---------------------------------------------------------------------------
+
+def discover_models(languages: list[str]) -> dict[str, list[str]]:
+    """Find all model names with completed annotation files, per language."""
+    models_by_lang: dict[str, list[str]] = {}
+    for lang in languages:
+        pattern = os.path.join(COMPLETED, f"annotator*_{lang}_*_keywords.csv")
+        models = set()
+        for path in glob.glob(pattern):
+            fname = os.path.basename(path)
+            m = re.match(rf"^annotator\d+_{re.escape(lang)}_(.+)_keywords\.csv$", fname)
+            if m:
+                models.add(m.group(1))
+        models_by_lang[lang] = sorted(models)
+    return models_by_lang
+
+
+# ---------------------------------------------------------------------------
 # Loading
 # ---------------------------------------------------------------------------
 
-def load_completed(languages: list[str]) -> dict[tuple[str, str, str], pd.DataFrame]:
+def load_completed(
+    languages: list[str], models_by_lang: dict[str, list[str]]
+) -> dict[tuple[str, str, str], pd.DataFrame]:
     """Return {(annotator, lang, model): DataFrame} for every file found."""
     data = {}
     for ann in ANNOTATORS:
         for lang in languages:
-            for model in MODELS:
+            for model in models_by_lang[lang]:
                 fname = f"{ann}_{lang}_{model}_keywords.csv"
                 path = os.path.join(COMPLETED, fname)
                 if not os.path.exists(path):
@@ -167,7 +193,7 @@ def compute_iaa(
 
 
 # ---------------------------------------------------------------------------
-# Significance test: Mistral vs EuroLLM
+# Significance test between two models
 # ---------------------------------------------------------------------------
 
 def wilcoxon_test(a: pd.Series, b: pd.Series) -> dict:
@@ -221,8 +247,13 @@ def main() -> None:
     args = parser.parse_args()
     languages = [args.lang] if args.lang else LANGUAGES
 
-    print("Loading completed annotation files ...")
-    data = load_completed(languages)
+    models_by_lang = discover_models(languages)
+    for lang in languages:
+        models = models_by_lang[lang]
+        print(f"[{lang.upper()}] models found: {', '.join(models) if models else '(none)'}")
+
+    print("\nLoading completed annotation files ...")
+    data = load_completed(languages, models_by_lang)
     if not data:
         print(f"\n[ERROR] No completed annotation files found in:\n  {COMPLETED}")
         sys.exit(1)
@@ -233,7 +264,7 @@ def main() -> None:
     # Aggregate per-item mean scores across annotators
     agg: dict[tuple[str, str], pd.DataFrame] = {}
     for lang in languages:
-        for model in MODELS:
+        for model in models_by_lang[lang]:
             scores = aggregate_scores(data, lang, model)
             if scores is not None:
                 agg[(lang, model)] = scores
@@ -241,73 +272,77 @@ def main() -> None:
     # ------------------------------------------------------------------
     # 1. Mean scores per language × model × dimension
     # ------------------------------------------------------------------
-    section("1. Mean Scores per Dimension  (Mistral vs EuroLLM)")
+    section("1. Mean Scores per Dimension  (per model)")
 
     for lang in languages:
         print(f"\n  [{lang.upper()}]")
-        header = f"  {'Dimension':<30}  {'Model':<10}  {'N':>4}  {'Mean':>6}  {'Std':>6}  {'Median':>6}"
+        header = f"  {'Dimension':<30}  {'Model':<20}  {'N':>4}  {'Mean':>6}  {'Std':>6}  {'Median':>6}"
         print(header)
-        print(f"  {'-'*62}")
+        print(f"  {'-'*72}")
         for dim in DIMENSIONS:
-            for model in MODELS:
+            for model in models_by_lang[lang]:
                 key = (lang, model)
                 if key not in agg:
-                    print(f"  {dim:<30}  {model:<10}  {'—':>4}")
+                    print(f"  {dim:<30}  {model:<20}  {'—':>4}")
                     continue
                 col = agg[key][dim].dropna()
                 print(
-                    f"  {dim:<30}  {model:<10}  {len(col):>4}  "
+                    f"  {dim:<30}  {model:<20}  {len(col):>4}  "
                     f"{col.mean():>6.3f}  {col.std():>6.3f}  {col.median():>6.1f}"
                 )
 
     # ------------------------------------------------------------------
-    # 2. Composite score (mean of all 4 dimensions)
+    # 2. Composite score (mean of all 3 dimensions)
     # ------------------------------------------------------------------
     section("2. Composite Score  (mean of all 3 dimensions)")
 
     for lang in languages:
         print(f"\n  [{lang.upper()}]")
-        for model in MODELS:
+        for model in models_by_lang[lang]:
             key = (lang, model)
             if key not in agg:
                 continue
             composite = agg[key][DIMENSIONS].mean(axis=1)
             print(
-                f"  {model:<10}  N={len(composite)}  "
+                f"  {model:<20}  N={len(composite)}  "
                 f"mean={composite.mean():.3f}  std={composite.std():.3f}  "
                 f"median={composite.median():.1f}"
             )
 
     # ------------------------------------------------------------------
-    # 3. Significance tests: Mistral vs EuroLLM  (Wilcoxon signed-rank)
+    # 3. Significance tests between every pair of models (Wilcoxon signed-rank)
     # ------------------------------------------------------------------
-    section("3. Significance Tests  (Wilcoxon signed-rank, Mistral vs EuroLLM)")
+    section("3. Significance Tests  (Wilcoxon signed-rank, every model pair)")
 
     for lang in languages:
         print(f"\n  [{lang.upper()}]")
-        mis_key = (lang, "mistral")
-        eur_key = (lang, "eurollm")
-        if mis_key not in agg or eur_key not in agg:
-            print("    Insufficient data for comparison.")
+        models = models_by_lang[lang]
+        if len(models) < 2:
+            print("    Insufficient models for comparison.")
             continue
-        for dim in DIMENSIONS + ["composite"]:
-            if dim == "composite":
-                a = agg[mis_key][DIMENSIONS].mean(axis=1)
-                b = agg[eur_key][DIMENSIONS].mean(axis=1)
-            else:
-                a = agg[mis_key][dim].dropna()
-                b = agg[eur_key][dim].dropna()
-            result = wilcoxon_test(a, b)
-            shared = a.index.intersection(b.index)
-            direction = ""
-            if not np.isnan(result["stat"]) and len(shared) > 0:
-                diff = (a[shared] - b[shared]).mean()
-                direction = "Mistral > EuroLLM" if diff > 0 else "EuroLLM > Mistral"
-            label = f"{dim:<30}" if dim != "composite" else f"{'[composite]':<30}"
-            print(
-                f"  {label}  n={result['n']:>3}  "
-                f"W={result['stat']:>8.1f}  {fmt_p(result['p'])}  ({direction})"
-            )
+        for model_a, model_b in combinations(models, 2):
+            key_a, key_b = (lang, model_a), (lang, model_b)
+            if key_a not in agg or key_b not in agg:
+                continue
+            print(f"\n    {model_a} vs {model_b}")
+            for dim in DIMENSIONS + ["composite"]:
+                if dim == "composite":
+                    a = agg[key_a][DIMENSIONS].mean(axis=1)
+                    b = agg[key_b][DIMENSIONS].mean(axis=1)
+                else:
+                    a = agg[key_a][dim].dropna()
+                    b = agg[key_b][dim].dropna()
+                result = wilcoxon_test(a, b)
+                shared = a.index.intersection(b.index)
+                direction = ""
+                if not np.isnan(result["stat"]) and len(shared) > 0:
+                    diff = (a[shared] - b[shared]).mean()
+                    direction = f"{model_a} > {model_b}" if diff > 0 else f"{model_b} > {model_a}"
+                label = f"{dim:<30}" if dim != "composite" else f"{'[composite]':<30}"
+                print(
+                    f"    {label}  n={result['n']:>3}  "
+                    f"W={result['stat']:>8.1f}  {fmt_p(result['p'])}  ({direction})"
+                )
 
     # ------------------------------------------------------------------
     # 4. Inter-annotator agreement per dimension
@@ -315,7 +350,7 @@ def main() -> None:
     section("4. Inter-Annotator Agreement  (per dimension)")
 
     for lang in languages:
-        for model in MODELS:
+        for model in models_by_lang[lang]:
             print(f"\n  [{lang.upper()} / {model}]")
             any_data = any((ann, lang, model) in data for ann in ANNOTATORS)
             if not any_data:
