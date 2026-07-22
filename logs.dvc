@@ -1,6 +1,6 @@
 outs:
-- md5: acb11dbc0fa3f0269ecaa6c56b03b206.dir
-  size: 3048610
-  nfiles: 14
+- md5: f0d3a03411a7f208913df6ddc29b5def.dir
+  size: 7370582
+  nfiles: 17
   hash: md5
   path: logs
