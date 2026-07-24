@@ -1,0 +1,183 @@
+Why does qwen3-14b outperform eurollm-9b-instruct in EN and DE,
+despite EuroLLM being trained specifically for European languages?
+=====================================================================
+
+NOTE: figures below were refreshed after correcting the annotator2 CSVs
+(the original drop had the wrong files). Conclusions are unchanged; exact
+numbers now match the current annotation/keyword_quality/results/
+keyword_quality_report.txt.
+
+QUESTION
+--------
+Composite scores (human panel, from keyword_quality_report.txt) show
+qwen3-14b beating eurollm-9b-instruct in both English and German:
+
+    EN composite: qwen3-14b 4.38  >  eurollm-9b-instruct 4.05  (p < 0.001)
+    DE composite: qwen3-14b 4.15  >  eurollm-9b-instruct 3.81  (p < 0.001)
+
+This is counter-intuitive on paper: EuroLLM-9B-Instruct is explicitly
+trained for broad coverage of European languages, while Qwen3-14B is a
+general-purpose multilingual model with no EU-specific focus. The raw
+generations explain why, and the picture is more specific than "EuroLLM
+is worse at English/German."
+
+
+FINDING 1 — The gap is NOT mainly a language-comprehension problem
+--------------------------------------------------------------------
+Per-dimension means (human panel):
+
+    EN semantic_relevance:         eurollm 4.550   qwen3-14b 4.785   (p = 0.001)
+    EN expansion_quality:          eurollm 3.410   qwen3-14b 3.965   (p < 0.001)
+    EN linguistic_appropriateness: eurollm 4.200   qwen3-14b 4.380   (p = 0.811, NOT significant)
+
+    DE semantic_relevance:         eurollm 4.360   qwen3-14b 4.520   (p = 0.088, NOT significant)
+    DE expansion_quality:          eurollm 3.330   qwen3-14b 3.675   (p < 0.001)
+    DE linguistic_appropriateness: eurollm 3.725   qwen3-14b 4.255   (p = 0.001)
+
+EuroLLM's semantic_relevance is close to qwen3-14b's in absolute terms
+(a 0.16-0.24 point gap) and statistically indistinguishable in German
+(p = 0.088), though it is a small but significant gap in English
+(p = 0.001) — either way, EuroLLM is clearly identifying the right
+topic/entities, this is not a comprehension failure.
+
+expansion_quality is the one dimension that separates the two models
+significantly and consistently in BOTH languages (p < 0.001 each), and
+it is the largest gap in English (0.555 points). linguistic_
+appropriateness is not significant in English (p = 0.811) but IS
+significant in German (p = 0.001) — and at 0.530 points it is in fact
+the single largest EN/DE gap in the report, larger even than German's
+expansion_quality gap (0.345 points). So the picture is: EuroLLM
+understands the query fine everywhere, and its expansion_quality is
+measurably weaker in both languages, but its grammatical/formatting
+breakdown (linguistic_appropriateness) is specifically a German
+problem, not an English one — consistent with Finding 2 below, where
+the clearest degenerate examples (fused non-words, truncated stems)
+are disproportionately German.
+
+
+FINDING 2 — Concrete examples of the actual defect
+----------------------------------------------------
+Looking at the raw keyword lists explains the expansion_quality gap
+directly. EuroLLM frequently gets stuck re-generating morphological
+variants of the SAME root word/stem instead of producing genuinely
+different related terms. Some rows degenerate outright into
+concatenated non-words. Examples pulled directly from
+annotation/keyword_quality/completed/annotator1_*_eurollm-9b-instruct.csv:
+
+  EN — query: "what are stretch marks"
+    stretchmarks, stretchmarkscauses, stretchmarkcures, stretchmarkremoval,
+    stretchmarkediagnosis, stretchmarkencreased, stretchmarktreatment,
+    stretchmarketeraphy, stretchmareasons
+  -> All nine "keywords" are the stem "stretchmark" fused with a suffix,
+     no spaces, several of them not real words at all
+     ("stretchmarkencreased", "stretchmarketeraphy", "stretchmareasons").
+     Zero genuine synonyms or related concepts were produced.
+
+  EN — query: "who sold the louisiana territory to the united states?"
+    purchase, louisianatransaction, napoleonbonaparte, thomasjefferson,
+    louisiantaterritory, unitedstates, louisdianepurchase
+  -> Correct entities identified (Napoleon, Jefferson, Louisiana), but
+     rendered as fused compounds with no spaces, one of them misspelled
+     ("louisdianepurchase" / "louisiantaterritory").
+
+  EN — query: "who is l. night shyamalan"
+    l.night, shyamalans, director, filmmaker, movies, thriller, suspense,
+    psychological, horror, directorofthemonth
+  -> "directorofthemonth" is a four-word phrase fused into one invented
+     non-concept with no clear meaning.
+
+  DE — query: "wer hat das gebiet von louisiana an die vereinigten
+               staaten verkauft?" (who sold Louisiana to the US)
+    kaufvertrag, louisianakauf, napoleon, napoleonkrieg,
+    französisch-amerikanische, französischesreich, louisiandekaufvertrag,
+    napoleonsvertrag, französich-amerikanische-grenze, louisanakaufvertrag
+  -> Three near-duplicate, differently-misspelled variants of the same
+     concept "Louisiana purchase contract": "louisianakauf",
+     "louisiandekaufvertrag" (has a stray "de"), "louisanakaufvertrag"
+     (misspells "louisiana"). Real repeated content re-packaged as fake
+     variety, not real expansion.
+
+  DE — query: "wie heißt die große insel hawaiis" (what is Hawaii's big
+               island called)
+    hawaii, insel, haw, hawaien, hawi, hawei, hawe, hawee, hawie, hawiu
+  -> Eight of the ten "keywords" are meaningless truncations/permutations
+     of the string "hawaii" (haw, hawi, hawei, hawe, hawee, hawie, hawiu)
+     — none are real German words. This is the clearest single example
+     of the pattern: the model is not retrieving synonyms, it is
+     mutating one token to avoid repeating it.
+
+  DE — query: "in welchem teil von kentucky liegt cincinnati?"
+    ... cincinnatibay, ohiocity, kentuckysouthern
+  -> Same fused-compound pattern as the English Louisiana example.
+
+For contrast, qwen3-14b's occasional long single-word "keywords" on the
+same data are all legitimate technical vocabulary, not artifacts:
+paradichlorobenzene, aluminosilicate, neurotransmitters, emulsification
+— correctly spelled, domain-appropriate terms, each contributing real
+information.
+
+A rough automated scan (flagging keywords >=14 characters with no
+internal space or hyphen — a noisy heuristic, since German legitimately
+has long single-word compounds) found this pattern in roughly 70% of
+German eurollm-9b-instruct rows and ~13% of English rows, versus a much
+lower false-positive-only rate for qwen3-14b (its flagged tokens were
+all genuine words, listed above). This is not a precise defect count —
+German compounding makes the heuristic noisy — but the direction is
+consistent with the manual examples above.
+
+
+FINDING 3 — Two candidate explanations, and why "decoding artifact"
+is the more defensible one to investigate first
+--------------------------------------------------------------------
+(a) Genuine capability/scale gap.
+    qwen3-14b is a larger (14B vs 9B parameters), heavily instruction-
+    tuned flagship model from a lab with a very large post-training
+    (SFT + RLHF) investment. Reliable instruction-following on a
+    constrained format ("output 5-10 comma-separated keywords, no
+    repeats") is largely a function of alignment/instruction-tuning
+    quality and model scale, not target-language-specific knowledge.
+    A general-purpose model can plausibly out-format a language
+    specialist even in that specialist's own target languages.
+
+(b) Decoding-configuration artifact.
+    scripts/06_generate_keywords.py generates with greedy decoding
+    (do_sample=False) plus no_repeat_ngram_size=3, applied identically
+    to every model. The "stretch marks" and "hawaii" examples above are
+    a textbook signature of this specific setting: the model wants to
+    keep referencing the same core concept, the 3-gram repeat blocker
+    forbids repeating the exact phrase, and under greedy (non-sampling)
+    decoding there is no alternative path except to mutate the blocked
+    string into a new token sequence — producing near-duplicate
+    misspelled variants or fused nonsense instead of stopping or
+    finding a genuine synonym. This would specifically punish a model
+    that is more prone to getting "stuck" on a narrow high-probability
+    continuation (plausibly a smaller/less diverse model like a 9B
+    instruct model), independent of how good its actual EN/DE/target-
+    language knowledge is.
+
+Why (b) is worth ruling out before concluding the model is simply
+worse: eurollm's semantic_relevance is on par with qwen3-14b's (Finding
+1), meaning it clearly "knows" the right entities and topics — it is
+specifically the generation strategy that produces degenerate,
+low-diversity, occasionally malformed output. If disabling
+no_repeat_ngram_size (or switching to light sampling) for eurollm
+removes most of the "stretchmark___" / "hawi/hawe/hawie" style
+degeneration, then the current EN/DE comparison understates EuroLLM's
+real quality and the model comparison would need to be regenerated
+under matched, non-degenerate decoding settings before being reported
+as a finding in the thesis.
+
+
+BOTTOM LINE
+-----------
+"EuroLLM is trained for European languages" is true but does not imply
+"EuroLLM's decoding pipeline is well-behaved under these specific
+generation settings." The evidence points to a decoding-strategy
+interaction (greedy + no_repeat_ngram_size=3) that produces degenerate,
+repetitive-stem output disproportionately for eurollm-9b-instruct, not
+strong proof that the model itself is linguistically worse at English
+or German. Recommended next step: regenerate a sample of EuroLLM's EN
+and DE keywords with no_repeat_ngram_size disabled (or light sampling,
+e.g. temperature ~0.3-0.7) and re-score a subset to see whether the
+expansion_quality gap narrows before treating the current ranking as
+final.
