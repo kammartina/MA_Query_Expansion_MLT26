@@ -11,6 +11,12 @@ Models are discovered per language from the completed files present, rather
 than hardcoded, since the candidate models differ across languages (e.g.
 Slovak has an extra SK-tuned variant).
 
+When more than one language is analysed, Section 6 additionally pools items
+across languages (paired by query_id, since EN/DE/SK query_ids are the same
+underlying queries in translation) to rank and significance-test models for
+the "one model for every language" case. Models not present in every
+analysed language (e.g. the SK-only tuned variant) are excluded from it.
+
 Rater roles:
     HUMAN_ANNOTATORS = annotator1, annotator2
         The human panel. All primary statistics (mean scores, composite
@@ -448,6 +454,83 @@ def main() -> None:
                     f"r = {r:>6.3f}  {fmt_p(p)}  "
                     f"mean(llm - human) = {bias:+.3f}"
                 )
+
+    # ------------------------------------------------------------------
+    # 6. Cross-language summary (single model across every analysed language)
+    # ------------------------------------------------------------------
+    if len(languages) > 1:
+        section("6. Cross-Language Summary  (models present in every analysed language)")
+
+        models_all_langs = set(models_by_lang[languages[0]])
+        for lang in languages[1:]:
+            models_all_langs &= set(models_by_lang[lang])
+        models_all_langs = sorted(models_all_langs)
+
+        if not models_all_langs:
+            tprint("\n    No model has completed annotations in every analysed language.")
+        else:
+            # Items are paired across languages by query_id: EN/DE/SK query_ids
+            # refer to the same underlying query (translated), so pooling by
+            # (lang, query_id) keeps every item unique while still allowing a
+            # paired signed-rank test across the full item set.
+            pooled: dict[str, pd.DataFrame] = {}
+            for model in models_all_langs:
+                frames = []
+                for lang in languages:
+                    key = (lang, model)
+                    if key not in agg:
+                        continue
+                    df = agg[key].copy()
+                    df.index = pd.MultiIndex.from_tuples(
+                        [(lang, qid) for qid in df.index], names=["lang", "query_id"]
+                    )
+                    frames.append(df)
+                if frames:
+                    pooled[model] = pd.concat(frames)
+
+            tprint(
+                f"\n  Pooled composite score across {', '.join(l.upper() for l in languages)}  "
+                f"(unweighted, one row per language x query_id)"
+            )
+            header = f"  {'Model':<20}  {'N':>4}  {'Mean':>6}  {'Std':>6}  {'Median':>6}"
+            tprint(header)
+            tprint(f"  {'-'*52}")
+            composites = {}
+            for model in models_all_langs:
+                comp = pooled[model][DIMENSIONS].mean(axis=1)
+                composites[model] = comp
+                tprint(
+                    f"  {model:<20}  {len(comp):>4}  "
+                    f"{comp.mean():>6.3f}  {comp.std():>6.3f}  {comp.median():>6.1f}"
+                )
+
+            if len(models_all_langs) >= 2:
+                tprint(
+                    "\n  Pairwise significance (Wilcoxon signed-rank, "
+                    "items paired by language + query_id)"
+                )
+                for model_a, model_b in combinations(models_all_langs, 2):
+                    tprint(f"\n    {model_a} vs {model_b}")
+                    for dim in DIMENSIONS + ["composite"]:
+                        if dim == "composite":
+                            a, b = composites[model_a], composites[model_b]
+                        else:
+                            a = pooled[model_a][dim].dropna()
+                            b = pooled[model_b][dim].dropna()
+                        result = wilcoxon_test(a, b)
+                        shared = a.index.intersection(b.index)
+                        direction = ""
+                        if not np.isnan(result["stat"]) and len(shared) > 0:
+                            diff = (a[shared] - b[shared]).mean()
+                            direction = (
+                                f"{model_a} > {model_b}" if diff > 0
+                                else f"{model_b} > {model_a}"
+                            )
+                        label = f"{dim:<30}" if dim != "composite" else f"{'[composite]':<30}"
+                        tprint(
+                            f"    {label}  n={result['n']:>3}  "
+                            f"W={result['stat']:>8.1f}  {fmt_p(result['p'])}  ({direction})"
+                        )
 
     save_text_report(report_path)
     tprint(f"\n  Text report  → {os.path.relpath(report_path, ROOT)}")
