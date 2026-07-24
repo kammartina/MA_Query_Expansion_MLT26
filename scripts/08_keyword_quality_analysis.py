@@ -173,8 +173,16 @@ def krippendorff_alpha_interval(ratings: np.ndarray) -> float:
     Krippendorff's alpha for interval data.
 
     ratings: 2-D array (n_annotators × n_items), np.nan for missing.
+
+    Only values from pairable items (>=2 raters) count, for Do AND De alike —
+    a single-rater item carries no agreement information and must not leak
+    into the expected-disagreement pool. Verified against the reference
+    `krippendorff` package for the 2-rater case this module always calls
+    with (compute_iaa uses exactly HUMAN_ANNOTATORS); it does not generalise
+    to 3+ raters with uneven coverage, which never occurs here.
     """
     o_num, o_den = 0.0, 0.0
+    pairable_vals: list[float] = []
     n_items = ratings.shape[1]
     for i in range(n_items):
         col = ratings[:, i]
@@ -185,11 +193,12 @@ def krippendorff_alpha_interval(ratings: np.ndarray) -> float:
         for a, b in combinations(valid, 2):
             o_num += (a - b) ** 2
         o_den += m * (m - 1) / 2
+        pairable_vals.extend(valid.tolist())
     if o_den == 0:
         return float("nan")
     Do = o_num / o_den
 
-    all_vals = ratings[~np.isnan(ratings)]
+    all_vals = np.array(pairable_vals)
     n = len(all_vals)
     if n < 2:
         return float("nan")
@@ -258,6 +267,46 @@ def wilcoxon_test(a: pd.Series, b: pd.Series) -> dict:
     return {"stat": stat, "p": p, "n": len(shared)}
 
 
+def build_comparison(
+    scope: str, model_a: str, model_b: str, dim: str, a: pd.Series, b: pd.Series
+) -> dict:
+    """Wilcoxon result + display fields for one model-pair/dimension comparison.
+
+    `q` starts as nan and is filled in by apply_fdr_correction() once every
+    comparison in the family (Sections 3 + 6) has been built, so the FDR
+    correction sees the whole family at once rather than one section at a time.
+    """
+    result = wilcoxon_test(a, b)
+    shared = a.index.intersection(b.index)
+    direction = ""
+    if not np.isnan(result["stat"]) and len(shared) > 0:
+        diff = (a[shared] - b[shared]).mean()
+        direction = f"{model_a} > {model_b}" if diff > 0 else f"{model_b} > {model_a}"
+    return {
+        "scope": scope, "model_a": model_a, "model_b": model_b, "dim": dim,
+        "n": result["n"], "stat": result["stat"], "p": result["p"],
+        "q": float("nan"), "direction": direction,
+    }
+
+
+def apply_fdr_correction(comparisons: list[dict]) -> None:
+    """Attach Benjamini-Hochberg FDR-adjusted p-values (q) in place.
+
+    Every Wilcoxon test in the report (Sections 3 + 6) is corrected as one
+    family, since they all address the same underlying question ("which
+    models differ?") and are exactly the tests multiple-comparison
+    correction is meant to protect. Comparisons with too little shared data
+    to test (p is nan) are left out of the correction and stay nan.
+    """
+    ps = np.array([c["p"] for c in comparisons])
+    valid = ~np.isnan(ps)
+    if valid.sum() == 0:
+        return
+    qs = stats.false_discovery_control(ps[valid], method="bh")
+    for c, q in zip((c for c, v in zip(comparisons, valid) if v), qs):
+        c["q"] = q
+
+
 # ---------------------------------------------------------------------------
 # Formatting
 # ---------------------------------------------------------------------------
@@ -272,6 +321,18 @@ def fmt_p(p: float) -> str:
     if p < 0.05:
         return f"p = {p:.3f} *  "
     return f"p = {p:.3f}    "
+
+
+def fmt_q(q: float) -> str:
+    if np.isnan(q):
+        return "q n/a      "
+    if q < 0.001:
+        return "q < 0.001 ***"
+    if q < 0.01:
+        return f"q = {q:.3f} ** "
+    if q < 0.05:
+        return f"q = {q:.3f} *  "
+    return f"q = {q:.3f}    "
 
 
 def section(title: str) -> None:
@@ -324,6 +385,75 @@ def main() -> None:
                 agg[(lang, model)] = scores
 
     # ------------------------------------------------------------------
+    # Pre-pass: build every Wilcoxon comparison used in Sections 3 + 6
+    # up front, so the Benjamini-Hochberg FDR correction sees the whole
+    # family of tests at once (see apply_fdr_correction docstring).
+    # ------------------------------------------------------------------
+    section3_comparisons: list[dict] = []
+    for lang in languages:
+        models = models_by_lang[lang]
+        for model_a, model_b in combinations(models, 2):
+            key_a, key_b = (lang, model_a), (lang, model_b)
+            if key_a not in agg or key_b not in agg:
+                continue
+            for dim in DIMENSIONS + ["composite"]:
+                if dim == "composite":
+                    a = agg[key_a][DIMENSIONS].mean(axis=1)
+                    b = agg[key_b][DIMENSIONS].mean(axis=1)
+                else:
+                    a = agg[key_a][dim].dropna()
+                    b = agg[key_b][dim].dropna()
+                section3_comparisons.append(build_comparison(lang, model_a, model_b, dim, a, b))
+    section3_lookup = {
+        (c["scope"], c["model_a"], c["model_b"], c["dim"]): c for c in section3_comparisons
+    }
+
+    models_all_langs: list[str] = []
+    pooled: dict[str, pd.DataFrame] = {}
+    composites: dict[str, pd.Series] = {}
+    section6_comparisons: list[dict] = []
+    if len(languages) > 1:
+        candidate_models = set(models_by_lang[languages[0]])
+        for lang in languages[1:]:
+            candidate_models &= set(models_by_lang[lang])
+        models_all_langs = sorted(candidate_models)
+
+        # Items are paired across languages by query_id: EN/DE/SK query_ids
+        # refer to the same underlying query (translated), so pooling by
+        # (lang, query_id) keeps every item unique while still allowing a
+        # paired signed-rank test across the full item set.
+        for model in models_all_langs:
+            frames = []
+            for lang in languages:
+                key = (lang, model)
+                if key not in agg:
+                    continue
+                df = agg[key].copy()
+                df.index = pd.MultiIndex.from_tuples(
+                    [(lang, qid) for qid in df.index], names=["lang", "query_id"]
+                )
+                frames.append(df)
+            if frames:
+                pooled[model] = pd.concat(frames)
+                composites[model] = pooled[model][DIMENSIONS].mean(axis=1)
+
+        for model_a, model_b in combinations(models_all_langs, 2):
+            if model_a not in pooled or model_b not in pooled:
+                continue
+            for dim in DIMENSIONS + ["composite"]:
+                if dim == "composite":
+                    a, b = composites[model_a], composites[model_b]
+                else:
+                    a = pooled[model_a][dim].dropna()
+                    b = pooled[model_b][dim].dropna()
+                section6_comparisons.append(build_comparison("ALL", model_a, model_b, dim, a, b))
+    section6_lookup = {
+        (c["model_a"], c["model_b"], c["dim"]): c for c in section6_comparisons
+    }
+
+    apply_fdr_correction(section3_comparisons + section6_comparisons)
+
+    # ------------------------------------------------------------------
     # 1. Mean scores per language × model × dimension  (human panel)
     # ------------------------------------------------------------------
     section("1. Mean Scores per Dimension  (human panel: annotator1 + annotator2)")
@@ -367,6 +497,11 @@ def main() -> None:
     # 3. Significance tests between every pair of models (Wilcoxon signed-rank)
     # ------------------------------------------------------------------
     section("3. Significance Tests  (Wilcoxon signed-rank, every model pair, human panel)")
+    tprint(
+        "  p = raw p-value.  q = Benjamini-Hochberg FDR-adjusted p-value, corrected\n"
+        "  across all Wilcoxon tests in this report (Sections 3 + 6 combined) — use q,\n"
+        "  not p, as the significance verdict once multiple testing is accounted for."
+    )
 
     for lang in languages:
         tprint(f"\n  [{lang.upper()}]")
@@ -380,22 +515,11 @@ def main() -> None:
                 continue
             tprint(f"\n    {model_a} vs {model_b}")
             for dim in DIMENSIONS + ["composite"]:
-                if dim == "composite":
-                    a = agg[key_a][DIMENSIONS].mean(axis=1)
-                    b = agg[key_b][DIMENSIONS].mean(axis=1)
-                else:
-                    a = agg[key_a][dim].dropna()
-                    b = agg[key_b][dim].dropna()
-                result = wilcoxon_test(a, b)
-                shared = a.index.intersection(b.index)
-                direction = ""
-                if not np.isnan(result["stat"]) and len(shared) > 0:
-                    diff = (a[shared] - b[shared]).mean()
-                    direction = f"{model_a} > {model_b}" if diff > 0 else f"{model_b} > {model_a}"
+                c = section3_lookup[(lang, model_a, model_b, dim)]
                 label = f"{dim:<30}" if dim != "composite" else f"{'[composite]':<30}"
                 tprint(
-                    f"    {label}  n={result['n']:>3}  "
-                    f"W={result['stat']:>8.1f}  {fmt_p(result['p'])}  ({direction})"
+                    f"    {label}  n={c['n']:>3}  "
+                    f"W={c['stat']:>8.1f}  {fmt_p(c['p'])}  {fmt_q(c['q'])}  ({c['direction']})"
                 )
 
     # ------------------------------------------------------------------
@@ -461,33 +585,9 @@ def main() -> None:
     if len(languages) > 1:
         section("6. Cross-Language Summary  (models present in every analysed language)")
 
-        models_all_langs = set(models_by_lang[languages[0]])
-        for lang in languages[1:]:
-            models_all_langs &= set(models_by_lang[lang])
-        models_all_langs = sorted(models_all_langs)
-
         if not models_all_langs:
             tprint("\n    No model has completed annotations in every analysed language.")
         else:
-            # Items are paired across languages by query_id: EN/DE/SK query_ids
-            # refer to the same underlying query (translated), so pooling by
-            # (lang, query_id) keeps every item unique while still allowing a
-            # paired signed-rank test across the full item set.
-            pooled: dict[str, pd.DataFrame] = {}
-            for model in models_all_langs:
-                frames = []
-                for lang in languages:
-                    key = (lang, model)
-                    if key not in agg:
-                        continue
-                    df = agg[key].copy()
-                    df.index = pd.MultiIndex.from_tuples(
-                        [(lang, qid) for qid in df.index], names=["lang", "query_id"]
-                    )
-                    frames.append(df)
-                if frames:
-                    pooled[model] = pd.concat(frames)
-
             tprint(
                 f"\n  Pooled composite score across {', '.join(l.upper() for l in languages)}  "
                 f"(unweighted, one row per language x query_id)"
@@ -495,10 +595,8 @@ def main() -> None:
             header = f"  {'Model':<20}  {'N':>4}  {'Mean':>6}  {'Std':>6}  {'Median':>6}"
             tprint(header)
             tprint(f"  {'-'*52}")
-            composites = {}
             for model in models_all_langs:
-                comp = pooled[model][DIMENSIONS].mean(axis=1)
-                composites[model] = comp
+                comp = composites[model]
                 tprint(
                     f"  {model:<20}  {len(comp):>4}  "
                     f"{comp.mean():>6.3f}  {comp.std():>6.3f}  {comp.median():>6.1f}"
@@ -506,30 +604,18 @@ def main() -> None:
 
             if len(models_all_langs) >= 2:
                 tprint(
-                    "\n  Pairwise significance (Wilcoxon signed-rank, "
-                    "items paired by language + query_id)"
+                    "\n  Pairwise significance (Wilcoxon signed-rank, items paired by\n"
+                    "  language + query_id). p/q as in Section 3 — q is FDR-corrected\n"
+                    "  jointly with every Section 3 test."
                 )
                 for model_a, model_b in combinations(models_all_langs, 2):
                     tprint(f"\n    {model_a} vs {model_b}")
                     for dim in DIMENSIONS + ["composite"]:
-                        if dim == "composite":
-                            a, b = composites[model_a], composites[model_b]
-                        else:
-                            a = pooled[model_a][dim].dropna()
-                            b = pooled[model_b][dim].dropna()
-                        result = wilcoxon_test(a, b)
-                        shared = a.index.intersection(b.index)
-                        direction = ""
-                        if not np.isnan(result["stat"]) and len(shared) > 0:
-                            diff = (a[shared] - b[shared]).mean()
-                            direction = (
-                                f"{model_a} > {model_b}" if diff > 0
-                                else f"{model_b} > {model_a}"
-                            )
+                        c = section6_lookup[(model_a, model_b, dim)]
                         label = f"{dim:<30}" if dim != "composite" else f"{'[composite]':<30}"
                         tprint(
-                            f"    {label}  n={result['n']:>3}  "
-                            f"W={result['stat']:>8.1f}  {fmt_p(result['p'])}  ({direction})"
+                            f"    {label}  n={c['n']:>3}  "
+                            f"W={c['stat']:>8.1f}  {fmt_p(c['p'])}  {fmt_q(c['q'])}  ({c['direction']})"
                         )
 
     save_text_report(report_path)
