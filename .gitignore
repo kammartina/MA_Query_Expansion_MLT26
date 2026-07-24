@@ -30,10 +30,8 @@ __pycache__/
 
 # ── Logs and results ──────────────────────────────────────────────────────────
 logs/
-results/
+/results/
 runs/
 *.log
 
-annotation/
-/annotation
 /logs

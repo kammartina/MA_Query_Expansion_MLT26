@@ -1,0 +1,101 @@
+order,query_id,query,keywords,semantic_relevance,expansion_quality,linguistic_appropriateness
+1,1052334,Kto predal územie Louisiany Spojeným štátom americkým?,"kto predával územné celky spojene štáty americké, louisiana, predaj územia, predané územia, predávajúci, predaja, predal, predali, predavač, predavajúceho",4,1,3
+2,834624,Aký je názov veľkého ostrova na Havaji,"ostrov, havaj, hawaii, veľký ostrov, maui, oahu, kauai, big island, maui island, o'ahu island",5,4,4
+3,394200,V akej časti Slovenska sa nachádza Bratislava?,"bratislavy, slovensko, hlavné mesto, bratislavský kraj, dunaj, petržalka, staré mesto, nové město, ružinov",5,5,2
+4,283000,Koľko zamestnancov má MFS?,"mfs, zamestanec, počet, zloženie, štruktúra, pracovník, poistenci, poistenec, zdravotná poisťovňa, základné imanie",3,3,2
+5,1155194,Aký je federálny zdaniteľný hrubý príjem,"federálny, zdanitelný, hrubá mzda, daňový základ, dańové priznanie, dañový úrad, daòové povinnosti, daòa, daña, daàový systém",4,3,1
+6,788153,Čo je puberta,"puberta, fyzický vývoj, hormóny, dospievanie, adolescent, rast, zmeny, puberty, hormonálna aktivita",5,4,4
+7,39829,Priemerná mzda pre dvojnásobok hráča nižšej ligy,"priemerný plat, mzda, dvojnasobok, hráca, nižsia liga, plat, dôchodok, zamestnanec, pracovník",3,2,2
+8,448457,Význam krstného mena Emely,"význame, krstných, mena, emely, význačné, vlastnosti, pôvod, mená, vplyv, osobnosti",4,3,3
+9,557673,Čo sú tabletky na chudnutie na predpis,"tabletky, chudnúce, lieky, na, predpis, účinné, zložky, zdravie, strata",4,2,2
+10,887463,Na aké dosky môžete maľovať,"dosky, maľovanie, drevené dosy, plátno, papier, kovové doskyy, keramické dosyy",5,3,1
+11,1023940,Kto sú Rhett a odkaz,"rhett butler, scarlett o’hara, gruzínsko, americká občianska vojna, román, margaret mitchell, 1936, film, vivien leigh, clark gable",4,5,5
+12,122623,Definovať prichádzajúce porušenie v basketbale,"basketbal, prichadzajuce porusenie, pravidla, hra, sport, lopta, hrac, brana, skore, rozhodca",3,3,1
+13,622727,Čo znamenajú hlboké ryhy v nechtoch,"hlboké, ryhy, nechty, znamenia, zdravotné, problémy, kožné, ochorenia, vitamíny",5,4,5
+14,409362,Čo je endometrióza?,"endometriózou, endometriálna, endomterióza, endo, endome, endometer, endomer, endomyometrium, endokrinný",2,1,1
+15,951915,Keď je St Lucie County Fair,"st lucie fairgrounds, st lucia county fair, st. lucie, st lucia county fairgrounds",4,2,4
+16,1049080,Kto vydal Harryho Pottera,"j.k. rowling, vydavateľstvo, harry potter, kniha, autor, výroba, tlač, distribúcia, literatúra, fantasy",5,4,5
+17,905295,V akú dennú dobu by som mal užívať lexapro,"lexapro, denná doba, užitie, liečba, účinky, dávkovanie, psychické zdravie, antidepresíva, úzkosť",5,4,5
+18,1035056,Kto je L. noc shyamalan,"m. noc šymalan, l. noc shyamalan, m. noc, l noc, m noc, noc, shyaman",2,1,2
+19,213950,Ako zomrela teta Joanne Lady Gaga,"ako zistim, ci je moj priatel gay, ako zistit, ci ma priatelka priatela, ako sa zistuje, ci niekto je gay, gay, homosexual, homosexualita, homosexualny",1,1,2
+20,769761,Čo sa rozumie pod delegovanými právomocami,"delegované právne akty, delegované úlohy, delegovanie práv, delegácia práv a povinností, delegačné právnenormy, delegát, delegatúra, delegovať, delegujúci, deleguje",4,4,3
+21,606928,"V ktorom okrese je Hanna City, Illinois?","hanna city, okres, illinois, usa, mesto, geografia, poloha, štát, región",5,3,5
+22,923088,Kedy bolo posledné zatmenie Slnka v roku 2012?,"zatmenia slnka, zatmenslunce, zatemnenie slnca, ztemnenislnce, zmena slnecneho svitu, zmenu slnecního svit, zemětění slunce, slnko, záření, zeme",3,3,1
+23,566341,Čo sú strie?,"strih, strie, strihové značky, strihy, strižné znače, strihanie, strihač, strihadlo, strihat, striham",1,2,3
+24,434745,"Zistite, aké ochorenia spôsobuje Pseudomonas aeruginosa","pseudomonasaeruginosa, infekcie, bakteriálne ochorenie, nosové infekčné ochoreni, infikované rany, infekt, infikt, infekte, infiekty, infiekt",4,1,1
+25,589888,Čo spôsobuje zápach z úst?,"zubný kaz, zubná sklovina, zápaly ďasien, baktérie v ústach, zlý dych, zuby, ústna hygiena, zdravie ústnej dutiny, zloženie potravín",5,5,5
+26,702255,Čo je to supermarket,"supermarket, obchod, potraviny, nákup",5,1,5
+27,413391,"Je problém, ak je vaša zrenica rozšírená príliš dlho?","zrenica, rozšírenej, príčiny, dlhodobé, zdravotné, problémy, očné, vyšetrenie, liečba, symptómy",5,4,4
+28,160003,Urobiť y spermie plávať rýchlejšie,"spermie, plávanie, rýchlosť, spermie rýchlo, spermia, spermiová rýchlost, spermová rychlost, rychlejsie spermie, spermies",5,2,1
+29,1041615,Kto je najbohatší človek na svete podľa Forbesu?,"forbes, najbohatejší, človeka, svete, miliardár, množstvo, majetok, bohatstvo",5,3,4
+30,470248,Význam slova ortoklazový živec,"ortokláz, živec, minerál, kremeň, kremenný, kryštál, minerály, kameň, hornina",3,4,5
+31,591121,Čo spôsobuje pretekanie myšlienok v mysli,"psychické problémy, stres, úzkosť, depresia, myšlienkove preteky, hyperaktivita, nespavosť",5,4,4
+32,1058097,"Kto napísal v čase, keď som sa dostal do Phoenixu","kto napísané, keby som sa, kebysa, kebsa, dostal, do, phoenixu, ke, som, ke som",2,1,1
+33,794892,Čo je selektívna dorzálna rizotomia,"selektívne dorzálne rizoto, selektivna dorzalna rizota, selekčné dorzální rizótomie, selekcni dorzani rizomie, dorzali rizoti",4,2,1
+34,103748,Náklady na sadrokartón....,"sadrokartony, sadrokartonove dosky, sadrokaronove platne",5,1,1
+35,766086,Čo je lipáza,"lipáza, enzým, trávenie, tuky, lipázy, lipolytické enzímy, lipolýza, lipázová aktivita, lipoproteíny",5,5,4
+36,1172385,Orion FCU smerovacie číslo,"orion fcu, smerovač, číslice, čísla, súradnice, siete, sieti, sítě, sitem, sity",3,2,1
+37,466861,Počet porcií v škatuli cereálií,"počet, porci, škatuľa, cereálie, balenie, obsah, množstvo, jednotlivé, porcie",5,3,3
+38,149814,Rôzne druhy čínskeho jedla,"kung pao, peking, szechuan, kung piao, pekingské kačacie hody, sichuanské korenie, pochúťky z číny, čínska kuchyňa, ďumbier",5,5,4
+39,41437,Priemerné náklady na príjem,"priemerná cena, priemerný nájom, priemer, prijímač, prijem, prijm, prieme, priemi, priemo",2,1,1
+40,768556,Čo je námorný bojový výcvik,"námorníctvo, boj, výučba, námornej, vojenské, vojak, vojsko, vojenstvo, vojnovej, boju",4,3,3
+41,1145562,Čo treba urobiť pred nasťahovaním sa nájomcu,"pred nasťahoavaním sa, nájmu, násťahovanie, nástahovacie, námahovací, namiestnosť, nesťahovať, nezariadené, nevybavené, nerozbalené",4,3,1
+42,1149294,Aká je výška dane z príjmov právnických osôb?,"dane z pridanej hodnoty, dane z nehnuteľností, dane zo zisku, dane za motorové vozidlá, dane na území sr, dane pre právnicke osoby, dane v sr, daňové priznanie, dańové zákony",2,3,3
+43,743412,Čo je elwood personál,"elwood personálna agentúra, elwood pracovné ponuky, elwoods personálne služby, elwoood personál",5,3,2
+44,734265,Čo je zásielka,"zásielková služba, balík, doručenie, kuriér, poštová sluha, závoz, zasielanie, dorucovanie, baliková sluzba",4,4,1
+45,1066129,Prečo spisovatelia používajú podobenstvo?,"spisovateľ, literárne techniky, podobné príbehy, metafora, symbolika, rozprávanie, príbeh, literatúra, umenie",5,4,5
+46,142807,Diabetický obklad,"diabetická noha, liečba diabetu, diabetické rany, diagnostika diabetov, diétne odporúčania, diabete mellitus, diétna terapia, diéta pre diabetikov, diabetes mellitus 2. typu",5,5,4
+47,925455,"Čo by spôsobilo, že vás bude bolieť vonkajšia strana zápästia?","zápäťie, bolesť, zápätia, vonkajsia strany, zranenie, zápal, syndróm karpálneho tunela, zlomenina, natiahnutie, zablokovanie",5,5,2
+48,390382,Jambický pentameter definícia divadlo,"jambická metra, metrický systém, veršová schéma, literárna forma, rytmická štruktúra, poézia, básnický jazyk, literárnovedný termín, divadelná technika",5,5,4
+49,1066654,Prečo krv zahusťuje?,"krvné zrazeniny, zrážanie krvi, zahustenie krvi",5,2,5
+50,770146,Čo znamená blízky priateľ a rodina na pohrebe,"pohreb, smútočný obrad, blízkosť, rodina, priateĺ, smrť, smútok, spomienka, úcta",5,4,5
+51,736296,Čo je krypton tkanina,"krypton, tkaniny, materiál, vlastnosti, použitie, výroba, vedecké výskumy, technické aplikácie, chemické zloženie",5,4,5
+52,281928,"Koľko dní máte na vrátenie poistnej zmluvy, aby ste dostali náhradu","poistenie, poistná zmluva, vrátiť poistku, vrátanie poistky, vratenie poistenia",5,2,2
+53,637746,Čo znamená lietanie vlajky hore nohami?,"vlajka, lietajúca vlajka hore dnom, vlajková zástava, vlajočka, vládnuca vlajo, vlak, vlaková zastávka, význam vlajok, vlaky",2,3,2
+54,902115,Aká teplota by mala byť moja komunita akvárium,"teplota vody, akvária, komunitné akvárko, ideálna teplotná úroveň, vhodné podmienky pre ryby, správna teplotné rozmedzie, udržiavanie stabilnej teploty",5,5,4
+55,604644,Koľko stojí ubytovanie v hoteli v meste Cooper City?,"ubytování, hotel, cooper city, cena, ubytovaní, ubytko, ubitko, ubítko",4,2,1
+56,805150,Aký je vhodný čas na odoslanie kondolenčnej karty?,"kondolenčná karta, vhodné časové obdobie, smútočný odkaz, pohrebné oznámenie, čas odoslania, smrť blízkeho, smutná udalosť, pietny akt, smútka",5,5,4
+57,973625,Odkiaľ pochádza palmový olej,"palmový, olej, pochází, zdroj, produkce, palmového, oleje, plantáže, palm, tropické",5,4,1
+58,170777,Kvercetín spôsobuje zápchu?,"kvercétín, zápcha, prírodné liečivá, tráviace problémy, účinky kvercetu, zdravotné doplnky, alternatívna medicína, výživové doplnkové látky, zloženie kverce",5,5,4
+59,949539,Predmet príspevku: Assassin's Creed Empire (2016),"assassin's creed, assassin's empire, assassin creed, assassins creed, assassin, assassin empire, assassín, assassíni, assassini, assassiny",3,1,2
+60,972645,Kde sa vyskytuje burzitída,"burzitida, burzitis, burza, zanet, zápal, kĺb, kolená, ramená, lakte",3,4,2
+61,729483,Čo je Chainette priadza,"chainette priada, priadze, priada na pletenie, priady na pleta, priade na plete, priado na plette, priadi na plett, priadia na plets, priaz na ples, priaze na pless",2,1,1
+62,205863,Hotel v destinácii Bonaire,"hotely, ubytovanie, bonaire, hotel, hotelové služby, hotel v bonaire, hotel na bonaire, hotel bonaire",5,2,4
+63,34909,Priemerné náklady na rok centrálnej metodistickej univerzity,"priemerná cena, ročné nároky, univerzálna metodika, centrálna univerza, návrhové nástroje, metodické nariadenia",2,3,2
+64,806596,Aká je priemerná splátka za nové auto,"priemerné mesačné splátky, priemerna splatka, priemerne splatky, prieme splatok, priema splatko, prierna spltka, splatkovy kalkulacka, splatkova kalkulačka, kalkulator splatku, kalcultor splatki",3,1,1
+65,771990,Čo je microsoft iis server,"microsoft iis, iis web server, iis server, iis",5,1,5
+66,77857,Môžete otehotnieť dva mesiace po pôrode,"otehotnenie, po pôrod, dva mesiac, tehotenstvo, pôrod",5,2,4
+67,604523,Čo kraj je coloma wisconsin sa nachádza v,"coloma wisconsine, coloma, wisconsin, kraj, nachadza",4,1,2
+68,393136,Definícia farby potlače,"farba, potlač, definícia, tlačiareň, atrament, toner, cmyk, pantone, farebný model, tónovanie",5,5,5
+69,783040,Čo sú ciele osobného rozvoja,"osobný rozvoj, ciele, rozvoji, rozvíjanie, rozšírenie, zlepšenie",5,3,4
+70,821217,Aký je poplatok za vykonanie testu na získanie amerického občianstva?,"poplatok, test, americký občan, občianske práva, imigračný proces, naturalizácia, obchodné podmienky, zíkavanie občanstva, američan",4,4,3
+71,1051939,"Kto spieva pieseň, v ktorej babičku prešiel sob","babka, pesnička, prešla, sob, text, spevák, textár, hudba, slovenská",5,4,4
+72,801254,Čo je chirurgická ortodoncia,"chirurgicka ortodoncie, ortodonticka chirurgia, ortodoncne chirurgicke zákroky, chirurgicky ortodonticke ošetrenie, ortodonta chirurgie, chirugicka ošetrovanie zubov, chiruricka liečba zubných anomálií",5,5,1
+73,612744,Čo kraj je silsbee texas,"silsbee, texas, usa, mesto, kraj, obec, sídlo, obyvateľstvo, geografia",5,3,5
+74,759409,Čo je vo vnútri odolného notebooku,"notebook, odolný, vnútro, komponenty, hardvér, batéria, procesor, pamäť, pevný disk, chladenie",5,5,5
+75,122703,definovať neomylnosť,"neomylnost, definicia, vysvetlenie, vyznam, terminologia, termin, vymedzenie, vlastnosti, charakteristika, vztahy",5,4,1
+76,28587,V akom veku by mali byť šteňatá kastrované,"vek, kastrovať, šteńatá, sterilizácia, pohlavné orgány, hormóny, veterinár, zdravie, správanie",5,4,3
+77,1159713,Chandrasekharov limit,"chandrasekha, chandrasekhara, chandrashekhar, chandrashaker, chandresh, chandru, chandrika, chandrikas, chandriku",1,1,2
+78,896641,Aký zdroj energie spôsobuje vlny?,"vlny, energia, zdroje energie, prírodné zdroja energie",5,2,3
+79,410828,Čo je to garam masala?,"garam masal, garam, masala, korenie, koreniny, kari, koriander, kurkuma, klinček, škorica",5,5,4
+80,1172929,Najpoužívanejšia kreditná karta v Nemecku,"kreditný, karta, nemecky, najpouzivanejsia, kreditna, karty",4,1,1
+81,384579,Ako aktualizovať údaje použité v kontingenčnej tabuľke,"ako aktualizačné, kontingenèná tabu¾ka, údajov, aktualizácia, obnoviť, obnovenie, aktualizaèné, obnova",4,3,1
+82,894046,Aký by mal byť normálny celkový cholesterol,"celkový, cholesterol, normálna, hodnota, hladina, zdravie, prevencia, riziko, kardiovaskulárne",5,4,5
+83,909077,Aké vlastnosti má dobrý konzultant,"dobrý konšultant, komunikácia, empatia, odbornosť, dôveryhodnosť, flexibilita, kreativita, analytické myslenie, riešenie problémov",5,5,4
+84,275575,Koľko sa narodilo v ľudskom tele,"koľko, narodil, ľudskej, telo, ľudské, telá, človek, ďalšie, ďalšia",2,1,3
+85,11808,Platformy pre ADP,"adp platformy, adp platforma, ad platformy pre adp, ad plošiny pre ad, ad platf, adplatf, platformy adp",3,1,1
+86,59415,Syrové lievance s jablkami,"lievance, syr, jablká, sladké jedlo, kysnuté cesto, slanina, škorica, maslo, múka",4,4,5
+87,668841,Čo pomáha s očnými vreckami,"očné vrecká, očné tašky, ošetrenie očí, omladenie oka, odbúranie opuchov, odtok tekutín, obehový systém, obohatenie krvi, oživenie pokožky",5,5,5
+88,822449,Aká je funkcia dicom,"dicom, medicínske obrazové formáty, digitálna komunikácia v medicíne, medicinálna obrazovačka, medicinske obrazy, medicinské obrazy",4,3,2
+89,381463,Ako zastaviť jastraba od jedenia vtáčikov,"ako zabezpečiť vtáky pred jastrabmi, ako ochrániť vtákmi pred jaštericami, aplikácie na ochranu vtákov, atrapy jastrabo, atrakcie pre vtáctvo, atribúty vtáka, aukcie vtáci",2,3,2
+90,999905,Kde je Wayne County PA,"wayne county pennsylvania, wayne county, pennsylvania, pennsylvania wayne county",5,1,5
+91,874591,Prečo je kajman okuliarnatý ohrozený,"kajman, okuliarmatý, ohrozené druhy, ochrana prírody, kriticky ohrozená, kajmany, krokodíly, korytnačky, ohrozenie",5,4,5
+92,544267,Počasie v lokalite Fort Walton Beach,"počasí, fort walton, beach, teplota, vlhkost, větr, oblaky, radar, předpověď, aktuální",5,4,1
+93,1180907,Ako dlho po jedle chodiť,"ako dlhý čas po jedlo chodi, ako po jedla chodič, ake dlho chodi po jedl, aky cas po jedlu chodit, aku dlhu dobu po jedli chod",2,1,1
+94,28376,V akom veku sa objavujú chĺpky na rukách?,"chĺpok, ruka, vek, puberta, hormóny, vývoj, dospievanie, pohlavné hormón, rast chĺpkov, vlasový folikul",5,5,4
+95,283580,Koľko stôp hrubého čreva máme,"hrubé črevo, hrubý črevný trakt, dĺžka hrubých čriev, anatómia hrubeho čreba, hrúbka hrubeho črevného traktu, hrube čreve",5,4,1
+96,329494,Koľko stojí vymeniť vaňovú batériu,"vaňová batéria, výmena batérie, cena batérie do vane, batéria do vany, vymena vanej batérie",5,2,2
+97,345506,Ako sa stať pracovníkom s mládežou,"pracovník s mladými, mládenecký pracovný, mladí pracovné, mladežnícky pracovnej, mladosť pracovať, mlado pracovne, mlada pracovny, mlady pracovni",3,2,1
+98,609705,Čo kraj je montclair nj v,"kraj, montclair, new jersey, usa, geografia, poloha, mesto, štát, susedné oblasti, demografia",5,5,5
+99,561413,Čo sa nazývajú psy,"psov, plemená psov",4,1,5
+100,224937,Ako funguje zdravotná poisťovňa?,"zdravie, zdrava strava, zivotny styl, zivotosprava, prevencia, choroba, lieky, lekar, nemocnica, zubny lekar",4,4,1

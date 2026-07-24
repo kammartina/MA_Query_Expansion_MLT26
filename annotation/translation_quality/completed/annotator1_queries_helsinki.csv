@@ -1,0 +1,101 @@
+order;query_id;query_en;translate_sk;da_score
+1;2; Androgen receptor define;Androgénový receptor definuje;35
+2;524318;treating diabetes;lieèba cukrovky;35
+3;524332;treating tension headaches without medication;Liečba napätia bolesti hlavy bez liekov;65
+4;1048624;what is pascal's law in simple terms;Čo je pascal zákon v jednoduchých termínoch;45
+5;1048625;what is parkland near in florida;Čo je parkland v blízkosti Florida;65
+6;786531;what is prevail;čo je prevládajúce;10
+7;786537;what is prevailing wage request;čo je prevládajúca mzdová požiadavka;65
+8;184;+is biology a social science;+je biológia a sociálna veda;45
+9;1048811;what is organic insomnia;čo je organická nespavosť;90
+10;1048825;what is oregano oil used to treat?;čo sa oregano olej používa na liečbu?;45
+11;524569;trend what does it means;trend, čo to znamená;90
+12;1048871;who plays xander from bunkd;ktorý hrá xander z bunkd;45
+13;524634;triangle angle sum property definition;definícia vlastnosti trojuholníkového uhla;85
+14;362;. what are the president's main duties? explain each;Aké sú hlavné povinnosti prezidenta?;40
+15;786852;what is proair hfa;Čo je to proair hfa;75
+16;524733;trigeminal definition;trigeminálna definícia;5
+17;524737;trigeminal neuralgia definition and classification;definícia a klasifikácia trigeminálnej neuralgie;5
+18;786882;what is problem solution meaning;čo je riešenie problému, čo znamená;50
+19;480680;price of front rotors and brakes;cena predných rotorov a bŕzd;95
+20;514;1. define lymph and explain its function;1. definovať lymfu a vysvetliť jej funkciu;95
+21;524382;treatment for menopause symptoms;liečby príznakov menopauzy;65
+22;787025;what is produced during mitosis;čo sa vytvára počas mitózy;85
+23;1049189;what is oj simpson doing;Čo Oj Simpson robí?;85
+24;787053;what is product lifecycle;čo je životný cyklus výrobku;95
+25;1049239;who refused the academy award for godfather;ktorý odmietol cenu akadémie pre krstného otca;25
+26;873927;what level is low?;Aká je nízka úroveň?;65
+27;830238;what is the maximum amount you can get out of an atm;aká je maximálna suma, ktorú môžete dostať z atm;45
+28;262849;how long is a semester;Ako dlho je semester;65
+29;525009;true that people can die from a broken heart;Pravda, že ľudia môžu zomrieť na zlomené srdce.;55
+30;944826;when do the oscar awards start;kedy sa začína udeľovanie Oscarov;95
+31;262906;how long is a stress test procedure;ako dlho je záťažový test postup;30
+32;262274;how long is a dog's gestation;ako dlho je psie tehotenstvo;65
+33;1049369;cost of bag of apples;náklady na vrece jabĺk;25
+34;787255;what is project charter in project management;čo je projektová charta v projektovom manažmente;90
+35;263002;how long is a us senator term;Ako dlho je na nás senátorský termín;25
+36;1049455;what is nosta;čo je nosta;90
+37;263061;how long is a zip code;ako dlho je zip kód;65
+38;525292;tuition and fees and colorado technical university;školné a poplatky a Colorado technickej univerzity;50
+39;787474;what is propolis extract;čo je výťažok z propolisu;90
+40;263211;how long is an nba game;Ako dlho je hra NBA;65
+41;1049697;who sang baby i'm amazed by you;Kto spieval dieťa, ohromil si ma?;10
+42;263324;how long is buttermilk safe to use;ako dlho je cmar bezpečný na používanie;95
+43;263332;how long is canned food safe;ako dlho sú konzervované potraviny bezpečné;95
+44;263367;how long is chicken good in the freezer?;Ako dlho je kurča dobré v mrazničke?;80
+45;1231;3 other systems that work with the respiratory system;3 ďalšie systémy, ktoré pracujú s dýchacím systémom;95
+46;1049872;cost of asphalt per sq ft;náklady na asfalt na meter štvorcový ft;25
+47;1049894;who sang i feel wonderful tonight;Who sing I feel báječný dnes večer;5
+48;263516;how long is cough in children lasting;ako dlho je kašeľ u detí trvajúci;65
+49;1049983;what is needed for photosynthesis occur;čo je potrebné pre fotosyntézy dôjsť;40
+50;1050035;who sang mr bojangles originally;ktorý pôvodne spieval pána Bojanglesa;50
+51;785665;what is postage;čo je poštovné;95
+52;263815;how long is ground beef good;ako dlho je zem hovädzie dobré;25
+53;1050253;who sang the song i had the time of my life;Kto spieval pieseň, ktorú som mal v živote?;10
+54;263825;how long is ground beef good for refrigerated;ako dlho je zem hovädzie dobré pre chladené;25
+55;526021;type of blood vessels and functions;typ krvných ciev a funkcie;65
+56;263891;how long is implantation after ovulation;ako dlho je implantácia po ovulácii;65
+57;263902;how long is influenza contagious;ako dlho je chrípka nákazlivá;65
+58;1050381;what is my pc xendar;What is my pc xendar;5
+59;1050409;who sang you light up my life;Who song you light up my life;5
+60;526141;types ant poison;Typy jedu mravcov;65
+61;526179;types of  lenses;typy šošoviek;95
+62;1050510;what is mu us;Čo je to pre nás?;5
+63;830449;what is the maximum size luggage for carry on;aká je maximálna veľkosť batožiny na prenášanie;20
+64;264141;how long is mono contagious for;ako dlho je mono nákazlivý pre;15
+65;314312;how much does it cost for a crown without insurance ;koľko stojí koruna bez poistenia;90
+66;830461;what is the maximum social security monthly benefit;aká je maximálna mesačná dávka sociálneho zabezpečenia;95
+67;526331;types of anti depression medication;typy liekov proti depresii;95
+68;2123;Average cost of a brokn leg;Priemerné náklady na brokn nohu;25
+69;264284;how long is peak time for morphine;ako dlho je najvyšší čas pre morfín;25
+70;1050728;what is most commonly used financial performance measure when evaluating an organizations performance;čo sa najčastejšie používa na meranie finančnej výkonnosti pri hodnotení výkonnosti organizácií;85
+71;1050837;what is mizzles disease;čo je mizzlesova choroba;25
+72;1050857;who sings c'est la vie music;ktorý spieva c'est la vie music;25
+73;306217;how much do little caesars employees make;Koľko zarábajú malí cézari?;10
+74;526637;types of breaker switches;typy vypínačov;30
+75;526671;types of business entities;Typy podnikateľských subjektov;95
+76;1051020;who sings for hercules in hercules disney;ktorý spieva pre herkulov v herkules Disney;45
+77;526806;types of cells;typy buniek;95
+78;1051140;what is mercury a;Čo je ortuť a;95
+79;1051212;what is mental health first aid;Čo je duševné zdravie prvá pomoc;40
+80;1051214;what is meningitis.;čo je meningitída.;95
+81;1051234;who sings if you were a better man;Kto spieva, ak by si bol lepší muž?;25
+82;264910;how long is the flu communicable;Ako dlho je chrípka prenosná;95
+83;527111;types of cordless cutting tools;typy bezšnúrových rezacích nástrojov;65
+84;1051406;what is meaning of phrasecome at me, bro?;Čo znamená fráza prísť na mňa, brácho?;25
+85;527124;types of cotton;druhy bavlny;95
+86;527125;types of cotton cloth;typy bavlnených tkanín;70
+87;265011;how long is the insulin in a humalog pen good;ako dlho je inzulín v Humalogovom pere dobrý;65
+88;527158;types of crown material;typy materiálu koruny;30
+89;789332;what is radiofrequency ablation?;Čo je rádiofrekvenčná ablácia?;95
+90;1051479;what is mbe certified;čo je certifikovaná mbe;25
+91;1051520;what is maxim;Čo je to maximum?;65
+92;2962;Explain what a bone scan is and what it is used for.;Vysvetlite, čo je sken kostí a na čo sa používa.;90
+93;1051571;what is marilyn manson music called;čo sa volá mailyn manson hudba;65
+94;1051584;what is manic;Čo je manické?;25
+95;1051616;what is magnesium,;čo je horčík,;90
+96;1051710;what is lota;Čo je lota?;70
+97;789675;what is rayon made out of;čo je vlákno vyrobené z;35
+98;1051955;what is light year used for;čo je svetelný rok používaný na;65
+99;568549;what are the costs of coolsculpting?;Aké sú náklady na coolsculpting?;95
+100;527730;types of fishes in the sea;druhy rýb v mori;95

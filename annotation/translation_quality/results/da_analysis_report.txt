@@ -1,0 +1,119 @@
+Loading completed annotation files ...
+  Found 24 file(s): annotator1/docs/helsinki, annotator1/docs/madlad-7b, annotator1/docs/nllb-1.3b, annotator1/docs/nllb-3.3b, annotator1/queries/helsinki, annotator1/queries/madlad-7b, annotator1/queries/nllb-1.3b, annotator1/queries/nllb-3.3b, annotator2/docs/helsinki, annotator2/docs/madlad-7b, annotator2/docs/nllb-1.3b, annotator2/docs/nllb-3.3b, annotator2/queries/helsinki, annotator2/queries/madlad-7b, annotator2/queries/nllb-1.3b, annotator2/queries/nllb-3.3b, annotator3/docs/helsinki, annotator3/docs/madlad-7b, annotator3/docs/nllb-1.3b, annotator3/docs/nllb-3.3b, annotator3/queries/helsinki, annotator3/queries/madlad-7b, annotator3/queries/nllb-1.3b, annotator3/queries/nllb-3.3b
+  Score type : z-standardised
+
+==============================================================
+  1. Mean DA Scores — All Systems
+==============================================================
+  Item type   System            N     Mean      Std   Median      SEM
+  --------------------------------------------------------------
+  queries     helsinki        100   -0.380    0.672   -0.369    0.067
+  queries     nllb-1.3b       100    0.080    0.530    0.158    0.053
+  queries     nllb-3.3b       100    0.399    0.488    0.581    0.049
+  queries     madlad-7b       100    0.526    0.649    0.766    0.065
+  docs        helsinki        100   -0.471    0.541   -0.414    0.054
+  docs        nllb-1.3b       100   -0.406    0.708   -0.378    0.071
+  docs        nllb-3.3b       100   -0.168    0.868    0.073    0.087
+  docs        madlad-7b       100    0.419    0.644    0.708    0.064
+  Saved table  → annotation/translation_quality/results/table_mean_scores.png
+
+==============================================================
+  2. Statistical Significance — All System Pairs (paired t-test)
+==============================================================
+
+  [queries]
+    Helsinki-NLP   vs NLLB-1.3B       n=100  t= -7.251  p < 0.001 ***  (NLLB-1.3B > Helsinki-NLP)
+    Helsinki-NLP   vs NLLB-3.3B       n=100  t=-12.528  p < 0.001 ***  (NLLB-3.3B > Helsinki-NLP)
+    Helsinki-NLP   vs MADLAD-7B       n=100  t=-13.955  p < 0.001 ***  (MADLAD-7B > Helsinki-NLP)
+    NLLB-1.3B      vs NLLB-3.3B       n=100  t= -6.979  p < 0.001 ***  (NLLB-3.3B > NLLB-1.3B)
+    NLLB-1.3B      vs MADLAD-7B       n=100  t= -6.766  p < 0.001 ***  (MADLAD-7B > NLLB-1.3B)
+    NLLB-3.3B      vs MADLAD-7B       n=100  t= -2.256  p = 0.026 *  (MADLAD-7B > NLLB-3.3B)
+
+  [docs]
+    Helsinki-NLP   vs NLLB-1.3B       n=100  t= -0.824  p = 0.412  (NLLB-1.3B > Helsinki-NLP)
+    Helsinki-NLP   vs NLLB-3.3B       n=100  t= -3.176  p = 0.002 **  (NLLB-3.3B > Helsinki-NLP)
+    Helsinki-NLP   vs MADLAD-7B       n=100  t=-11.102  p < 0.001 ***  (MADLAD-7B > Helsinki-NLP)
+    NLLB-1.3B      vs NLLB-3.3B       n=100  t= -2.738  p = 0.007 **  (NLLB-3.3B > NLLB-1.3B)
+    NLLB-1.3B      vs MADLAD-7B       n=100  t=-10.095  p < 0.001 ***  (MADLAD-7B > NLLB-1.3B)
+    NLLB-3.3B      vs MADLAD-7B       n=100  t= -6.143  p < 0.001 ***  (MADLAD-7B > NLLB-3.3B)
+  Saved table  → annotation/translation_quality/results/table_significance.png
+
+==============================================================
+  3. Inter-Annotator Agreement
+==============================================================
+
+  [queries / helsinki]
+    annotator1 vs annotator2                r =  0.102  p = 0.312  (n=100)
+    annotator1 vs annotator3                r =  0.600  p < 0.001 ***  (n=100)
+    annotator2 vs annotator3                r =  0.054  p = 0.595  (n=100)
+    Krippendorff alpha (interval)           alpha = 0.292
+
+  [queries / nllb-1.3b]
+    annotator1 vs annotator2                r =  0.012  p = 0.909  (n=100)
+    annotator1 vs annotator3                r =  0.241  p = 0.016 *  (n=100)
+    annotator2 vs annotator3                r = -0.001  p = 0.989  (n=100)
+    Krippendorff alpha (interval)           alpha = 0.093
+
+  [queries / nllb-3.3b]
+    annotator1 vs annotator2                r = -0.036  p = 0.721  (n=100)
+    annotator1 vs annotator3                r =  0.457  p < 0.001 ***  (n=100)
+    annotator2 vs annotator3                r = -0.143  p = 0.155  (n=100)
+    Krippendorff alpha (interval)           alpha = 0.149
+
+  [queries / madlad-7b]
+    annotator1 vs annotator2                r = -0.005  p = 0.959  (n=100)
+    annotator1 vs annotator3                r =  0.691  p < 0.001 ***  (n=100)
+    annotator2 vs annotator3                r = -0.057  p = 0.576  (n=100)
+    Krippendorff alpha (interval)           alpha = 0.167
+
+  [docs / helsinki]
+    annotator1 vs annotator2                r =  0.167  p = 0.096  (n=100)
+    annotator1 vs annotator3                r =  0.465  p < 0.001 ***  (n=100)
+    annotator2 vs annotator3                r =  0.052  p = 0.610  (n=100)
+    Krippendorff alpha (interval)           alpha = 0.192
+
+  [docs / nllb-1.3b]
+    annotator1 vs annotator2                r =  0.571  p < 0.001 ***  (n=100)
+    annotator1 vs annotator3                r =  0.288  p = 0.004 **  (n=100)
+    annotator2 vs annotator3                r =  0.155  p = 0.123  (n=100)
+    Krippendorff alpha (interval)           alpha = 0.212
+
+  [docs / nllb-3.3b]
+    annotator1 vs annotator2                r =  0.751  p < 0.001 ***  (n=100)
+    annotator1 vs annotator3                r =  0.406  p < 0.001 ***  (n=100)
+    annotator2 vs annotator3                r =  0.207  p = 0.039 *  (n=100)
+    Krippendorff alpha (interval)           alpha = 0.394
+
+  [docs / madlad-7b]
+    annotator1 vs annotator2                r =  0.136  p = 0.176  (n=100)
+    annotator1 vs annotator3                r =  0.563  p < 0.001 ***  (n=100)
+    annotator2 vs annotator3                r =  0.163  p = 0.105  (n=100)
+    Krippendorff alpha (interval)           alpha = 0.241
+  Saved table  → annotation/translation_quality/results/table_iaa.png
+
+==============================================================
+  4. Overall System Comparison (queries + docs combined)
+==============================================================
+  System              N     Mean      Std   Median
+  ------------------------------------------------
+  Helsinki-NLP      200   -0.426    0.610   -0.386
+  NLLB-1.3B         200   -0.163    0.669   -0.133
+  NLLB-3.3B         200    0.116    0.758    0.367
+  MADLAD-7B         200    0.473    0.647    0.729
+
+  All-pairs significance (combined):
+    Helsinki-NLP   vs NLLB-1.3B       n=200  t= -4.996  p < 0.001 ***  (NLLB-1.3B > Helsinki-NLP)
+    Helsinki-NLP   vs NLLB-3.3B       n=200  t= -9.130  p < 0.001 ***  (NLLB-3.3B > Helsinki-NLP)
+    Helsinki-NLP   vs MADLAD-7B       n=200  t=-17.453  p < 0.001 ***  (MADLAD-7B > Helsinki-NLP)
+    NLLB-1.3B      vs NLLB-3.3B       n=200  t= -5.676  p < 0.001 ***  (NLLB-3.3B > NLLB-1.3B)
+    NLLB-1.3B      vs MADLAD-7B       n=200  t=-11.754  p < 0.001 ***  (MADLAD-7B > NLLB-1.3B)
+    NLLB-3.3B      vs MADLAD-7B       n=200  t= -6.191  p < 0.001 ***  (MADLAD-7B > NLLB-3.3B)
+  Saved table  → annotation/translation_quality/results/table_overall.png
+
+==============================================================
+  5. Generating Graphs
+==============================================================
+  Saved graph  → annotation/translation_quality/results/bar_mean_scores.png
+  Saved graph  → annotation/translation_quality/results/box_score_distributions.png
+  Saved graph  → annotation/translation_quality/results/bar_overall.png
+  Saved graph  → annotation/translation_quality/results/heatmap_significance.png
