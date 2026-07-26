@@ -1,531 +1,145 @@
-[EN] models found: eurollm-9b-instruct, eurollm-9b-instruct-2512, qwen3-14b, qwen3-8b
-[DE] models found: eurollm-9b-instruct, eurollm-9b-instruct-2512, qwen3-14b, qwen3-8b
-[SK] models found: eurollm-9b-instruct, eurollm-9b-instruct-2512, qwen3-14b, qwen3-14b-sk, qwen3-8b
-
-Loading completed annotation files ...
-  Found 36 file(s): annotator1/de/eurollm-9b-instruct, annotator1/de/eurollm-9b-instruct-2512, annotator1/de/qwen3-14b, annotator1/de/qwen3-8b, annotator1/en/eurollm-9b-instruct, annotator1/en/eurollm-9b-instruct-2512, annotator1/en/qwen3-14b, annotator1/en/qwen3-8b, annotator1/sk/eurollm-9b-instruct, annotator1/sk/eurollm-9b-instruct-2512, annotator1/sk/qwen3-14b, annotator1/sk/qwen3-14b-sk, annotator1/sk/qwen3-8b, annotator2/de/eurollm-9b-instruct, annotator2/de/eurollm-9b-instruct-2512, annotator2/de/qwen3-14b, annotator2/de/qwen3-8b, annotator2/en/eurollm-9b-instruct, annotator2/en/eurollm-9b-instruct-2512, annotator2/en/qwen3-14b, annotator2/en/qwen3-8b, annotator2/sk/eurollm-9b-instruct, annotator2/sk/eurollm-9b-instruct-2512, annotator2/sk/qwen3-14b, annotator2/sk/qwen3-14b-sk, annotator2/sk/qwen3-8b, llm_judge/de/eurollm-9b-instruct, llm_judge/de/qwen3-14b, llm_judge/de/qwen3-8b, llm_judge/en/eurollm-9b-instruct, llm_judge/en/qwen3-14b, llm_judge/en/qwen3-8b, llm_judge/sk/eurollm-9b-instruct, llm_judge/sk/qwen3-14b, llm_judge/sk/qwen3-14b-sk, llm_judge/sk/qwen3-8b
 
 =================================================================
-  1. Mean Scores per Dimension  (human panel: annotator1 + annotator2)
+  Keyword Quality: Cross-Language Model Comparison
 =================================================================
+Goal: pick a single keyword-generation model to use across all three
+languages (EN, DE, SK), instead of a different model per language.
 
-  [EN]
-  Dimension                       Model                    N    Mean     Std  Median
-  ------------------------------------------------------------------------
-  semantic_relevance              eurollm-9b-instruct    100   4.550   0.799     5.0
-  semantic_relevance              eurollm-9b-instruct-2512   100   4.630   0.797     5.0
-  semantic_relevance              qwen3-14b              100   4.785   0.591     5.0
-  semantic_relevance              qwen3-8b               100   4.715   0.574     5.0
-  expansion_quality               eurollm-9b-instruct    100   3.410   0.863     3.5
-  expansion_quality               eurollm-9b-instruct-2512   100   3.935   0.800     4.0
-  expansion_quality               qwen3-14b              100   3.965   0.668     4.0
-  expansion_quality               qwen3-8b               100   3.655   0.926     4.0
-  linguistic_appropriateness      eurollm-9b-instruct    100   4.200   1.235     4.8
-  linguistic_appropriateness      eurollm-9b-instruct-2512   100   4.410   0.698     4.5
-  linguistic_appropriateness      qwen3-14b              100   4.380   0.565     4.5
-  linguistic_appropriateness      qwen3-8b               100   4.055   1.039     4.5
+Method:
+  - Two human annotators (annotator1, annotator2) scored the same 100
+    queries per language x model on 3 dimensions (semantic_relevance,
+    expansion_quality, linguistic_appropriateness; 1-5 Likert scale).
+  - Each item's two annotator scores are averaged into one human-panel
+    mean per dimension; the composite score is the mean of the 3
+    dimensions.
+  - Only models with completed annotations in EVERY language qualify
+    (excludes language-specific tuned variants, e.g. the SK-only model).
+  - Items are pooled across languages, paired by (language, query_id):
+    EN/DE/SK query_ids are the same underlying query in translation, so
+    each (language, query_id) is one paired observation.
+  - Models are ranked by pooled composite mean; every model pair is
+    compared with a Wilcoxon signed-rank test (non-parametric, fits
+    ordinal/Likert data) on the paired items.
+  - All pairwise tests (3 dimensions + composite, every model pair) are
+    corrected jointly via Benjamini-Hochberg FDR; q (not raw p) is the
+    significance verdict.
 
-  [DE]
-  Dimension                       Model                    N    Mean     Std  Median
-  ------------------------------------------------------------------------
-  semantic_relevance              eurollm-9b-instruct    100   4.360   0.862     5.0
-  semantic_relevance              eurollm-9b-instruct-2512   100   4.535   0.823     5.0
-  semantic_relevance              qwen3-14b              100   4.520   0.867     5.0
-  semantic_relevance              qwen3-8b               100   4.110   0.989     4.0
-  expansion_quality               eurollm-9b-instruct    100   3.330   0.930     3.5
-  expansion_quality               eurollm-9b-instruct-2512   100   3.640   0.689     4.0
-  expansion_quality               qwen3-14b              100   3.675   0.575     4.0
-  expansion_quality               qwen3-8b               100   3.185   0.793     3.0
-  linguistic_appropriateness      eurollm-9b-instruct    100   3.725   1.384     4.0
-  linguistic_appropriateness      eurollm-9b-instruct-2512   100   4.465   1.026     5.0
-  linguistic_appropriateness      qwen3-14b              100   4.255   1.091     5.0
-  linguistic_appropriateness      qwen3-8b               100   3.060   1.553     3.0
+Models found per language:
+  [EN] eurollm-9b-instruct, eurollm-9b-instruct-2512, qwen3-14b, qwen3-8b
+  [DE] eurollm-9b-instruct, eurollm-9b-instruct-2512, qwen3-14b, qwen3-8b
+  [SK] eurollm-9b-instruct, eurollm-9b-instruct-2512, qwen3-14b, qwen3-14b-sk, qwen3-8b
 
-  [SK]
-  Dimension                       Model                    N    Mean     Std  Median
-  ------------------------------------------------------------------------
-  semantic_relevance              eurollm-9b-instruct    100   4.585   0.667     5.0
-  semantic_relevance              eurollm-9b-instruct-2512   100   4.605   0.808     5.0
-  semantic_relevance              qwen3-14b              100   4.360   0.985     5.0
-  semantic_relevance              qwen3-14b-sk           100   4.240   1.097     5.0
-  semantic_relevance              qwen3-8b               100   3.965   1.008     4.0
-  expansion_quality               eurollm-9b-instruct    100   3.550   0.960     4.0
-  expansion_quality               eurollm-9b-instruct-2512   100   3.710   0.862     4.0
-  expansion_quality               qwen3-14b              100   3.350   0.821     3.0
-  expansion_quality               qwen3-14b-sk           100   3.015   1.104     3.0
-  expansion_quality               qwen3-8b               100   3.095   0.630     3.0
-  linguistic_appropriateness      eurollm-9b-instruct    100   4.215   0.957     4.5
-  linguistic_appropriateness      eurollm-9b-instruct-2512   100   4.070   1.027     4.5
-  linguistic_appropriateness      qwen3-14b              100   3.255   1.222     3.5
-  linguistic_appropriateness      qwen3-14b-sk           100   3.445   1.400     4.0
-  linguistic_appropriateness      qwen3-8b               100   2.655   1.171     2.5
+Excluded (not annotated in every language): qwen3-14b-sk
 
 =================================================================
-  2. Composite Score  (mean of all 3 dimensions, human panel)
+  Inter-Annotator Agreement (annotator1 vs annotator2)
 =================================================================
+Method:
+  - Every result in this report is computed on the MEAN of
+    annotator1's and annotator2's scores per item. Averaging two
+    people's judgments is only meaningful if they broadly agree;
+    this section checks that before the averaged scores are used
+    for anything else.
+  - Krippendorff's alpha (interval-metric variant) measures agreement
+    on the raw, pre-averaging 1-5 scores: alpha = 1.0 is perfect
+    agreement, alpha = 0.0 is no better than chance, negative values
+    mean the two annotators systematically disagree.
+  - Conventional bands (Krippendorff, 2004): alpha >= 0.800 =
+    reliable, 0.667-0.800 = tentative (acceptable for exploratory
+    conclusions, which is the case here), below 0.667 = not reliable
+    enough to draw conclusions from.
+  - Computed over every item BOTH annotators scored (items scored by
+    only one annotator carry no agreement information and are
+    excluded), pooled across every annotated language x model --
+    including models later excluded from the cross-language
+    comparison -- since this checks the reliability of the
+    annotation process itself, not one specific model comparison.
+  - The composite alpha is computed on each annotator's OWN
+    composite (their personal mean of the 3 dimensions) BEFORE the
+    two annotators are averaged together -- averaging first would
+    artificially inflate agreement.
 
-  [EN]
-  eurollm-9b-instruct   N=100  mean=4.053  std=0.830  median=4.3
-  eurollm-9b-instruct-2512  N=100  mean=4.325  std=0.554  median=4.5
-  qwen3-14b             N=100  mean=4.377  std=0.415  median=4.5
-  qwen3-8b              N=100  mean=4.142  std=0.713  median=4.4
+  Overall (pooled across every annotated language x model):
+    semantic_relevance              n=1300  alpha = 0.899  (reliable)
+    expansion_quality               n=1300  alpha = 0.767  (tentative)
+    linguistic_appropriateness      n=1300  alpha = 0.849  (reliable)
+    [composite]                     n=1300  alpha = 0.915  (reliable)
 
-  [DE]
-  eurollm-9b-instruct   N=100  mean=3.805  std=0.867  median=4.0
-  eurollm-9b-instruct-2512  N=100  mean=4.213  std=0.651  median=4.4
-  qwen3-14b             N=100  mean=4.150  std=0.626  median=4.3
-  qwen3-8b              N=100  mean=3.452  std=0.926  median=3.3
-
-  [SK]
-  eurollm-9b-instruct   N=100  mean=4.117  std=0.720  median=4.5
-  eurollm-9b-instruct-2512  N=100  mean=4.128  std=0.684  median=4.3
-  qwen3-14b             N=100  mean=3.655  std=0.744  median=3.8
-  qwen3-14b-sk          N=100  mean=3.567  std=1.004  median=3.8
-  qwen3-8b              N=100  mean=3.238  std=0.769  median=3.3
+  By language (pooled across that language's annotated models,
+  composite only -- checks agreement isn't driven by one language):
+    [EN]  n= 400  composite alpha = 0.870  (reliable)
+    [DE]  n= 400  composite alpha = 0.922  (reliable)
+    [SK]  n= 500  composite alpha = 0.918  (reliable)
 
 =================================================================
-  3. Significance Tests  (Wilcoxon signed-rank, every model pair, human panel)
+  Results: Pooled Scores Across EN + DE + SK
+=================================================================
+(unweighted, one row per language x query_id; composite = mean of 3 dimensions)
+
+  Model                        N   Composite Mean     Std  Median
+  ----------------------------------------------------------------
+  eurollm-9b-instruct-2512   300            4.222   0.635     4.5
+  qwen3-14b                  300            4.061   0.679     4.3
+  eurollm-9b-instruct        300            3.992   0.817     4.3
+  qwen3-8b                   300            3.611   0.893     3.8
+
+  Per-dimension means:
+  Dimension                       Model                        N    Mean     Std  Median
+  ----------------------------------------------------------------------------
+  semantic_relevance              eurollm-9b-instruct-2512   300   4.590   0.808     5.0
+  semantic_relevance              qwen3-14b                  300   4.555   0.847     5.0
+  semantic_relevance              eurollm-9b-instruct        300   4.498   0.784     5.0
+  semantic_relevance              qwen3-8b                   300   4.263   0.936     4.5
+  expansion_quality               eurollm-9b-instruct-2512   300   3.762   0.794     4.0
+  expansion_quality               qwen3-14b                  300   3.663   0.737     4.0
+  expansion_quality               eurollm-9b-instruct        300   3.430   0.920     4.0
+  expansion_quality               qwen3-8b                   300   3.312   0.827     3.5
+  linguistic_appropriateness      eurollm-9b-instruct-2512   300   4.315   0.943     4.5
+  linguistic_appropriateness      qwen3-14b                  300   3.963   1.117     4.5
+  linguistic_appropriateness      eurollm-9b-instruct        300   4.047   1.222     4.5
+  linguistic_appropriateness      qwen3-8b                   300   3.257   1.399     3.5
+
+=================================================================
+  Significance: Pairwise Wilcoxon Signed-Rank (FDR-corrected)
 =================================================================
   p = raw p-value.  q = Benjamini-Hochberg FDR-adjusted p-value, corrected
-  across all Wilcoxon tests in this report (Sections 3 + 6 combined) — use q,
-  not p, as the significance verdict once multiple testing is accounted for.
-
-  [EN]
-
-    eurollm-9b-instruct vs eurollm-9b-instruct-2512
-    semantic_relevance              n=100  W=   377.0  p = 0.347      q = 0.396      (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
-    expansion_quality               n=100  W=   622.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
-    linguistic_appropriateness      n=100  W=   896.5  p = 0.329      q = 0.388      (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
-    [composite]                     n=100  W=  1186.0  p = 0.007 **   q = 0.012 *    (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
-
-    eurollm-9b-instruct vs qwen3-14b
-    semantic_relevance              n=100  W=   141.0  p = 0.001 **   q = 0.003 **   (qwen3-14b > eurollm-9b-instruct)
-    expansion_quality               n=100  W=   577.0  p < 0.001 ***  q < 0.001 ***  (qwen3-14b > eurollm-9b-instruct)
-    linguistic_appropriateness      n=100  W=  1381.0  p = 0.811      q = 0.834      (qwen3-14b > eurollm-9b-instruct)
-    [composite]                     n=100  W=   919.5  p < 0.001 ***  q = 0.001 **   (qwen3-14b > eurollm-9b-instruct)
-
-    eurollm-9b-instruct vs qwen3-8b
-    semantic_relevance              n=100  W=   232.0  p = 0.041 *    q = 0.056      (qwen3-8b > eurollm-9b-instruct)
-    expansion_quality               n=100  W=   824.5  p = 0.021 *    q = 0.031 *    (qwen3-8b > eurollm-9b-instruct)
-    linguistic_appropriateness      n=100  W=  1053.0  p = 0.029 *    q = 0.041 *    (eurollm-9b-instruct > qwen3-8b)
-    [composite]                     n=100  W=  1639.0  p = 0.636      q = 0.695      (qwen3-8b > eurollm-9b-instruct)
-
-    eurollm-9b-instruct-2512 vs qwen3-14b
-    semantic_relevance              n=100  W=   190.5  p = 0.023 *    q = 0.034 *    (qwen3-14b > eurollm-9b-instruct-2512)
-    expansion_quality               n=100  W=  1124.0  p = 0.923      q = 0.931      (qwen3-14b > eurollm-9b-instruct-2512)
-    linguistic_appropriateness      n=100  W=   621.5  p = 0.690      q = 0.729      (eurollm-9b-instruct-2512 > qwen3-14b)
-    [composite]                     n=100  W=  1170.5  p = 0.673      q = 0.718      (qwen3-14b > eurollm-9b-instruct-2512)
-
-    eurollm-9b-instruct-2512 vs qwen3-8b
-    semantic_relevance              n=100  W=   346.5  p = 0.539      q = 0.598      (qwen3-8b > eurollm-9b-instruct-2512)
-    expansion_quality               n=100  W=   723.0  p = 0.008 **   q = 0.013 *    (eurollm-9b-instruct-2512 > qwen3-8b)
-    linguistic_appropriateness      n=100  W=   434.0  p = 0.003 **   q = 0.005 **   (eurollm-9b-instruct-2512 > qwen3-8b)
-    [composite]                     n=100  W=  1128.5  p = 0.005 **   q = 0.009 **   (eurollm-9b-instruct-2512 > qwen3-8b)
-
-    qwen3-14b vs qwen3-8b
-    semantic_relevance              n=100  W=   161.0  p = 0.137      q = 0.171      (qwen3-14b > qwen3-8b)
-    expansion_quality               n=100  W=   742.0  p = 0.001 **   q = 0.002 **   (qwen3-14b > qwen3-8b)
-    linguistic_appropriateness      n=100  W=   209.0  p = 0.004 **   q = 0.007 **   (qwen3-14b > qwen3-8b)
-    [composite]                     n=100  W=   777.5  p < 0.001 ***  q = 0.001 **   (qwen3-14b > qwen3-8b)
-
-  [DE]
-
-    eurollm-9b-instruct vs eurollm-9b-instruct-2512
-    semantic_relevance              n=100  W=   377.5  p = 0.046 *    q = 0.060      (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
-    expansion_quality               n=100  W=   874.0  p = 0.008 **   q = 0.012 *    (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
-    linguistic_appropriateness      n=100  W=   402.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
-    [composite]                     n=100  W=   949.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
-
-    eurollm-9b-instruct vs qwen3-14b
-    semantic_relevance              n=100  W=   638.0  p = 0.088      q = 0.114      (qwen3-14b > eurollm-9b-instruct)
-    expansion_quality               n=100  W=   686.0  p < 0.001 ***  q = 0.001 **   (qwen3-14b > eurollm-9b-instruct)
-    linguistic_appropriateness      n=100  W=   739.0  p = 0.001 **   q = 0.002 **   (qwen3-14b > eurollm-9b-instruct)
-    [composite]                     n=100  W=  1100.0  p < 0.001 ***  q < 0.001 ***  (qwen3-14b > eurollm-9b-instruct)
-
-    eurollm-9b-instruct vs qwen3-8b
-    semantic_relevance              n=100  W=   728.0  p = 0.010 **   q = 0.015 *    (eurollm-9b-instruct > qwen3-8b)
-    expansion_quality               n=100  W=  1248.5  p = 0.101      q = 0.128      (eurollm-9b-instruct > qwen3-8b)
-    linguistic_appropriateness      n=100  W=   973.5  p = 0.002 **   q = 0.004 **   (eurollm-9b-instruct > qwen3-8b)
-    [composite]                     n=100  W=  1332.5  p = 0.003 **   q = 0.005 **   (eurollm-9b-instruct > qwen3-8b)
-
-    eurollm-9b-instruct-2512 vs qwen3-14b
-    semantic_relevance              n=100  W=   490.0  p = 0.953      q = 0.953      (eurollm-9b-instruct-2512 > qwen3-14b)
-    expansion_quality               n=100  W=   836.5  p = 0.708      q = 0.734      (qwen3-14b > eurollm-9b-instruct-2512)
-    linguistic_appropriateness      n=100  W=   606.5  p = 0.079      q = 0.103      (eurollm-9b-instruct-2512 > qwen3-14b)
-    [composite]                     n=100  W=  1493.0  p = 0.335      q = 0.390      (eurollm-9b-instruct-2512 > qwen3-14b)
-
-    eurollm-9b-instruct-2512 vs qwen3-8b
-    semantic_relevance              n=100  W=   389.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-8b)
-    expansion_quality               n=100  W=   347.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-8b)
-    linguistic_appropriateness      n=100  W=   285.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-8b)
-    [composite]                     n=100  W=   537.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-8b)
-
-    qwen3-14b vs qwen3-8b
-    semantic_relevance              n=100  W=   466.0  p < 0.001 ***  q < 0.001 ***  (qwen3-14b > qwen3-8b)
-    expansion_quality               n=100  W=   190.5  p < 0.001 ***  q < 0.001 ***  (qwen3-14b > qwen3-8b)
-    linguistic_appropriateness      n=100  W=   359.5  p < 0.001 ***  q < 0.001 ***  (qwen3-14b > qwen3-8b)
-    [composite]                     n=100  W=   453.5  p < 0.001 ***  q < 0.001 ***  (qwen3-14b > qwen3-8b)
-
-  [SK]
-
-    eurollm-9b-instruct vs eurollm-9b-instruct-2512
-    semantic_relevance              n=100  W=   326.5  p = 0.699      q = 0.732      (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
-    expansion_quality               n=100  W=   984.0  p = 0.176      q = 0.217      (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
-    linguistic_appropriateness      n=100  W=  1246.0  p = 0.339      q = 0.392      (eurollm-9b-instruct > eurollm-9b-instruct-2512)
-    [composite]                     n=100  W=  1978.5  p = 0.922      q = 0.931      (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
-
-    eurollm-9b-instruct vs qwen3-14b
-    semantic_relevance              n=100  W=   395.5  p = 0.029 *    q = 0.041 *    (eurollm-9b-instruct > qwen3-14b)
-    expansion_quality               n=100  W=   960.5  p = 0.045 *    q = 0.060      (eurollm-9b-instruct > qwen3-14b)
-    linguistic_appropriateness      n=100  W=   576.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct > qwen3-14b)
-    [composite]                     n=100  W=   909.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct > qwen3-14b)
-
-    eurollm-9b-instruct vs qwen3-14b-sk
-    semantic_relevance              n=100  W=   412.5  p = 0.004 **   q = 0.007 **   (eurollm-9b-instruct > qwen3-14b-sk)
-    expansion_quality               n=100  W=   905.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct > qwen3-14b-sk)
-    linguistic_appropriateness      n=100  W=   869.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct > qwen3-14b-sk)
-    [composite]                     n=100  W=  1031.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct > qwen3-14b-sk)
-
-    eurollm-9b-instruct vs qwen3-8b
-    semantic_relevance              n=100  W=   413.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct > qwen3-8b)
-    expansion_quality               n=100  W=   852.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct > qwen3-8b)
-    linguistic_appropriateness      n=100  W=   368.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct > qwen3-8b)
-    [composite]                     n=100  W=   502.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct > qwen3-8b)
-
-    eurollm-9b-instruct-2512 vs qwen3-14b
-    semantic_relevance              n=100  W=   366.0  p = 0.013 *    q = 0.019 *    (eurollm-9b-instruct-2512 > qwen3-14b)
-    expansion_quality               n=100  W=   639.5  p < 0.001 ***  q = 0.001 **   (eurollm-9b-instruct-2512 > qwen3-14b)
-    linguistic_appropriateness      n=100  W=   670.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-14b)
-    [composite]                     n=100  W=   825.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-14b)
-
-    eurollm-9b-instruct-2512 vs qwen3-14b-sk
-    semantic_relevance              n=100  W=   257.5  p < 0.001 ***  q = 0.001 **   (eurollm-9b-instruct-2512 > qwen3-14b-sk)
-    expansion_quality               n=100  W=   687.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-14b-sk)
-    linguistic_appropriateness      n=100  W=  1086.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-14b-sk)
-    [composite]                     n=100  W=   840.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-14b-sk)
-
-    eurollm-9b-instruct-2512 vs qwen3-8b
-    semantic_relevance              n=100  W=   347.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-8b)
-    expansion_quality               n=100  W=   589.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-8b)
-    linguistic_appropriateness      n=100  W=   260.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-8b)
-    [composite]                     n=100  W=   358.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-8b)
-
-    qwen3-14b vs qwen3-14b-sk
-    semantic_relevance              n=100  W=   605.0  p = 0.439      q = 0.497      (qwen3-14b > qwen3-14b-sk)
-    expansion_quality               n=100  W=   810.5  p = 0.007 **   q = 0.011 *    (qwen3-14b > qwen3-14b-sk)
-    linguistic_appropriateness      n=100  W=  1475.0  p = 0.293      q = 0.349      (qwen3-14b-sk > qwen3-14b)
-    [composite]                     n=100  W=  1804.5  p = 0.523      q = 0.586      (qwen3-14b > qwen3-14b-sk)
-
-    qwen3-14b vs qwen3-8b
-    semantic_relevance              n=100  W=   664.5  p = 0.003 **   q = 0.005 **   (qwen3-14b > qwen3-8b)
-    expansion_quality               n=100  W=   713.0  p = 0.004 **   q = 0.007 **   (qwen3-14b > qwen3-8b)
-    linguistic_appropriateness      n=100  W=   680.0  p < 0.001 ***  q < 0.001 ***  (qwen3-14b > qwen3-8b)
-    [composite]                     n=100  W=  1023.0  p < 0.001 ***  q < 0.001 ***  (qwen3-14b > qwen3-8b)
-
-    qwen3-14b-sk vs qwen3-8b
-    semantic_relevance              n=100  W=   754.0  p = 0.023 *    q = 0.034 *    (qwen3-14b-sk > qwen3-8b)
-    expansion_quality               n=100  W=  1601.0  p = 0.639      q = 0.695      (qwen3-8b > qwen3-14b-sk)
-    linguistic_appropriateness      n=100  W=   946.0  p < 0.001 ***  q < 0.001 ***  (qwen3-14b-sk > qwen3-8b)
-    [composite]                     n=100  W=  1445.5  p = 0.005 **   q = 0.008 **   (qwen3-14b-sk > qwen3-8b)
-
-=================================================================
-  4. Inter-Annotator Agreement  (human panel only, per dimension)
-=================================================================
-
-  [EN / eurollm-9b-instruct]
-
-    semantic_relevance
-      annotator1 vs annotator2             r =  0.899  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.896
-
-    expansion_quality
-      annotator1 vs annotator2             r =  0.777  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.752
-
-    linguistic_appropriateness
-      annotator1 vs annotator2             r =  0.868  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.865
-
-  [EN / eurollm-9b-instruct-2512]
-
-    semantic_relevance
-      annotator1 vs annotator2             r =  0.931  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.924
-
-    expansion_quality
-      annotator1 vs annotator2             r =  0.782  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.645
-
-    linguistic_appropriateness
-      annotator1 vs annotator2             r =  0.624  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.481
-
-  [EN / qwen3-14b]
-
-    semantic_relevance
-      annotator1 vs annotator2             r =  0.792  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.782
-
-    expansion_quality
-      annotator1 vs annotator2             r =  0.721  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.625
-
-    linguistic_appropriateness
-      annotator1 vs annotator2             r =  0.320  p = 0.001 **   (n=100)
-      Krippendorff α (interval)            α = 0.101
-
-  [EN / qwen3-8b]
-
-    semantic_relevance
-      annotator1 vs annotator2             r =  0.846  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.845
-
-    expansion_quality
-      annotator1 vs annotator2             r =  0.759  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.688
-
-    linguistic_appropriateness
-      annotator1 vs annotator2             r =  0.873  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.710
-
-  [DE / eurollm-9b-instruct]
-
-    semantic_relevance
-      annotator1 vs annotator2             r =  0.891  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.885
-
-    expansion_quality
-      annotator1 vs annotator2             r =  0.847  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.840
-
-    linguistic_appropriateness
-      annotator1 vs annotator2             r =  0.896  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.889
-
-  [DE / eurollm-9b-instruct-2512]
-
-    semantic_relevance
-      annotator1 vs annotator2             r =  0.875  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.868
-
-    expansion_quality
-      annotator1 vs annotator2             r =  0.783  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.742
-
-    linguistic_appropriateness
-      annotator1 vs annotator2             r =  0.936  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.896
-
-  [DE / qwen3-14b]
-
-    semantic_relevance
-      annotator1 vs annotator2             r =  0.857  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.840
-
-    expansion_quality
-      annotator1 vs annotator2             r =  0.656  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.561
-
-    linguistic_appropriateness
-      annotator1 vs annotator2             r =  0.861  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.841
-
-  [DE / qwen3-8b]
-
-    semantic_relevance
-      annotator1 vs annotator2             r =  0.905  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.902
-
-    expansion_quality
-      annotator1 vs annotator2             r =  0.816  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.780
-
-    linguistic_appropriateness
-      annotator1 vs annotator2             r =  0.918  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.912
-
-  [SK / eurollm-9b-instruct]
-
-    semantic_relevance
-      annotator1 vs annotator2             r =  0.836  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.825
-
-    expansion_quality
-      annotator1 vs annotator2             r =  0.751  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.744
-
-    linguistic_appropriateness
-      annotator1 vs annotator2             r =  0.735  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.730
-
-  [SK / eurollm-9b-instruct-2512]
-
-    semantic_relevance
-      annotator1 vs annotator2             r =  0.933  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.933
-
-    expansion_quality
-      annotator1 vs annotator2             r =  0.828  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.762
-
-    linguistic_appropriateness
-      annotator1 vs annotator2             r =  0.848  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.795
-
-  [SK / qwen3-14b]
-
-    semantic_relevance
-      annotator1 vs annotator2             r =  0.940  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.940
-
-    expansion_quality
-      annotator1 vs annotator2             r =  0.851  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.811
-
-    linguistic_appropriateness
-      annotator1 vs annotator2             r =  0.822  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.814
-
-  [SK / qwen3-14b-sk]
-
-    semantic_relevance
-      annotator1 vs annotator2             r =  0.953  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.951
-
-    expansion_quality
-      annotator1 vs annotator2             r =  0.901  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.880
-
-    linguistic_appropriateness
-      annotator1 vs annotator2             r =  0.954  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.952
-
-  [SK / qwen3-8b]
-
-    semantic_relevance
-      annotator1 vs annotator2             r =  0.886  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.875
-
-    expansion_quality
-      annotator1 vs annotator2             r =  0.681  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.558
-
-    linguistic_appropriateness
-      annotator1 vs annotator2             r =  0.861  p < 0.001 ***  (n=100)
-      Krippendorff α (interval)            α = 0.842
-
-=================================================================
-  5. LLM Judge vs Human Mean  (validation only)
-=================================================================
-
-  [EN / eurollm-9b-instruct]
-    semantic_relevance              n=100  r =  0.845  p < 0.001 ***  mean(llm - human) = -0.020
-    expansion_quality               n=100  r =  0.823  p < 0.001 ***  mean(llm - human) = -0.220
-    linguistic_appropriateness      n=100  r =  0.903  p < 0.001 ***  mean(llm - human) = -0.200
-    [composite]                     n=100  r =  0.913  p < 0.001 ***  mean(llm - human) = -0.147
-
-  [EN / qwen3-14b]
-    semantic_relevance              n=100  r =  0.850  p < 0.001 ***  mean(llm - human) = +0.045
-    expansion_quality               n=100  r =  0.651  p < 0.001 ***  mean(llm - human) = +0.075
-    linguistic_appropriateness      n=100  r =  0.827  p < 0.001 ***  mean(llm - human) = +0.260
-    [composite]                     n=100  r =  0.774  p < 0.001 ***  mean(llm - human) = +0.127
-
-  [EN / qwen3-8b]
-    semantic_relevance              n=100  r =  0.780  p < 0.001 ***  mean(llm - human) = -0.015
-    expansion_quality               n=100  r =  0.784  p < 0.001 ***  mean(llm - human) = +0.135
-    linguistic_appropriateness      n=100  r =  0.894  p < 0.001 ***  mean(llm - human) = +0.165
-    [composite]                     n=100  r =  0.889  p < 0.001 ***  mean(llm - human) = +0.095
-
-  [DE / eurollm-9b-instruct]
-    semantic_relevance              n=100  r =  0.818  p < 0.001 ***  mean(llm - human) = -0.280
-    expansion_quality               n=100  r =  0.836  p < 0.001 ***  mean(llm - human) = -0.020
-    linguistic_appropriateness      n=100  r =  0.866  p < 0.001 ***  mean(llm - human) = -0.305
-    [composite]                     n=100  r =  0.908  p < 0.001 ***  mean(llm - human) = -0.202
-
-  [DE / qwen3-14b]
-    semantic_relevance              n=100  r =  0.372  p < 0.001 ***  mean(llm - human) = -0.190
-    expansion_quality               n=100  r =  0.313  p = 0.002 **   mean(llm - human) = +0.385
-    linguistic_appropriateness      n=100  r =  0.405  p < 0.001 ***  mean(llm - human) = -0.285
-    [composite]                     n=100  r =  0.340  p < 0.001 ***  mean(llm - human) = -0.030
-
-  [DE / qwen3-8b]
-    semantic_relevance              n=100  r =  0.444  p < 0.001 ***  mean(llm - human) = -0.240
-    expansion_quality               n=100  r =  0.548  p < 0.001 ***  mean(llm - human) = -0.115
-    linguistic_appropriateness      n=100  r =  0.470  p < 0.001 ***  mean(llm - human) = -0.340
-    [composite]                     n=100  r =  0.524  p < 0.001 ***  mean(llm - human) = -0.232
-
-  [SK / eurollm-9b-instruct]
-    semantic_relevance              n=100  r =  0.713  p < 0.001 ***  mean(llm - human) = -0.385
-    expansion_quality               n=100  r =  0.817  p < 0.001 ***  mean(llm - human) = -0.570
-    linguistic_appropriateness      n=100  r =  0.803  p < 0.001 ***  mean(llm - human) = -0.655
-    [composite]                     n=100  r =  0.857  p < 0.001 ***  mean(llm - human) = -0.537
-
-  [SK / qwen3-14b]
-    semantic_relevance              n=100  r =  0.856  p < 0.001 ***  mean(llm - human) = -0.170
-    expansion_quality               n=100  r =  0.744  p < 0.001 ***  mean(llm - human) = +0.210
-    linguistic_appropriateness      n=100  r =  0.821  p < 0.001 ***  mean(llm - human) = -0.705
-    [composite]                     n=100  r =  0.851  p < 0.001 ***  mean(llm - human) = -0.222
-
-  [SK / qwen3-14b-sk]
-    semantic_relevance              n=100  r =  0.846  p < 0.001 ***  mean(llm - human) = -0.120
-    expansion_quality               n=100  r =  0.853  p < 0.001 ***  mean(llm - human) = +0.045
-    linguistic_appropriateness      n=100  r =  0.848  p < 0.001 ***  mean(llm - human) = -0.525
-    [composite]                     n=100  r =  0.892  p < 0.001 ***  mean(llm - human) = -0.200
-
-  [SK / qwen3-8b]
-    semantic_relevance              n=100  r =  0.657  p < 0.001 ***  mean(llm - human) = -0.325
-    expansion_quality               n=100  r =  0.648  p < 0.001 ***  mean(llm - human) = +0.035
-    linguistic_appropriateness      n=100  r =  0.774  p < 0.001 ***  mean(llm - human) = -0.455
-    [composite]                     n=100  r =  0.786  p < 0.001 ***  mean(llm - human) = -0.248
-
-=================================================================
-  6. Cross-Language Summary  (models present in every analysed language)
-=================================================================
-
-  Pooled composite score across EN, DE, SK  (unweighted, one row per language x query_id)
-  Model                    N    Mean     Std  Median
-  ----------------------------------------------------
-  eurollm-9b-instruct    300   3.992   0.817     4.3
-  eurollm-9b-instruct-2512   300   4.222   0.635     4.5
-  qwen3-14b              300   4.061   0.679     4.3
-  qwen3-8b               300   3.611   0.893     3.8
-
-  Pairwise significance (Wilcoxon signed-rank, items paired by
-  language + query_id). p/q as in Section 3 — q is FDR-corrected
-  jointly with every Section 3 test.
-
-    eurollm-9b-instruct vs eurollm-9b-instruct-2512
-    semantic_relevance              n=300  W=  3189.5  p = 0.045 *    q = 0.060      (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
+  across every pairwise test above — use q, not p, as the significance
+  verdict once multiple testing is accounted for.
+
+  eurollm-9b-instruct vs eurollm-9b-instruct-2512
+    semantic_relevance              n=300  W=  3189.5  p = 0.045 *    q = 0.054      (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
     expansion_quality               n=300  W=  7348.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
-    linguistic_appropriateness      n=300  W=  7905.5  p = 0.002 **   q = 0.003 **   (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
+    linguistic_appropriateness      n=300  W=  7905.5  p = 0.002 **   q = 0.002 **   (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
     [composite]                     n=300  W= 12059.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > eurollm-9b-instruct)
 
-    eurollm-9b-instruct vs qwen3-14b
-    semantic_relevance              n=300  W=  4454.5  p = 0.123      q = 0.154      (qwen3-14b > eurollm-9b-instruct)
+  eurollm-9b-instruct vs qwen3-14b
+    semantic_relevance              n=300  W=  4454.5  p = 0.123      q = 0.140      (qwen3-14b > eurollm-9b-instruct)
     expansion_quality               n=300  W=  9056.5  p < 0.001 ***  q < 0.001 ***  (qwen3-14b > eurollm-9b-instruct)
-    linguistic_appropriateness      n=300  W= 12283.0  p = 0.187      q = 0.228      (eurollm-9b-instruct > qwen3-14b)
-    [composite]                     n=300  W= 15963.5  p = 0.258      q = 0.311      (qwen3-14b > eurollm-9b-instruct)
+    linguistic_appropriateness      n=300  W= 12283.0  p = 0.187      q = 0.205      (eurollm-9b-instruct > qwen3-14b)
+    [composite]                     n=300  W= 15963.5  p = 0.258      q = 0.270      (qwen3-14b > eurollm-9b-instruct)
 
-    eurollm-9b-instruct vs qwen3-8b
+  eurollm-9b-instruct vs qwen3-8b
     semantic_relevance              n=300  W=  5056.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct > qwen3-8b)
-    expansion_quality               n=300  W= 11214.5  p = 0.030 *    q = 0.042 *    (eurollm-9b-instruct > qwen3-8b)
+    expansion_quality               n=300  W= 11214.5  p = 0.030 *    q = 0.040 *    (eurollm-9b-instruct > qwen3-8b)
     linguistic_appropriateness      n=300  W=  7191.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct > qwen3-8b)
     [composite]                     n=300  W= 10497.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct > qwen3-8b)
 
-    eurollm-9b-instruct-2512 vs qwen3-14b
-    semantic_relevance              n=300  W=  4000.5  p = 0.647      q = 0.697      (eurollm-9b-instruct-2512 > qwen3-14b)
-    expansion_quality               n=300  W=  7961.5  p = 0.039 *    q = 0.055      (eurollm-9b-instruct-2512 > qwen3-14b)
+  eurollm-9b-instruct-2512 vs qwen3-14b
+    semantic_relevance              n=300  W=  4000.5  p = 0.647      q = 0.647      (eurollm-9b-instruct-2512 > qwen3-14b)
+    expansion_quality               n=300  W=  7961.5  p = 0.039 *    q = 0.050 *    (eurollm-9b-instruct-2512 > qwen3-14b)
     linguistic_appropriateness      n=300  W=  5609.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-14b)
     [composite]                     n=300  W= 10733.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-14b)
 
-    eurollm-9b-instruct-2512 vs qwen3-8b
+  eurollm-9b-instruct-2512 vs qwen3-8b
     semantic_relevance              n=300  W=  3705.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-8b)
     expansion_quality               n=300  W=  4905.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-8b)
     linguistic_appropriateness      n=300  W=  2977.5  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-8b)
     [composite]                     n=300  W=  6017.0  p < 0.001 ***  q < 0.001 ***  (eurollm-9b-instruct-2512 > qwen3-8b)
 
-    qwen3-14b vs qwen3-8b
+  qwen3-14b vs qwen3-8b
     semantic_relevance              n=300  W=  3608.5  p < 0.001 ***  q < 0.001 ***  (qwen3-14b > qwen3-8b)
     expansion_quality               n=300  W=  4806.5  p < 0.001 ***  q < 0.001 ***  (qwen3-14b > qwen3-8b)
     linguistic_appropriateness      n=300  W=  3501.5  p < 0.001 ***  q < 0.001 ***  (qwen3-14b > qwen3-8b)
     [composite]                     n=300  W=  6571.5  p < 0.001 ***  q < 0.001 ***  (qwen3-14b > qwen3-8b)
+
+Highest pooled composite mean: eurollm-9b-instruct-2512 (4.222)
