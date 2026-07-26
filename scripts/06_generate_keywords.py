@@ -26,6 +26,8 @@ Usage:
     python scripts/06_generate_keywords.py --lang en --model eurollm-9b-base --max-queries 100
     python scripts/06_generate_keywords.py --lang en --model qwen3-30b-a3b --max-queries 100
     python scripts/06_generate_keywords.py --lang en --model qwen3-8b --max-queries 100
+    python scripts/06_generate_keywords.py --lang en --model qwen3.6-35b-a3b-fp8 --max-queries 100
+    python scripts/06_generate_keywords.py --lang en --model eurollm-9b-instruct-2512 --max-queries 100
 """
 
 import argparse
@@ -43,17 +45,19 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 # ---------------------------------------------------------------------------
 
 MODELS = {
-    "mistral-7b":          "mistralai/Mistral-7B-Instruct-v0.3",
-    "eurollm-9b-instruct": "utter-project/EuroLLM-9B-Instruct",
-    "eurollm-9b-base":     "utter-project/EuroLLM-9B",
-    "qwen3-8b":            "Qwen/Qwen3-8B",
-    "qwen3-14b":           "Qwen/Qwen3-14B",
-    "qwen3-14b-sk":        "slovak-nlp/Qwen3-14B-sk",
-    "qwen3-30b-a3b":       "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "mistral-7b":               "mistralai/Mistral-7B-Instruct-v0.3",
+    "eurollm-9b-instruct":      "utter-project/EuroLLM-9B-Instruct",
+    "eurollm-9b-instruct-2512": "utter-project/EuroLLM-9B-Instruct-2512",
+    "eurollm-9b-base":          "utter-project/EuroLLM-9B",
+    "qwen3-8b":                 "Qwen/Qwen3-8B",
+    "qwen3-14b":                "Qwen/Qwen3-14B",
+    "qwen3-14b-sk":             "slovak-nlp/Qwen3-14B-sk",
+    "qwen3-30b-a3b":            "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "qwen3.6-35b-a3b-fp8":      "Qwen/Qwen3.6-35B-A3B-FP8",
 }
 
 # Models that require thinking mode disabled via apply_chat_template
-_NO_THINK_MODELS = {"qwen3-8b", "qwen3-14b", "qwen3-14b-sk"}
+_NO_THINK_MODELS = {"qwen3-8b", "qwen3-14b", "qwen3-14b-sk", "qwen3.6-35b-a3b-fp8"}
 
 # Base (non-instruct) models with no chat template: prompted as plain completions
 _BASE_MODELS = {"eurollm-9b-base"}
@@ -292,7 +296,9 @@ def main():
             "'qwen3-8b' = Qwen/Qwen3-8B (EN/DE), "
             "'qwen3-14b' = Qwen/Qwen3-14B (EN/DE), "
             "'qwen3-14b-sk' = slovak-nlp/Qwen3-14B-sk (SK), "
-            "'qwen3-30b-a3b' = Qwen/Qwen3-30B-A3B-Instruct-2507 (MoE, multi-GPU, no thinking mode)."
+            "'qwen3-30b-a3b' = Qwen/Qwen3-30B-A3B-Instruct-2507 (MoE, multi-GPU, no thinking mode), "
+            "'qwen3.6-35b-a3b-fp8' = Qwen/Qwen3.6-35B-A3B-FP8 (MoE, FP8, single GPU, thinking mode disabled), "
+            "'eurollm-9b-instruct-2512' = utter-project/EuroLLM-9B-Instruct-2512 (revamped post-training, 32K context)."
         ),
     )
     parser.add_argument(
