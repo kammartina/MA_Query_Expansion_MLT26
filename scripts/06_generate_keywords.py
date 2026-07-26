@@ -63,7 +63,11 @@ _NO_THINK_MODELS = {"qwen3-8b", "qwen3-14b", "qwen3-14b-sk", "qwen3.6-35b-a3b-fp
 _BASE_MODELS = {"eurollm-9b-base"}
 
 # Models too large to fit on a single GPU: dispatched across all visible GPUs
-_MULTI_GPU_MODELS = {"qwen3-30b-a3b"}
+# qwen3.6-35b-a3b-fp8 needs this too: A100s (compute capability 8.0) can't run
+# FP8 natively (needs >= 8.9, e.g. H100/4090), so transformers dequantizes it to
+# bf16 on load (~70GB), which doesn't fit in a single 80GB card's free memory
+# alongside another job.
+_MULTI_GPU_MODELS = {"qwen3-30b-a3b", "qwen3.6-35b-a3b-fp8"}
 
 
 def get_input_path(lang: str) -> str:
@@ -297,7 +301,7 @@ def main():
             "'qwen3-14b' = Qwen/Qwen3-14B (EN/DE), "
             "'qwen3-14b-sk' = slovak-nlp/Qwen3-14B-sk (SK), "
             "'qwen3-30b-a3b' = Qwen/Qwen3-30B-A3B-Instruct-2507 (MoE, multi-GPU, no thinking mode), "
-            "'qwen3.6-35b-a3b-fp8' = Qwen/Qwen3.6-35B-A3B-FP8 (MoE, FP8, single GPU, thinking mode disabled), "
+            "'qwen3.6-35b-a3b-fp8' = Qwen/Qwen3.6-35B-A3B-FP8 (MoE, dequantizes to bf16 on A100, multi-GPU, thinking mode disabled), "
             "'eurollm-9b-instruct-2512' = utter-project/EuroLLM-9B-Instruct-2512 (revamped post-training, 32K context)."
         ),
     )
