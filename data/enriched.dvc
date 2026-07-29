@@ -1,0 +1,6 @@
+outs:
+- md5: 94107dd4dc653107fc65984b6f46dca0.dir
+  size: 162514350
+  nfiles: 3
+  hash: md5
+  path: enriched
