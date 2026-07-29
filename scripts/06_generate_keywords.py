@@ -37,8 +37,13 @@ import sys
 import time
 
 import torch
+from dotenv import load_dotenv
+from huggingface_hub import HfApi
 from tqdm import tqdm
 from transformers import AutoModelForCausalLM, AutoTokenizer
+
+load_dotenv()
+HF_REPO = os.environ.get("HF_REPO")
 
 # ---------------------------------------------------------------------------
 # Registry
@@ -179,6 +184,24 @@ def parse_keywords(raw: str, truncated: bool = False) -> list[str]:
     seen: set[str] = set()
     keywords = [kw for kw in keywords if not (kw in seen or seen.add(kw))]
     return keywords[:10]
+
+
+# ---------------------------------------------------------------------------
+# Hugging Face push
+# ---------------------------------------------------------------------------
+
+def push_to_hf(local_path: str, hf_repo: str) -> None:
+    repo_path = os.path.relpath(local_path, "data")  # data/keywords/... → keywords/...
+    try:
+        HfApi().upload_file(
+            path_or_fileobj=local_path,
+            path_in_repo=repo_path,
+            repo_id=hf_repo,
+            repo_type="dataset",
+        )
+        print(f"  [HF] Pushed {repo_path} to {hf_repo}")
+    except Exception as e:
+        print(f"  [HF] Push failed (will retry next interval): {e}")
 
 
 # ---------------------------------------------------------------------------
@@ -327,6 +350,13 @@ def main():
             "Use for smoke-testing before a full run (e.g. --max-queries 100)."
         ),
     )
+    parser.add_argument(
+        "--hf-push-every",
+        type=int,
+        default=1000,
+        metavar="N",
+        help="Push progress to Hugging Face every N generated queries (default: 1000). Set 0 to disable.",
+    )
     args = parser.parse_args()
 
     input_path  = get_input_path(args.lang)
@@ -387,6 +417,7 @@ def main():
     # Generate keywords
     # ------------------------------------------------------------------
     n_written = 0
+    lines_since_push = 0
     t_start = time.perf_counter()
     with open(output_path, "a", encoding="utf-8") as fout:
         with tqdm(total=len(pending), unit="queries", desc="Generating keywords") as pbar:
@@ -408,11 +439,18 @@ def main():
                     }
                     fout.write(json.dumps(record, ensure_ascii=False) + "\n")
                     n_written += 1
+                    lines_since_push += 1
 
                 fout.flush()
+                if HF_REPO and args.hf_push_every and lines_since_push >= args.hf_push_every:
+                    push_to_hf(output_path, HF_REPO)
+                    lines_since_push = 0
                 elapsed = time.perf_counter() - t_start
                 pbar.set_postfix({"q/s": f"{n_written / elapsed:.2f}"})
                 pbar.update(len(batch))
+
+    if HF_REPO and args.hf_push_every and lines_since_push > 0:
+        push_to_hf(output_path, HF_REPO)
 
     elapsed = time.perf_counter() - t_start
     mins, secs = divmod(int(elapsed), 60)
