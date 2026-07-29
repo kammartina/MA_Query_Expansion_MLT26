@@ -110,10 +110,14 @@ project/
 │   │   ├── test_en.jsonl
 │   │   ├── test_de.jsonl
 │   │   └── test_sk.jsonl
-│   └── keywords/
-│       ├── keywords_en.jsonl       # {query_id, query, keywords}
-│       ├── keywords_de.jsonl
-│       └── keywords_sk.jsonl
+│   ├── keywords/
+│   │   ├── keywords_en.jsonl       # {query_id, query, keywords}
+│   │   ├── keywords_de.jsonl
+│   │   └── keywords_sk.jsonl
+│   └── enriched/                   # built by scripts/09_build_enriched_dataset.py (§6.3)
+│       ├── train_enriched_en.jsonl # {query_id, enriched_query, language, positive_passage, negative_passages}
+│       ├── train_enriched_de.jsonl
+│       └── train_enriched_sk.jsonl
 │
 ├── models/
 │   ├── teacher/                    # Saved after Phase 1
@@ -144,12 +148,12 @@ project/
 │   ├── 03a_direct_assessment_analysis.py      # Reads annotation/translation_quality/completed/; computes DA scores and inter-annotator agreement
 │   ├── 04_generate_keywords.py
 │   ├── 05_keyword_quality_analysis.py          # Reads annotation/keyword_quality/completed/; computes Krippendorff's α and model comparison
-│   ├── 06_build_enriched_dataset.py
-│   ├── 07_train_teacher.py
-│   ├── 08_cache_embeddings.py
-│   ├── 09_train_student.py                     # Accepts --variant argument
-│   ├── 10_build_faiss_index.py
-│   ├── 11_evaluate.py
+│   ├── 09_build_enriched_dataset.py            # writes data/enriched/train_enriched_{lang}.jsonl
+│   ├── 10_train_teacher.py
+│   ├── 11_cache_embeddings.py
+│   ├── 12_train_student.py                     # Accepts --variant argument
+│   ├── 13_build_faiss_index.py
+│   ├── 14_evaluate.py
 │   └── utils/
 │       ├── metrics.py              # MRR@10, nDCG@10, Recall@100
 │       ├── data_utils.py
@@ -369,6 +373,29 @@ def check_and_truncate(query, keywords, max_length=8192):
 
 Document: what percentage of enriched queries required truncation and how many keywords were removed on average (expected to be near zero given the 8192-token limit).
 
+### 6.3 Persisted Output and the Teacher / Student File Split
+
+Implemented by `scripts/09_build_enriched_dataset.py`. Rather than building the enriched query on-the-fly at training time, this step reads `data/processed/train_{lang}.jsonl` and `data/keywords/keywords_{lang}_{model}.jsonl`, joins them by `query_id`, applies §6.1–6.2, and writes the result once to `data/enriched/train_enriched_{lang}.jsonl`:
+
+```json
+{
+  "query_id": "123456",
+  "enriched_query": "How can I legally work in Germany as a student? </s> student visa, residence permit, work permit, Werkstudent",
+  "language": "en",
+  "positive_passage": {"id": "7654321", "text": "..."},
+  "negative_passages": [{"id": "1111111", "text": "..."}]
+}
+```
+
+The plain `query` field is deliberately **not** duplicated into this file — nothing in Phase 1 reads it.
+
+This creates an explicit split for the rest of the pipeline:
+- **Phase 1 (teacher, §7)** trains from `data/enriched/train_enriched_{lang}.jsonl`, using `enriched_query`.
+- **Phase 2 (student, §8)** trains from `data/processed/train_{lang}.jsonl`, using the plain `query` field — it never reads `data/enriched/`.
+- The two files describe the same rows and are joinable by `query_id`; the embedding caches in §7.5 are keyed by `query_id` for exactly this reason.
+
+`data/processed/` is read-only input to this step — it is never modified.
+
 ---
 
 ## 7. Step 4 — Phase 1: Teacher Training
@@ -393,10 +420,10 @@ from torch.utils.data import DataLoader
 
 model = SentenceTransformer("Alibaba-NLP/gte-multilingual-base", trust_remote_code=True)
 
-# Build training examples
+# train_data = rows loaded from data/enriched/train_enriched_{en,de,sk}.jsonl (§6.3)
 train_examples = []
 for item in train_data:  # mixed EN + DE + SK
-    enriched_q = build_enriched_query(item["query"], item["keywords"])
+    enriched_q = item["enriched_query"]  # precomputed by scripts/09_build_enriched_dataset.py
     pos_passage = item["positive_passage"]["text"]
     # Optionally include hard negatives explicitly
     train_examples.append(InputExample(texts=[enriched_q, pos_passage]))
@@ -440,9 +467,10 @@ teacher.eval()
 
 # Cache 1: enriched query embeddings (for all training queries)
 # These are the TARGETS that the student will learn to approximate
+# train_data here = data/enriched/train_enriched_{en,de,sk}.jsonl (§6.3)
 query_embeddings = {}
 for item in tqdm(train_data):
-    enriched_q = build_enriched_query(item["query"], item["keywords"])
+    enriched_q = item["enriched_query"]
     with torch.no_grad():
         emb = teacher.encode(enriched_q, convert_to_tensor=True)
     query_embeddings[item["query_id"]] = emb.cpu()
@@ -469,6 +497,8 @@ torch.save(passage_embeddings, "cache/teacher_passage_embeddings.pt")
 ### 8.1 What happens
 
 The student encoder is initialised from the Phase 1 teacher checkpoint. It is then trained to produce, from the **raw query alone**, an embedding that approximates the teacher's enriched-query embedding.
+
+Training data for this phase is `data/processed/train_{lang}.jsonl` (the plain `query` field) — **not** `data/enriched/`, per the file split in §6.3. `query_id` is used to look up the corresponding cached teacher embeddings.
 
 **Passage encoder is FROZEN throughout Phase 2.** Only the query encoder weights are updated.
 
