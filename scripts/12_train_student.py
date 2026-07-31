@@ -76,6 +76,7 @@ import torch.nn.functional as F
 from dotenv import load_dotenv
 from huggingface_hub import HfApi
 from sentence_transformers import SentenceTransformer
+from tqdm import tqdm
 
 load_dotenv()
 HF_REPO = os.environ.get("HF_REPO")
@@ -230,13 +231,17 @@ def main():
 
     optimizer = torch.optim.AdamW(student.parameters(), lr=args.lr, weight_decay=0.01)
 
+    total_batches = (len(records) + args.batch_size - 1) // args.batch_size
+
     for epoch in range(args.epochs):
         alpha = get_alpha(cfg, epoch)
         student.train()
         running_dist = running_cont = running_total = 0.0
         n_steps = 0
 
-        for batch in batches(records, args.batch_size, seed=1000 + epoch):
+        pbar = tqdm(batches(records, args.batch_size, seed=1000 + epoch),
+                    total=total_batches, desc=f"Epoch {epoch + 1}/{args.epochs}")
+        for batch in pbar:
             queries = [r["query"] for r in batch]
             target_embs = torch.stack([teacher_query_cache[(r["language"], r["query_id"])] for r in batch]).to(device)
             pos_embs = torch.stack([teacher_passage_cache[(r["language"], r["pos_id"])] for r in batch]).to(device)
@@ -256,6 +261,7 @@ def main():
             running_cont += l_cont.item()
             running_total += loss.item()
             n_steps += 1
+            pbar.set_postfix(L_dist=f"{l_dist.item():.4f}", L_cont=f"{l_cont.item():.4f}", L_total=f"{loss.item():.4f}")
 
         avg_dist = running_dist / n_steps
         avg_cont = running_cont / n_steps
