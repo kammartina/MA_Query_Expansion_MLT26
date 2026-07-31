@@ -1,0 +1,89 @@
+/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+[codecarbon WARNING @ 14:53:40] Invalid gpu_ids format. Expected a string or a list of ints.
+[codecarbon WARNING @ 14:53:40] No CPU tracking mode found. Falling back on CPU constant mode.
+
+Model  : facebook/nllb-200-distilled-1.3B
+Output : /mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/data/subsampled/sk_nllb_1.3b/
+*** SMOKE-TEST MODE: at most 100 lines per file ***
+Loading 'facebook/nllb-200-distilled-1.3B' on cuda ...
+
+============================================================
+ english_collection.tsv  →  slovak_nllb_1.3b_collection.tsv
+============================================================
+  Translating english_collection.tsv:   0%|          | 0/100 [00:00<?, ?lines/s]  Translating english_collection.tsv:   0%|          | 0/100 [00:03<?, ?lines/s]
+Traceback (most recent call last):
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 411, in <module>
+    main()
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 370, in main
+    translate_tsv(
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 275, in translate_tsv
+    flush()
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 248, in flush
+    translated = translator.translate_batch(batch_texts)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 151, in translate_batch
+    output = self.model.generate(
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/transformers/generation/utils.py", line 2566, in generate
+    result = decoding_method(
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/transformers/generation/utils.py", line 3279, in _beam_search
+    logits = model_outputs.logits[:, -1, :].to(copy=True, dtype=torch.float32, device=input_ids.device)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 252.00 MiB. GPU 0 has a total capacity of 79.25 GiB of which 99.81 MiB is free. Process 8022 has 55.40 GiB memory in use. Process 3596 has 3.06 GiB memory in use. Process 947639 has 2.04 GiB memory in use. Including non-PyTorch memory, this process has 18.61 GiB memory in use. Of the allocated memory 17.82 GiB is allocated by PyTorch, and 308.98 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+[codecarbon WARNING @ 14:56:55] Invalid gpu_ids format. Expected a string or a list of ints.
+[codecarbon WARNING @ 14:56:55] No CPU tracking mode found. Falling back on CPU constant mode.
+
+Model  : facebook/nllb-200-distilled-1.3B
+Output : /mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/data/subsampled/sk_nllb_1.3b/
+*** SMOKE-TEST MODE: at most 100 lines per file ***
+Loading 'facebook/nllb-200-distilled-1.3B' on cuda ...
+
+============================================================
+ english_collection.tsv  →  slovak_nllb_1.3b_collection.tsv
+============================================================
+  Translating english_collection.tsv:   0%|          | 0/100 [00:00<?, ?lines/s]  Translating english_collection.tsv:  32%|███▏      | 32/100 [00:13<00:29,  2.32lines/s]  Translating english_collection.tsv:  64%|██████▍   | 64/100 [00:22<00:12,  2.97lines/s]  Translating english_collection.tsv:  96%|█████████▌| 96/100 [00:30<00:01,  3.37lines/s]  Translating english_collection.tsv: 100%|██████████| 100/100 [00:32<00:00,  3.21lines/s]  Translating english_collection.tsv: 100%|██████████| 100/100 [00:32<00:00,  3.09lines/s]
+  Done → data/subsampled/sk_nllb_1.3b/slovak_nllb_1.3b_collection.tsv
+
+============================================================
+ english_queries.train.tsv  →  slovak_nllb_1.3b_queries.train.tsv
+============================================================
+  Translating english_queries.train.tsv:   0%|          | 0/100 [00:00<?, ?lines/s]  Translating english_queries.train.tsv:  32%|███▏      | 32/100 [00:00<00:01, 47.00lines/s]  Translating english_queries.train.tsv:  64%|██████▍   | 64/100 [00:01<00:00, 44.58lines/s]  Translating english_queries.train.tsv:  96%|█████████▌| 96/100 [00:02<00:00, 44.48lines/s]  Translating english_queries.train.tsv: 100%|██████████| 100/100 [00:02<00:00, 40.13lines/s]
+  Done → data/subsampled/sk_nllb_1.3b/slovak_nllb_1.3b_queries.train.tsv
+
+============================================================
+ english_queries.dev.tsv  →  slovak_nllb_1.3b_queries.dev.tsv
+============================================================
+  Translating english_queries.dev.tsv:   0%|          | 0/100 [00:00<?, ?lines/s]  Translating english_queries.dev.tsv:  32%|███▏      | 32/100 [00:00<00:01, 54.96lines/s]  Translating english_queries.dev.tsv:  64%|██████▍   | 64/100 [00:01<00:00, 50.75lines/s]  Translating english_queries.dev.tsv:  96%|█████████▌| 96/100 [00:02<00:00, 45.61lines/s]  Translating english_queries.dev.tsv: 100%|██████████| 100/100 [00:02<00:00, 43.06lines/s]
+  Done → data/subsampled/sk_nllb_1.3b/slovak_nllb_1.3b_queries.dev.tsv
+
+Translation complete. Slovak TSV files are in: /mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/data/subsampled/sk_nllb_1.3b/
+Remember to upload them to Hugging Face before continuing.
+
+Building SK JSONL files ...
+
+Reading triples ...
+Reading triples: 0rows [00:00, ?rows/s]Reading triples: 78779rows [00:00, 787749.43rows/s]Reading triples: 100000rows [00:00, 750812.96rows/s]
+  100,000 triples | 84,843 unique queries | 180,760 unique passages
+
+Reading dev qrels ...
+  6,969 dev queries with relevance labels.
+
+============================================================
+ Language: SK  (nllb-1.3b)
+============================================================
+
+  [Train SK_NLLB_1.3B]
+  Streaming slovak_nllb_1.3b_collection.tsv: 0lines [00:00, ?lines/s]  Streaming slovak_nllb_1.3b_collection.tsv: 100lines [00:00, 270774.95lines/s]
+  Warning: 180,733 passage IDs not found in collection.
+  Writing: 0records [00:00, ?records/s]  Writing: 0records [00:00, ?records/s]
+  Skipped 100,000 triples with missing query or passage text.
+  Wrote 0 records → data/processed/train_sk_nllb_1.3b.jsonl
+
+  [Dev SK_NLLB_1.3B]
+  Streaming slovak_nllb_1.3b_collection.tsv: 0lines [00:00, ?lines/s]  Streaming slovak_nllb_1.3b_collection.tsv: 100lines [00:00, 377865.23lines/s]
+  Warning: 7,116 passage IDs not found in collection.
+  Wrote 0 records → data/processed/dev_sk_nllb_1.3b.jsonl
+
+Done.

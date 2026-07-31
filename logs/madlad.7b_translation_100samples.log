@@ -1,0 +1,126 @@
+/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+[codecarbon WARNING @ 10:35:16] Invalid gpu_ids format. Expected a string or a list of ints.
+[codecarbon WARNING @ 10:35:16] No CPU tracking mode found. Falling back on CPU constant mode.
+
+Model  : google/madlad400-7b-mt
+Output : /mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/data/subsampled/sk_madlad_7b/
+Loading 'google/madlad400-7b-mt' on cuda ...
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files:  14%|█▍        | 1/7 [06:27<38:42, 387.03s/it]Fetching 7 files: 100%|██████████| 7/7 [06:27<00:00, 55.29s/it] 
+Loading checkpoint shards:   0%|          | 0/7 [00:00<?, ?it/s]Loading checkpoint shards:  14%|█▍        | 1/7 [00:38<03:48, 38.10s/it]Loading checkpoint shards:  29%|██▊       | 2/7 [01:11<02:55, 35.15s/it]Loading checkpoint shards:  43%|████▎     | 3/7 [01:44<02:17, 34.43s/it]Loading checkpoint shards:  57%|█████▋    | 4/7 [02:20<01:44, 34.79s/it]Loading checkpoint shards:  71%|███████▏  | 5/7 [02:55<01:10, 35.00s/it]Loading checkpoint shards:  86%|████████▌ | 6/7 [03:31<00:35, 35.22s/it]Loading checkpoint shards: 100%|██████████| 7/7 [03:58<00:00, 32.52s/it]Loading checkpoint shards: 100%|██████████| 7/7 [03:58<00:00, 34.01s/it]
+Traceback (most recent call last):
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 454, in <module>
+    main()
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 394, in main
+    translator = build_translator(args.model, args.device, args.batch_size)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 206, in build_translator
+    return MADLADTranslator(model_name, device, batch_size)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 179, in __init__
+    self.model = AutoModelForSeq2SeqLM.from_pretrained(model_name, dtype=dtype).to(device)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/transformers/modeling_utils.py", line 4343, in to
+    return super().to(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1343, in to
+    return self._apply(convert)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 903, in _apply
+    module._apply(fn)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 903, in _apply
+    module._apply(fn)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 903, in _apply
+    module._apply(fn)
+  [Previous line repeated 4 more times]
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 930, in _apply
+    param_applied = fn(param)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1329, in convert
+    return t.to(
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 32.00 MiB. GPU 0 has a total capacity of 79.25 GiB of which 31.81 MiB is free. Process 8022 has 55.40 GiB memory in use. Process 3596 has 3.06 GiB memory in use. Process 947639 has 2.04 GiB memory in use. Including non-PyTorch memory, this process has 18.68 GiB memory in use. Of the allocated memory 17.16 GiB is allocated by PyTorch, and 1.11 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+[codecarbon WARNING @ 10:52:25] Invalid gpu_ids format. Expected a string or a list of ints.
+[codecarbon WARNING @ 10:52:25] No CPU tracking mode found. Falling back on CPU constant mode.
+
+Model  : google/madlad400-7b-mt
+Output : /mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/data/subsampled/sk_madlad_7b/
+Loading 'google/madlad400-7b-mt' on cuda ...
+Loading checkpoint shards:   0%|          | 0/7 [00:00<?, ?it/s]Loading checkpoint shards:  14%|█▍        | 1/7 [00:01<00:07,  1.20s/it]Loading checkpoint shards:  29%|██▊       | 2/7 [00:02<00:05,  1.16s/it]Loading checkpoint shards:  43%|████▎     | 3/7 [00:03<00:04,  1.17s/it]Loading checkpoint shards:  57%|█████▋    | 4/7 [00:04<00:03,  1.14s/it]Loading checkpoint shards:  71%|███████▏  | 5/7 [00:05<00:02,  1.13s/it]Loading checkpoint shards:  86%|████████▌ | 6/7 [00:06<00:01,  1.13s/it]Loading checkpoint shards:  86%|████████▌ | 6/7 [00:08<00:01,  1.37s/it]
+Traceback (most recent call last):
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 456, in <module>
+    main()
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 396, in main
+    translator = build_translator(args.model, args.device, args.batch_size)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 208, in build_translator
+    return MADLADTranslator(model_name, device, batch_size)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 179, in __init__
+    self.model = AutoModelForSeq2SeqLM.from_pretrained(
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/transformers/models/auto/auto_factory.py", line 604, in from_pretrained
+    return model_class.from_pretrained(
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/transformers/modeling_utils.py", line 277, in _wrapper
+    return func(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/transformers/modeling_utils.py", line 5048, in from_pretrained
+    ) = cls._load_pretrained_model(
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/transformers/modeling_utils.py", line 5468, in _load_pretrained_model
+    _error_msgs, disk_offload_index = load_shard_file(args)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/transformers/modeling_utils.py", line 843, in load_shard_file
+    disk_offload_index = _load_state_dict_into_meta_model(
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/transformers/modeling_utils.py", line 770, in _load_state_dict_into_meta_model
+    _load_parameter_into_model(model, param_name, param.to(param_device))
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 1000.00 MiB. GPU 0 has a total capacity of 79.25 GiB of which 809.81 MiB is free. Process 8022 has 55.40 GiB memory in use. Process 3596 has 3.06 GiB memory in use. Process 947639 has 2.04 GiB memory in use. Including non-PyTorch memory, this process has 17.92 GiB memory in use. Of the allocated memory 17.48 GiB is allocated by PyTorch, and 39.05 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+[codecarbon WARNING @ 10:56:20] Invalid gpu_ids format. Expected a string or a list of ints.
+[codecarbon WARNING @ 10:56:20] No CPU tracking mode found. Falling back on CPU constant mode.
+
+Model  : google/madlad400-7b-mt
+Output : /mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/data/subsampled/sk_madlad_7b/
+*** SMOKE-TEST MODE: at most 100 lines per file ***
+Loading 'google/madlad400-7b-mt' on cuda ...
+Loading checkpoint shards:   0%|          | 0/7 [00:00<?, ?it/s]Loading checkpoint shards:  14%|█▍        | 1/7 [00:01<00:09,  1.50s/it]Loading checkpoint shards:  29%|██▊       | 2/7 [00:03<00:07,  1.56s/it]Loading checkpoint shards:  43%|████▎     | 3/7 [00:04<00:06,  1.52s/it]Loading checkpoint shards:  57%|█████▋    | 4/7 [00:06<00:04,  1.52s/it]Loading checkpoint shards:  71%|███████▏  | 5/7 [00:07<00:03,  1.51s/it]Loading checkpoint shards:  86%|████████▌ | 6/7 [00:09<00:01,  1.52s/it]Loading checkpoint shards: 100%|██████████| 7/7 [00:10<00:00,  1.34s/it]Loading checkpoint shards: 100%|██████████| 7/7 [00:10<00:00,  1.44s/it]
+
+============================================================
+ english_collection.tsv  →  slovak_madlad_7b_collection.tsv
+============================================================
+  Translating english_collection.tsv:   0%|          | 0/100 [00:00<?, ?lines/s]  Translating english_collection.tsv:   4%|▍         | 4/100 [00:55<22:09, 13.85s/lines]  Translating english_collection.tsv:   8%|▊         | 8/100 [01:11<12:20,  8.04s/lines]  Translating english_collection.tsv:  12%|█▏        | 12/100 [01:37<10:50,  7.40s/lines]  Translating english_collection.tsv:  16%|█▌        | 16/100 [02:11<10:51,  7.76s/lines]  Translating english_collection.tsv:  20%|██        | 20/100 [02:25<08:20,  6.26s/lines]  Translating english_collection.tsv:  24%|██▍       | 24/100 [02:45<07:25,  5.87s/lines]  Translating english_collection.tsv:  28%|██▊       | 28/100 [03:04<06:34,  5.48s/lines]  Translating english_collection.tsv:  32%|███▏      | 32/100 [03:24<06:01,  5.31s/lines]  Translating english_collection.tsv:  36%|███▌      | 36/100 [04:56<11:35, 10.86s/lines]  Translating english_collection.tsv:  40%|████      | 40/100 [05:17<09:05,  9.09s/lines]  Translating english_collection.tsv:  44%|████▍     | 44/100 [06:02<09:09,  9.81s/lines]  Translating english_collection.tsv:  48%|████▊     | 48/100 [06:36<08:09,  9.40s/lines]  Translating english_collection.tsv:  52%|█████▏    | 52/100 [06:56<06:25,  8.02s/lines]  Translating english_collection.tsv:  56%|█████▌    | 56/100 [07:20<05:28,  7.46s/lines]  Translating english_collection.tsv:  60%|██████    | 60/100 [07:43<04:36,  6.92s/lines]  Translating english_collection.tsv:  64%|██████▍   | 64/100 [07:57<03:32,  5.91s/lines]  Translating english_collection.tsv:  68%|██████▊   | 68/100 [08:20<03:07,  5.87s/lines]  Translating english_collection.tsv:  72%|███████▏  | 72/100 [08:41<02:38,  5.65s/lines]  Translating english_collection.tsv:  76%|███████▌  | 76/100 [08:55<02:00,  5.04s/lines]  Translating english_collection.tsv:  80%|████████  | 80/100 [09:10<01:31,  4.59s/lines]  Translating english_collection.tsv:  84%|████████▍ | 84/100 [09:28<01:13,  4.59s/lines]  Translating english_collection.tsv:  88%|████████▊ | 88/100 [09:50<00:58,  4.88s/lines]  Translating english_collection.tsv:  92%|█████████▏| 92/100 [10:08<00:37,  4.72s/lines]  Translating english_collection.tsv:  96%|█████████▌| 96/100 [10:45<00:24,  6.10s/lines]  Translating english_collection.tsv: 100%|██████████| 100/100 [11:15<00:00,  6.49s/lines]  Translating english_collection.tsv: 100%|██████████| 100/100 [11:15<00:00,  6.75s/lines]
+  Done → data/subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv
+
+============================================================
+ english_queries.train.tsv  →  slovak_madlad_7b_queries.train.tsv
+============================================================
+  Translating english_queries.train.tsv:   0%|          | 0/100 [00:00<?, ?lines/s]  Translating english_queries.train.tsv:   4%|▍         | 4/100 [00:02<01:04,  1.50lines/s]  Translating english_queries.train.tsv:   8%|▊         | 8/100 [00:04<00:47,  1.94lines/s]  Translating english_queries.train.tsv:  12%|█▏        | 12/100 [00:08<01:05,  1.35lines/s]  Translating english_queries.train.tsv:  16%|█▌        | 16/100 [00:10<00:53,  1.57lines/s]  Translating english_queries.train.tsv:  20%|██        | 20/100 [00:12<00:49,  1.60lines/s]  Translating english_queries.train.tsv:  24%|██▍       | 24/100 [00:15<00:49,  1.54lines/s]  Translating english_queries.train.tsv:  28%|██▊       | 28/100 [00:17<00:44,  1.64lines/s]  Translating english_queries.train.tsv:  32%|███▏      | 32/100 [00:20<00:42,  1.59lines/s]  Translating english_queries.train.tsv:  36%|███▌      | 36/100 [00:24<00:47,  1.36lines/s]  Translating english_queries.train.tsv:  40%|████      | 40/100 [00:26<00:39,  1.50lines/s]  Translating english_queries.train.tsv:  44%|████▍     | 44/100 [00:28<00:35,  1.57lines/s]  Translating english_queries.train.tsv:  48%|████▊     | 48/100 [00:30<00:30,  1.71lines/s]  Translating english_queries.train.tsv:  52%|█████▏    | 52/100 [00:33<00:31,  1.55lines/s]  Translating english_queries.train.tsv:  56%|█████▌    | 56/100 [00:35<00:26,  1.68lines/s]  Translating english_queries.train.tsv:  60%|██████    | 60/100 [00:37<00:22,  1.79lines/s]  Translating english_queries.train.tsv:  64%|██████▍   | 64/100 [00:40<00:21,  1.67lines/s]  Translating english_queries.train.tsv:  68%|██████▊   | 68/100 [00:42<00:18,  1.75lines/s]  Translating english_queries.train.tsv:  72%|███████▏  | 72/100 [00:43<00:14,  1.91lines/s]  Translating english_queries.train.tsv:  76%|███████▌  | 76/100 [00:45<00:11,  2.01lines/s]  Translating english_queries.train.tsv:  80%|████████  | 80/100 [00:48<00:10,  1.85lines/s]  Translating english_queries.train.tsv:  84%|████████▍ | 84/100 [00:49<00:08,  1.96lines/s]  Translating english_queries.train.tsv:  88%|████████▊ | 88/100 [00:51<00:05,  2.08lines/s]  Translating english_queries.train.tsv:  92%|█████████▏| 92/100 [00:54<00:04,  1.80lines/s]  Translating english_queries.train.tsv:  96%|█████████▌| 96/100 [00:55<00:02,  1.95lines/s]  Translating english_queries.train.tsv: 100%|██████████| 100/100 [00:57<00:00,  2.08lines/s]  Translating english_queries.train.tsv: 100%|██████████| 100/100 [00:57<00:00,  1.74lines/s]
+  Done → data/subsampled/sk_madlad_7b/slovak_madlad_7b_queries.train.tsv
+
+============================================================
+ english_queries.dev.tsv  →  slovak_madlad_7b_queries.dev.tsv
+============================================================
+  Translating english_queries.dev.tsv:   0%|          | 0/100 [00:00<?, ?lines/s]  Translating english_queries.dev.tsv:   4%|▍         | 4/100 [00:02<00:48,  1.98lines/s]  Translating english_queries.dev.tsv:   8%|▊         | 8/100 [00:03<00:44,  2.06lines/s]  Translating english_queries.dev.tsv:  12%|█▏        | 12/100 [00:05<00:43,  2.02lines/s]  Translating english_queries.dev.tsv:  16%|█▌        | 16/100 [00:08<00:45,  1.86lines/s]  Translating english_queries.dev.tsv:  20%|██        | 20/100 [00:10<00:43,  1.82lines/s]  Translating english_queries.dev.tsv:  24%|██▍       | 24/100 [00:12<00:38,  1.95lines/s]  Translating english_queries.dev.tsv:  28%|██▊       | 28/100 [00:14<00:38,  1.85lines/s]  Translating english_queries.dev.tsv:  32%|███▏      | 32/100 [00:17<00:38,  1.76lines/s]  Translating english_queries.dev.tsv:  36%|███▌      | 36/100 [00:19<00:35,  1.82lines/s]  Translating english_queries.dev.tsv:  40%|████      | 40/100 [00:21<00:30,  1.94lines/s]  Translating english_queries.dev.tsv:  44%|████▍     | 44/100 [00:23<00:28,  1.95lines/s]  Translating english_queries.dev.tsv:  48%|████▊     | 48/100 [00:25<00:28,  1.83lines/s]  Translating english_queries.dev.tsv:  52%|█████▏    | 52/100 [00:27<00:25,  1.90lines/s]  Translating english_queries.dev.tsv:  56%|█████▌    | 56/100 [00:29<00:24,  1.83lines/s]  Translating english_queries.dev.tsv:  60%|██████    | 60/100 [00:32<00:21,  1.84lines/s]  Translating english_queries.dev.tsv:  64%|██████▍   | 64/100 [00:34<00:20,  1.73lines/s]  Translating english_queries.dev.tsv:  68%|██████▊   | 68/100 [00:36<00:18,  1.76lines/s]  Translating english_queries.dev.tsv:  72%|███████▏  | 72/100 [00:40<00:17,  1.58lines/s]  Translating english_queries.dev.tsv:  76%|███████▌  | 76/100 [00:41<00:14,  1.71lines/s]  Translating english_queries.dev.tsv:  80%|████████  | 80/100 [00:43<00:10,  1.84lines/s]  Translating english_queries.dev.tsv:  84%|████████▍ | 84/100 [00:45<00:08,  1.82lines/s]  Translating english_queries.dev.tsv:  88%|████████▊ | 88/100 [00:47<00:06,  1.93lines/s]  Translating english_queries.dev.tsv:  92%|█████████▏| 92/100 [00:50<00:04,  1.84lines/s]  Translating english_queries.dev.tsv:  96%|█████████▌| 96/100 [00:52<00:02,  1.91lines/s]  Translating english_queries.dev.tsv: 100%|██████████| 100/100 [00:53<00:00,  2.00lines/s]  Translating english_queries.dev.tsv: 100%|██████████| 100/100 [00:53<00:00,  1.86lines/s]
+  Done → data/subsampled/sk_madlad_7b/slovak_madlad_7b_queries.dev.tsv
+
+Translation complete. Slovak TSV files are in: /mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/data/subsampled/sk_madlad_7b/
+Remember to upload them to Hugging Face before continuing.
+
+Building SK JSONL files ...
+
+Reading triples ...
+Reading triples: 0rows [00:00, ?rows/s]Reading triples: 73348rows [00:00, 733436.98rows/s]Reading triples: 100000rows [00:00, 690269.29rows/s]
+  100,000 triples | 84,843 unique queries | 180,760 unique passages
+
+Reading dev qrels ...
+  6,969 dev queries with relevance labels.
+
+============================================================
+ Language: SK  (madlad-7b)
+============================================================
+
+  [Train SK_MADLAD_7B]
+  Streaming slovak_madlad_7b_collection.tsv: 0lines [00:00, ?lines/s]  Streaming slovak_madlad_7b_collection.tsv: 100lines [00:00, 247305.66lines/s]
+  Warning: 180,733 passage IDs not found in collection.
+  Writing: 0records [00:00, ?records/s]  Writing: 0records [00:00, ?records/s]
+  Skipped 100,000 triples with missing query or passage text.
+  Wrote 0 records → data/processed/train_sk_madlad_7b.jsonl
+
+  [Dev SK_MADLAD_7B]
+  Streaming slovak_madlad_7b_collection.tsv: 0lines [00:00, ?lines/s]  Streaming slovak_madlad_7b_collection.tsv: 100lines [00:00, 333410.49lines/s]
+  Warning: 7,116 passage IDs not found in collection.
+  Wrote 0 records → data/processed/dev_sk_madlad_7b.jsonl
+
+Done.

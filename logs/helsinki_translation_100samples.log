@@ -1,0 +1,57 @@
+/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+[codecarbon WARNING @ 14:36:10] Invalid gpu_ids format. Expected a string or a list of ints.
+[codecarbon WARNING @ 14:36:10] No CPU tracking mode found. Falling back on CPU constant mode.
+
+Model  : Helsinki-NLP/opus-mt-en-sk
+Output : /mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/data/subsampled/sk_helsinki/
+*** SMOKE-TEST MODE: at most 100 lines per file ***
+Loading 'Helsinki-NLP/opus-mt-en-sk' on cuda ...
+
+============================================================
+ english_collection.tsv  →  slovak_helsinki_collection.tsv
+============================================================
+  Translating english_collection.tsv:   0%|          | 0/100 [00:00<?, ?lines/s]  Translating english_collection.tsv:  32%|███▏      | 32/100 [00:05<00:11,  6.09lines/s]  Translating english_collection.tsv:  64%|██████▍   | 64/100 [00:06<00:03, 10.21lines/s]  Translating english_collection.tsv:  96%|█████████▌| 96/100 [00:08<00:00, 13.26lines/s]  Translating english_collection.tsv: 100%|██████████| 100/100 [00:10<00:00,  9.30lines/s]  Translating english_collection.tsv: 100%|██████████| 100/100 [00:10<00:00,  9.56lines/s]
+  Done → data/subsampled/sk_helsinki/slovak_helsinki_collection.tsv
+
+============================================================
+ english_queries.train.tsv  →  slovak_helsinki_queries.train.tsv
+============================================================
+  Translating english_queries.train.tsv:   0%|          | 0/100 [00:00<?, ?lines/s]  Translating english_queries.train.tsv:  32%|███▏      | 32/100 [00:00<00:00, 154.61lines/s]  Translating english_queries.train.tsv:  64%|██████▍   | 64/100 [00:00<00:00, 199.70lines/s]  Translating english_queries.train.tsv:  96%|█████████▌| 96/100 [00:00<00:00, 231.35lines/s]  Translating english_queries.train.tsv: 100%|██████████| 100/100 [00:00<00:00, 192.03lines/s]
+  Done → data/subsampled/sk_helsinki/slovak_helsinki_queries.train.tsv
+
+============================================================
+ english_queries.dev.tsv  →  slovak_helsinki_queries.dev.tsv
+============================================================
+  Translating english_queries.dev.tsv:   0%|          | 0/100 [00:00<?, ?lines/s]  Translating english_queries.dev.tsv:  32%|███▏      | 32/100 [00:00<00:00, 285.83lines/s]  Translating english_queries.dev.tsv:  64%|██████▍   | 64/100 [00:00<00:00, 275.96lines/s]  Translating english_queries.dev.tsv:  96%|█████████▌| 96/100 [00:00<00:00, 253.01lines/s]  Translating english_queries.dev.tsv: 100%|██████████| 100/100 [00:00<00:00, 217.60lines/s]
+  Done → data/subsampled/sk_helsinki/slovak_helsinki_queries.dev.tsv
+
+Translation complete. Slovak TSV files are in: /mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/data/subsampled/sk_helsinki/
+Remember to upload them to Hugging Face before continuing.
+
+Building SK JSONL files ...
+
+Reading triples ...
+Reading triples: 0rows [00:00, ?rows/s]Reading triples: 72730rows [00:00, 727240.01rows/s]Reading triples: 100000rows [00:00, 693540.49rows/s]
+  100,000 triples | 84,843 unique queries | 180,760 unique passages
+
+Reading dev qrels ...
+  6,969 dev queries with relevance labels.
+
+============================================================
+ Language: SK  (helsinki)
+============================================================
+
+  [Train SK_HELSINKI]
+  Streaming slovak_helsinki_collection.tsv: 0lines [00:00, ?lines/s]  Streaming slovak_helsinki_collection.tsv: 100lines [00:00, 258588.41lines/s]
+  Warning: 180,733 passage IDs not found in collection.
+  Writing: 0records [00:00, ?records/s]  Writing: 0records [00:00, ?records/s]
+  Skipped 100,000 triples with missing query or passage text.
+  Wrote 0 records → data/processed/train_sk_helsinki.jsonl
+
+  [Dev SK_HELSINKI]
+  Streaming slovak_helsinki_collection.tsv: 0lines [00:00, ?lines/s]  Streaming slovak_helsinki_collection.tsv: 100lines [00:00, 328707.21lines/s]
+  Warning: 7,116 passage IDs not found in collection.
+  Wrote 0 records → data/processed/dev_sk_helsinki.jsonl
+
+Done.

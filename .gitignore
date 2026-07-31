@@ -30,9 +30,5 @@ __pycache__/
 .cache/
 
 # ── Logs and results ──────────────────────────────────────────────────────────
-logs/
 /results/
 runs/
-*.log
-
-/logs

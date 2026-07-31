@@ -1,0 +1,1457 @@
+Traceback (most recent call last):
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 52, in <module>
+    import torch
+ModuleNotFoundError: No module named 'torch'
+/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+[codecarbon WARNING @ 10:15:11] Invalid gpu_ids format. Expected a string or a list of ints.
+[codecarbon WARNING @ 10:15:11] No CPU tracking mode found. Falling back on CPU constant mode.
+
+Model  : google/madlad400-7b-mt
+Output : /mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/data/subsampled/sk_madlad_7b/
+Loading 'google/madlad400-7b-mt' on cuda ...
+Loading checkpoint shards:   0%|          | 0/7 [00:00<?, ?it/s]Loading checkpoint shards:  14%|█▍        | 1/7 [00:46<04:37, 46.24s/it]Loading checkpoint shards:  29%|██▊       | 2/7 [01:28<03:39, 43.99s/it]Loading checkpoint shards:  43%|████▎     | 3/7 [02:09<02:50, 42.56s/it]Loading checkpoint shards:  57%|█████▋    | 4/7 [02:52<02:08, 42.91s/it]Loading checkpoint shards:  71%|███████▏  | 5/7 [03:36<01:26, 43.30s/it]Loading checkpoint shards:  86%|████████▌ | 6/7 [04:19<00:43, 43.20s/it]Loading checkpoint shards: 100%|██████████| 7/7 [04:51<00:00, 39.34s/it]Loading checkpoint shards: 100%|██████████| 7/7 [04:51<00:00, 41.62s/it]
+
+============================================================
+ english_collection.tsv  →  slovak_madlad_7b_collection.tsv
+============================================================
+  Resuming: 156,036 IDs already translated.
+  Translating english_collection.tsv: 156036lines [00:00, ?lines/s]  Translating english_collection.tsv: 156068lines [01:04,  2.01s/lines]  Translating english_collection.tsv: 156100lines [01:34,  1.38s/lines]  Translating english_collection.tsv: 156132lines [02:15,  1.34s/lines]  Translating english_collection.tsv: 156164lines [02:43,  1.15s/lines]  Translating english_collection.tsv: 156196lines [03:22,  1.18s/lines]  Translating english_collection.tsv: 156228lines [03:57,  1.15s/lines]  Translating english_collection.tsv: 156260lines [04:44,  1.25s/lines]  Translating english_collection.tsv: 156292lines [05:14,  1.15s/lines]  Translating english_collection.tsv: 156324lines [05:46,  1.10s/lines]  Translating english_collection.tsv: 156356lines [06:19,  1.08s/lines]  Translating english_collection.tsv: 156388lines [07:23,  1.36s/lines]  Translating english_collection.tsv: 156420lines [07:53,  1.23s/lines]  Translating english_collection.tsv: 156452lines [08:20,  1.12s/lines]  Translating english_collection.tsv: 156484lines [08:59,  1.15s/lines]  Translating english_collection.tsv: 156516lines [09:59,  1.37s/lines]  Translating english_collection.tsv: 156548lines [10:37,  1.31s/lines]  Translating english_collection.tsv: 156580lines [11:19,  1.32s/lines]  Translating english_collection.tsv: 156612lines [12:03,  1.33s/lines]  Translating english_collection.tsv: 156644lines [12:35,  1.24s/lines]  Translating english_collection.tsv: 156676lines [13:07,  1.16s/lines]  Translating english_collection.tsv: 156708lines [13:48,  1.20s/lines]  Translating english_collection.tsv: 156740lines [14:22,  1.15s/lines]  Translating english_collection.tsv: 156772lines [14:59,  1.15s/lines]  Translating english_collection.tsv: 156804lines [15:35,  1.15s/lines]  Translating english_collection.tsv: 156836lines [16:19,  1.22s/lines]  Translating english_collection.tsv: 156868lines [16:53,  1.17s/lines]  Translating english_collection.tsv: 156900lines [17:38,  1.24s/lines]  Translating english_collection.tsv: 156932lines [18:05,  1.12s/lines]  Translating english_collection.tsv: 156964lines [18:44,  1.15s/lines]  Translating english_collection.tsv: 156996lines [19:40,  1.33s/lines]  Translating english_collection.tsv: 157028lines [20:20,  1.31s/lines]  Translating english_collection.tsv: 157060lines [21:04,  1.32s/lines]Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  26%|██▌       | 15.0MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  26%|██▌       | 15.0MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  26%|██▌       | 15.0MB / 57.1MB, 18.7MB/s  
+
+  ..._madlad_7b_collection.tsv:  26%|██▌       | 15.0MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  28%|██▊       | 15.7MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  28%|██▊       | 15.7MB / 57.1MB, 13.1MB/s  
+New Data Upload               :   2%|▏         |  787kB / 42.1MB,  656kB/s  [A
+
+  ..._madlad_7b_collection.tsv:  28%|██▊       | 15.7MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  33%|███▎      | 18.9MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  33%|███▎      | 18.9MB / 57.1MB, 11.8MB/s  
+New Data Upload               :   9%|▉         | 3.94MB / 42.1MB, 2.46MB/s  [A
+
+  ..._madlad_7b_collection.tsv:  33%|███▎      | 18.9MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  36%|███▌      | 20.5MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  36%|███▌      | 20.5MB / 57.1MB, 10.2MB/s  
+New Data Upload               :  13%|█▎        | 5.51MB / 42.1MB, 2.76MB/s  [A
+
+  ..._madlad_7b_collection.tsv:  36%|███▌      | 20.5MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  43%|████▎     | 24.4MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  43%|████▎     | 24.4MB / 57.1MB, 10.2MB/s  
+New Data Upload               :  22%|██▏       | 9.45MB / 42.1MB, 3.94MB/s  [A
+
+  ..._madlad_7b_collection.tsv:  47%|████▋     | 26.8MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  47%|████▋     | 26.8MB / 57.1MB, 10.3MB/s  
+New Data Upload               :  28%|██▊       | 11.8MB / 42.1MB, 4.54MB/s  [A
+
+  ..._madlad_7b_collection.tsv:  47%|████▋     | 26.8MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  51%|█████     | 29.1MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  51%|█████     | 29.1MB / 57.1MB, 9.71MB/s  
+New Data Upload               :  34%|███▎      | 14.2MB / 42.1MB, 4.72MB/s  [A
+
+  ..._madlad_7b_collection.tsv:  51%|█████     | 29.1MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  51%|█████     | 29.1MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  51%|█████     | 29.1MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  51%|█████     | 29.1MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  55%|█████▌    | 31.5MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  55%|█████▌    | 31.5MB / 57.1MB, 7.87MB/s  
+New Data Upload               :  39%|███▉      | 16.5MB / 42.1MB, 4.13MB/s  [A
+
+  ..._madlad_7b_collection.tsv:  55%|█████▌    | 31.5MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  59%|█████▉    | 33.8MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  59%|█████▉    | 33.8MB / 57.1MB, 7.69MB/s  
+New Data Upload               :  45%|████▍     | 18.9MB / 42.1MB, 4.29MB/s  [A
+
+  ..._madlad_7b_collection.tsv:  63%|██████▎   | 36.2MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  63%|██████▎   | 36.2MB / 57.1MB, 7.87MB/s  
+New Data Upload               :  50%|█████     | 21.3MB / 42.1MB, 4.62MB/s  [A
+
+  ..._madlad_7b_collection.tsv:  66%|██████▌   | 37.8MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  66%|██████▌   | 37.8MB / 57.1MB, 7.87MB/s  
+New Data Upload               :  54%|█████▍    | 22.8MB / 42.1MB, 4.76MB/s  [A
+
+  ..._madlad_7b_collection.tsv:  66%|██████▌   | 37.8MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  70%|███████   | 40.1MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  70%|███████   | 40.1MB / 57.1MB, 7.72MB/s  
+New Data Upload               :  60%|█████▉    | 25.2MB / 42.1MB, 4.84MB/s  [A
+
+  ..._madlad_7b_collection.tsv:  79%|███████▊  | 44.9MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  79%|███████▊  | 44.9MB / 57.1MB, 8.31MB/s  
+New Data Upload               :  71%|███████   | 29.9MB / 42.1MB, 5.54MB/s  [A
+
+  ..._madlad_7b_collection.tsv:  81%|████████▏ | 46.4MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  81%|████████▏ | 46.4MB / 57.1MB, 8.29MB/s  
+New Data Upload               :  75%|███████▍  | 31.5MB / 42.1MB, 5.62MB/s  [A
+
+  ..._madlad_7b_collection.tsv:  86%|████████▌ | 48.8MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  86%|████████▌ | 48.8MB / 57.1MB, 8.42MB/s  
+New Data Upload               :  80%|████████  | 33.8MB / 42.1MB, 5.84MB/s  [A
+
+  ..._madlad_7b_collection.tsv:  94%|█████████▍| 53.5MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  94%|█████████▍| 53.5MB / 57.1MB, 8.92MB/s  
+New Data Upload               :  92%|█████████▏| 38.6MB / 42.1MB, 6.43MB/s  [A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 56.7MB / 57.1MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 56.7MB / 57.1MB, 9.14MB/s  
+New Data Upload               :  99%|█████████▉| 41.7MB / 42.1MB, 6.73MB/s  [A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 56.7MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 56.7MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 56.7MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.1MB / 57.1MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 57.1MB / 57.1MB, 8.15MB/s  
+New Data Upload               : 100%|██████████| 42.1MB / 42.1MB, 6.02MB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.1MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.1MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.1MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.1MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.1MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.1MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.1MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.1MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.1MB / 57.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.1MB / 57.1MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 57.1MB / 57.1MB, 6.48MB/s  
+New Data Upload               : 100%|██████████| 42.1MB / 42.1MB, 4.78MB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.1MB / 57.1MB            
+  Translating english_collection.tsv: 157092lines [22:01,  1.47s/lines]  Translating english_collection.tsv: 157124lines [22:35,  1.34s/lines]  Translating english_collection.tsv: 157156lines [23:19,  1.35s/lines]  Translating english_collection.tsv: 157188lines [24:25,  1.57s/lines]  Translating english_collection.tsv: 157220lines [25:05,  1.47s/lines]  Translating english_collection.tsv: 157252lines [25:51,  1.46s/lines]  Translating english_collection.tsv: 157284lines [26:32,  1.41s/lines]  Translating english_collection.tsv: 157316lines [27:04,  1.28s/lines]  Translating english_collection.tsv: 157348lines [27:51,  1.35s/lines]  Translating english_collection.tsv: 157380lines [28:30,  1.30s/lines]  Translating english_collection.tsv: 157412lines [29:04,  1.23s/lines]  Translating english_collection.tsv: 157444lines [29:53,  1.32s/lines]  Translating english_collection.tsv: 157476lines [30:43,  1.40s/lines]  Translating english_collection.tsv: 157508lines [31:41,  1.52s/lines]  Translating english_collection.tsv: 157540lines [32:29,  1.51s/lines]  Translating english_collection.tsv: 157572lines [33:03,  1.38s/lines]  Translating english_collection.tsv: 157604lines [33:37,  1.29s/lines]  Translating english_collection.tsv: 157636lines [34:19,  1.29s/lines]  Translating english_collection.tsv: 157668lines [34:57,  1.26s/lines]  Translating english_collection.tsv: 157700lines [35:53,  1.41s/lines]  Translating english_collection.tsv: 157732lines [36:59,  1.61s/lines]  Translating english_collection.tsv: 157764lines [37:32,  1.43s/lines]  Translating english_collection.tsv: 157796lines [38:08,  1.34s/lines]  Translating english_collection.tsv: 157828lines [38:49,  1.33s/lines]  Translating english_collection.tsv: 157860lines [39:21,  1.23s/lines]  Translating english_collection.tsv: 157892lines [39:50,  1.13s/lines]  Translating english_collection.tsv: 157924lines [40:40,  1.26s/lines]  Translating english_collection.tsv: 157956lines [41:18,  1.24s/lines]  Translating english_collection.tsv: 157988lines [41:54,  1.21s/lines]  Translating english_collection.tsv: 158020lines [42:26,  1.14s/lines]  Translating english_collection.tsv: 158052lines [43:04,  1.16s/lines]  Translating english_collection.tsv: 158084lines [43:33,  1.08s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  83%|████████▎ | 48.0MB / 57.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  83%|████████▎ | 48.0MB / 57.4MB            [A[AProcessing Files (0 / 1)      :  83%|████████▎ | 48.0MB / 57.4MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.0MB / 57.4MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 57.0MB / 57.4MB, 45.2MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.0MB / 57.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.0MB / 57.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.0MB / 57.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.0MB / 57.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.0MB / 57.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.0MB / 57.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.0MB / 57.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.4MB / 57.4MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 57.4MB / 57.4MB, 5.27MB/s  
+New Data Upload               : 100%|██████████|  438kB /  438kB,  243kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.4MB / 57.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.4MB / 57.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.4MB / 57.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.4MB / 57.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.4MB / 57.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.4MB / 57.4MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 57.4MB / 57.4MB, 3.39MB/s  
+New Data Upload               : 100%|██████████|  438kB /  438kB,  156kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.4MB / 57.4MB            
+  Translating english_collection.tsv: 158116lines [44:14,  1.14s/lines]  Translating english_collection.tsv: 158148lines [44:58,  1.21s/lines]  Translating english_collection.tsv: 158180lines [45:32,  1.17s/lines]  Translating english_collection.tsv: 158212lines [46:03,  1.10s/lines]  Translating english_collection.tsv: 158244lines [46:42,  1.14s/lines]  Translating english_collection.tsv: 158276lines [47:23,  1.18s/lines]  Translating english_collection.tsv: 158308lines [48:00,  1.18s/lines]  Translating english_collection.tsv: 158340lines [48:38,  1.18s/lines]  Translating english_collection.tsv: 158372lines [49:18,  1.20s/lines]  Translating english_collection.tsv: 158404lines [49:52,  1.15s/lines]  Translating english_collection.tsv: 158436lines [50:28,  1.15s/lines]  Translating english_collection.tsv: 158468lines [51:02,  1.12s/lines]  Translating english_collection.tsv: 158500lines [51:30,  1.05s/lines]  Translating english_collection.tsv: 158532lines [52:14,  1.15s/lines]  Translating english_collection.tsv: 158564lines [52:40,  1.05s/lines]  Translating english_collection.tsv: 158596lines [53:16,  1.07s/lines]  Translating english_collection.tsv: 158628lines [53:51,  1.08s/lines]  Translating english_collection.tsv: 158660lines [54:42,  1.23s/lines]  Translating english_collection.tsv: 158692lines [55:41,  1.41s/lines]  Translating english_collection.tsv: 158724lines [56:49,  1.63s/lines]  Translating english_collection.tsv: 158756lines [57:30,  1.53s/lines]  Translating english_collection.tsv: 158788lines [58:31,  1.64s/lines]  Translating english_collection.tsv: 158820lines [59:23,  1.63s/lines]  Translating english_collection.tsv: 158852lines [1:00:09,  1.58s/lines]  Translating english_collection.tsv: 158884lines [1:00:55,  1.54s/lines]  Translating english_collection.tsv: 158916lines [1:02:27,  1.93s/lines]  Translating english_collection.tsv: 158948lines [1:03:24,  1.89s/lines]  Translating english_collection.tsv: 158980lines [1:04:28,  1.92s/lines]  Translating english_collection.tsv: 159012lines [1:05:36,  1.99s/lines]  Translating english_collection.tsv: 159044lines [1:06:34,  1.93s/lines]  Translating english_collection.tsv: 159076lines [1:07:43,  2.00s/lines]  Translating english_collection.tsv: 159108lines [1:08:27,  1.81s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  97%|█████████▋| 56.0MB / 57.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  97%|█████████▋| 56.0MB / 57.8MB            [A[AProcessing Files (0 / 1)      :  97%|█████████▋| 56.0MB / 57.8MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.4MB / 57.8MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 57.4MB / 57.8MB, 7.09MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.4MB / 57.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.4MB / 57.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.4MB / 57.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.8MB / 57.8MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 57.8MB / 57.8MB, 1.81MB/s  
+New Data Upload               : 100%|██████████|  389kB /  389kB,  389kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.8MB / 57.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.8MB / 57.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.8MB / 57.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.8MB / 57.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.8MB / 57.8MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 57.8MB / 57.8MB, 1.00MB/s  
+New Data Upload               : 100%|██████████|  389kB /  389kB,  216kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 57.8MB / 57.8MB            
+  Translating english_collection.tsv: 159140lines [1:09:34,  1.89s/lines]  Translating english_collection.tsv: 159172lines [1:10:29,  1.84s/lines]  Translating english_collection.tsv: 159204lines [1:11:15,  1.72s/lines]  Translating english_collection.tsv: 159236lines [1:12:14,  1.76s/lines]  Translating english_collection.tsv: 159268lines [1:13:09,  1.74s/lines]  Translating english_collection.tsv: 159300lines [1:14:10,  1.79s/lines]  Translating english_collection.tsv: 159332lines [1:15:22,  1.93s/lines]  Translating english_collection.tsv: 159364lines [1:16:07,  1.77s/lines]  Translating english_collection.tsv: 159396lines [1:17:08,  1.82s/lines]  Translating english_collection.tsv: 159428lines [1:18:31,  2.05s/lines]  Translating english_collection.tsv: 159460lines [1:19:15,  1.84s/lines]  Translating english_collection.tsv: 159492lines [1:20:12,  1.83s/lines]  Translating english_collection.tsv: 159524lines [1:20:57,  1.69s/lines]  Translating english_collection.tsv: 159556lines [1:21:55,  1.74s/lines]  Translating english_collection.tsv: 159588lines [1:22:39,  1.62s/lines]  Translating english_collection.tsv: 159620lines [1:23:16,  1.48s/lines]  Translating english_collection.tsv: 159652lines [1:24:21,  1.65s/lines]  Translating english_collection.tsv: 159684lines [1:25:06,  1.58s/lines]  Translating english_collection.tsv: 159716lines [1:25:46,  1.48s/lines]  Translating english_collection.tsv: 159748lines [1:26:43,  1.57s/lines]  Translating english_collection.tsv: 159780lines [1:28:06,  1.88s/lines]  Translating english_collection.tsv: 159812lines [1:28:49,  1.72s/lines]  Translating english_collection.tsv: 159844lines [1:29:52,  1.79s/lines]  Translating english_collection.tsv: 159876lines [1:30:34,  1.65s/lines]  Translating english_collection.tsv: 159908lines [1:31:39,  1.76s/lines]  Translating english_collection.tsv: 159940lines [1:32:35,  1.76s/lines]  Translating english_collection.tsv: 159972lines [1:33:26,  1.71s/lines]  Translating english_collection.tsv: 160004lines [1:34:25,  1.75s/lines]  Translating english_collection.tsv: 160036lines [1:35:40,  1.93s/lines]  Translating english_collection.tsv: 160068lines [1:36:37,  1.88s/lines]  Translating english_collection.tsv: 160100lines [1:38:07,  2.17s/lines]  Translating english_collection.tsv: 160132lines [1:41:52,  3.63s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.7MB / 58.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.7MB / 58.2MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 57.7MB / 58.2MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.7MB / 58.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.7MB / 58.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.7MB / 58.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.7MB / 58.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 57.7MB / 58.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.2MB / 58.2MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 58.2MB / 58.2MB,  381kB/s  
+New Data Upload               : 100%|██████████|  457kB /  457kB,  381kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.2MB / 58.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.2MB / 58.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.2MB / 58.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.2MB / 58.2MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 58.2MB / 58.2MB,  254kB/s  
+New Data Upload               : 100%|██████████|  457kB /  457kB,  254kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.2MB / 58.2MB            
+  Translating english_collection.tsv: 160164lines [1:43:30,  3.45s/lines]  Translating english_collection.tsv: 160196lines [1:44:40,  3.07s/lines]  Translating english_collection.tsv: 160228lines [1:45:36,  2.68s/lines]  Translating english_collection.tsv: 160260lines [1:46:25,  2.33s/lines]  Translating english_collection.tsv: 160292lines [1:47:21,  2.15s/lines]  Translating english_collection.tsv: 160324lines [1:48:39,  2.24s/lines]  Translating english_collection.tsv: 160356lines [1:49:37,  2.12s/lines]  Translating english_collection.tsv: 160388lines [1:50:17,  1.85s/lines]  Translating english_collection.tsv: 160420lines [1:51:22,  1.91s/lines]  Translating english_collection.tsv: 160452lines [1:52:18,  1.87s/lines]  Translating english_collection.tsv: 160484lines [1:53:06,  1.76s/lines]  Translating english_collection.tsv: 160516lines [1:53:55,  1.69s/lines]  Translating english_collection.tsv: 160548lines [1:54:52,  1.71s/lines]  Translating english_collection.tsv: 160580lines [1:56:08,  1.92s/lines]  Translating english_collection.tsv: 160612lines [1:56:53,  1.76s/lines]  Translating english_collection.tsv: 160644lines [1:57:30,  1.58s/lines]  Translating english_collection.tsv: 160676lines [1:58:24,  1.62s/lines]  Translating english_collection.tsv: 160708lines [1:59:29,  1.74s/lines]  Translating english_collection.tsv: 160740lines [2:00:01,  1.52s/lines]  Translating english_collection.tsv: 160772lines [2:00:51,  1.53s/lines]  Translating english_collection.tsv: 160804lines [2:01:50,  1.62s/lines]  Translating english_collection.tsv: 160836lines [2:03:19,  1.97s/lines]  Translating english_collection.tsv: 160868lines [2:04:20,  1.95s/lines]  Translating english_collection.tsv: 160900lines [2:05:59,  2.29s/lines]  Translating english_collection.tsv: 160932lines [2:08:03,  2.77s/lines]  Translating english_collection.tsv: 160964lines [2:08:37,  2.25s/lines]  Translating english_collection.tsv: 160996lines [2:09:26,  2.04s/lines]  Translating english_collection.tsv: 161028lines [2:10:09,  1.83s/lines]  Translating english_collection.tsv: 161060lines [2:10:38,  1.55s/lines]  Translating english_collection.tsv: 161092lines [2:11:10,  1.38s/lines]  Translating english_collection.tsv: 161124lines [2:11:42,  1.27s/lines]  Translating english_collection.tsv: 161156lines [2:12:27,  1.31s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.2MB / 58.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.2MB / 58.5MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 58.2MB / 58.5MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.2MB / 58.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.2MB / 58.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.2MB / 58.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.2MB / 58.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.5MB / 58.5MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 58.5MB / 58.5MB,  374kB/s  
+New Data Upload               : 100%|██████████|  374kB /  374kB,  374kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.5MB / 58.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.5MB / 58.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.5MB / 58.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.5MB / 58.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.5MB / 58.5MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 58.5MB / 58.5MB,  208kB/s  
+New Data Upload               : 100%|██████████|  374kB /  374kB,  208kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.5MB / 58.5MB            
+  Translating english_collection.tsv: 161188lines [2:13:00,  1.23s/lines]  Translating english_collection.tsv: 161220lines [2:13:42,  1.25s/lines]  Translating english_collection.tsv: 161252lines [2:14:12,  1.16s/lines]  Translating english_collection.tsv: 161284lines [2:14:48,  1.15s/lines]  Translating english_collection.tsv: 161316lines [2:15:14,  1.05s/lines]  Translating english_collection.tsv: 161348lines [2:15:45,  1.02s/lines]  Translating english_collection.tsv: 161380lines [2:16:19,  1.03s/lines]  Translating english_collection.tsv: 161412lines [2:16:51,  1.02s/lines]  Translating english_collection.tsv: 161444lines [2:17:36,  1.14s/lines]  Translating english_collection.tsv: 161476lines [2:18:17,  1.18s/lines]  Translating english_collection.tsv: 161508lines [2:18:50,  1.14s/lines]  Translating english_collection.tsv: 161540lines [2:19:58,  1.44s/lines]  Translating english_collection.tsv: 161572lines [2:20:56,  1.54s/lines]  Translating english_collection.tsv: 161604lines [2:21:38,  1.48s/lines]  Translating english_collection.tsv: 161636lines [2:22:29,  1.51s/lines]  Translating english_collection.tsv: 161668lines [2:23:11,  1.45s/lines]  Translating english_collection.tsv: 161700lines [2:23:58,  1.46s/lines]  Translating english_collection.tsv: 161732lines [2:24:37,  1.38s/lines]  Translating english_collection.tsv: 161764lines [2:25:11,  1.29s/lines]  Translating english_collection.tsv: 161796lines [2:26:03,  1.39s/lines]  Translating english_collection.tsv: 161828lines [2:27:02,  1.52s/lines]  Translating english_collection.tsv: 161860lines [2:27:59,  1.60s/lines]  Translating english_collection.tsv: 161892lines [2:28:21,  1.33s/lines]  Translating english_collection.tsv: 161924lines [2:29:22,  1.50s/lines]  Translating english_collection.tsv: 161956lines [2:29:56,  1.37s/lines]  Translating english_collection.tsv: 161988lines [2:30:22,  1.20s/lines]  Translating english_collection.tsv: 162020lines [2:32:32,  2.06s/lines]  Translating english_collection.tsv: 162052lines [2:33:07,  1.77s/lines]  Translating english_collection.tsv: 162084lines [2:33:42,  1.57s/lines]  Translating english_collection.tsv: 162116lines [2:34:27,  1.51s/lines]  Translating english_collection.tsv: 162148lines [2:35:12,  1.49s/lines]  Translating english_collection.tsv: 162180lines [2:35:39,  1.29s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.4MB / 58.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.4MB / 58.9MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 58.4MB / 58.9MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.4MB / 58.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.4MB / 58.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.4MB / 58.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.4MB / 58.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.9MB / 58.9MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 58.9MB / 58.9MB,  477kB/s  
+New Data Upload               : 100%|██████████|  478kB /  478kB,  477kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.9MB / 58.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.9MB / 58.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.9MB / 58.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.9MB / 58.9MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 58.9MB / 58.9MB,  299kB/s  
+New Data Upload               : 100%|██████████|  478kB /  478kB,  299kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 58.9MB / 58.9MB            
+  Translating english_collection.tsv: 162212lines [2:36:35,  1.43s/lines]  Translating english_collection.tsv: 162244lines [2:37:19,  1.41s/lines]  Translating english_collection.tsv: 162276lines [2:38:06,  1.43s/lines]  Translating english_collection.tsv: 162308lines [2:38:49,  1.41s/lines]  Translating english_collection.tsv: 162340lines [2:39:29,  1.36s/lines]  Translating english_collection.tsv: 162372lines [2:40:10,  1.34s/lines]  Translating english_collection.tsv: 162404lines [2:41:01,  1.41s/lines]  Translating english_collection.tsv: 162436lines [2:41:35,  1.31s/lines]  Translating english_collection.tsv: 162468lines [2:42:08,  1.22s/lines]  Translating english_collection.tsv: 162500lines [2:43:02,  1.36s/lines]  Translating english_collection.tsv: 162532lines [2:43:37,  1.28s/lines]  Translating english_collection.tsv: 162564lines [2:44:23,  1.33s/lines]  Translating english_collection.tsv: 162596lines [2:45:19,  1.46s/lines]  Translating english_collection.tsv: 162628lines [2:46:06,  1.45s/lines]  Translating english_collection.tsv: 162660lines [2:46:48,  1.41s/lines]  Translating english_collection.tsv: 162692lines [2:47:14,  1.24s/lines]  Translating english_collection.tsv: 162724lines [2:47:59,  1.29s/lines]  Translating english_collection.tsv: 162756lines [2:48:51,  1.39s/lines]  Translating english_collection.tsv: 162788lines [2:49:36,  1.39s/lines]  Translating english_collection.tsv: 162820lines [2:50:10,  1.30s/lines]  Translating english_collection.tsv: 162852lines [2:50:45,  1.23s/lines]  Translating english_collection.tsv: 162884lines [2:51:19,  1.18s/lines]  Translating english_collection.tsv: 162916lines [2:52:01,  1.22s/lines]  Translating english_collection.tsv: 162948lines [2:52:34,  1.17s/lines]  Translating english_collection.tsv: 162980lines [2:53:04,  1.09s/lines]  Translating english_collection.tsv: 163012lines [2:53:47,  1.17s/lines]  Translating english_collection.tsv: 163044lines [2:54:10,  1.04s/lines]  Translating english_collection.tsv: 163076lines [2:55:33,  1.50s/lines]  Translating english_collection.tsv: 163108lines [2:56:03,  1.33s/lines]  Translating english_collection.tsv: 163140lines [2:56:27,  1.16s/lines]  Translating english_collection.tsv: 163172lines [2:57:04,  1.16s/lines]  Translating english_collection.tsv: 163204lines [2:57:41,  1.16s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.8MB / 59.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.8MB / 59.3MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 58.8MB / 59.3MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.8MB / 59.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.8MB / 59.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.8MB / 59.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 58.8MB / 59.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 59.3MB / 59.3MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 59.3MB / 59.3MB,  499kB/s  
+New Data Upload               : 100%|██████████|  499kB /  499kB,  499kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 59.3MB / 59.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 59.3MB / 59.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 59.3MB / 59.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 59.3MB / 59.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 59.3MB / 59.3MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 59.3MB / 59.3MB,  277kB/s  
+New Data Upload               : 100%|██████████|  499kB /  499kB,  277kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 59.3MB / 59.3MB            
+  Translating english_collection.tsv: 163236lines [2:58:31,  1.28s/lines]  Translating english_collection.tsv: 163268lines [2:59:09,  1.25s/lines]  Translating english_collection.tsv: 163300lines [3:00:02,  1.38s/lines]  Translating english_collection.tsv: 163332lines [3:01:06,  1.56s/lines]  Translating english_collection.tsv: 163364lines [3:01:36,  1.37s/lines]  Translating english_collection.tsv: 163396lines [3:02:07,  1.25s/lines]  Translating english_collection.tsv: 163428lines [3:02:40,  1.18s/lines]  Translating english_collection.tsv: 163460lines [3:03:28,  1.28s/lines]  Translating english_collection.tsv: 163492lines [3:04:31,  1.49s/lines]  Translating english_collection.tsv: 163524lines [3:05:00,  1.31s/lines]  Translating english_collection.tsv: 163556lines [3:05:45,  1.34s/lines]  Translating english_collection.tsv: 163588lines [3:06:22,  1.29s/lines]  Translating english_collection.tsv: 163620lines [3:07:03,  1.28s/lines]  Translating english_collection.tsv: 163652lines [3:07:25,  1.10s/lines]  Translating english_collection.tsv: 163684lines [3:07:59,  1.09s/lines]  Translating english_collection.tsv: 163716lines [3:08:35,  1.10s/lines]  Translating english_collection.tsv: 163748lines [3:09:16,  1.16s/lines]  Translating english_collection.tsv: 163780lines [3:09:54,  1.16s/lines]  Translating english_collection.tsv: 163812lines [3:10:51,  1.35s/lines]  Translating english_collection.tsv: 163844lines [3:11:33,  1.34s/lines]  Translating english_collection.tsv: 163876lines [3:12:37,  1.54s/lines]  Translating english_collection.tsv: 163908lines [3:13:08,  1.37s/lines]  Translating english_collection.tsv: 163940lines [3:13:45,  1.30s/lines]  Translating english_collection.tsv: 163972lines [3:14:30,  1.33s/lines]  Translating english_collection.tsv: 164004lines [3:15:26,  1.46s/lines]  Translating english_collection.tsv: 164036lines [3:15:57,  1.31s/lines]  Translating english_collection.tsv: 164068lines [3:16:27,  1.20s/lines]  Translating english_collection.tsv: 164100lines [3:17:05,  1.20s/lines]  Translating english_collection.tsv: 164132lines [3:17:58,  1.33s/lines]  Translating english_collection.tsv: 164164lines [3:18:27,  1.21s/lines]  Translating english_collection.tsv: 164196lines [3:19:31,  1.44s/lines]  Translating english_collection.tsv: 164228lines [3:20:07,  1.35s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 59.2MB / 59.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 59.2MB / 59.7MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 59.2MB / 59.7MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 59.2MB / 59.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 59.2MB / 59.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 59.2MB / 59.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 59.2MB / 59.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 59.7MB / 59.7MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 59.7MB / 59.7MB,  464kB/s  
+New Data Upload               : 100%|██████████|  464kB /  464kB,  464kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 59.7MB / 59.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 59.7MB / 59.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 59.7MB / 59.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 59.7MB / 59.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 59.7MB / 59.7MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 59.7MB / 59.7MB,  258kB/s  
+New Data Upload               : 100%|██████████|  464kB /  464kB,  258kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 59.7MB / 59.7MB            
+  Translating english_collection.tsv: 164260lines [3:20:46,  1.31s/lines]  Translating english_collection.tsv: 164292lines [3:21:23,  1.26s/lines]  Translating english_collection.tsv: 164324lines [3:21:54,  1.17s/lines]  Translating english_collection.tsv: 164356lines [3:22:15,  1.02s/lines]  Translating english_collection.tsv: 164388lines [3:22:54,  1.08s/lines]  Translating english_collection.tsv: 164420lines [3:23:41,  1.20s/lines]  Translating english_collection.tsv: 164452lines [3:24:37,  1.36s/lines]  Translating english_collection.tsv: 164484lines [3:25:07,  1.23s/lines]  Translating english_collection.tsv: 164516lines [3:25:43,  1.21s/lines]  Translating english_collection.tsv: 164548lines [3:26:07,  1.07s/lines]  Translating english_collection.tsv: 164580lines [3:27:03,  1.27s/lines]  Translating english_collection.tsv: 164612lines [3:27:35,  1.19s/lines]  Translating english_collection.tsv: 164644lines [3:28:14,  1.20s/lines]  Translating english_collection.tsv: 164676lines [3:28:49,  1.16s/lines]  Translating english_collection.tsv: 164708lines [3:29:31,  1.21s/lines]  Translating english_collection.tsv: 164740lines [3:30:34,  1.44s/lines]  Translating english_collection.tsv: 164772lines [3:31:13,  1.37s/lines]  Translating english_collection.tsv: 164804lines [3:32:01,  1.41s/lines]  Translating english_collection.tsv: 164836lines [3:33:07,  1.61s/lines]  Translating english_collection.tsv: 164868lines [3:33:37,  1.40s/lines]  Translating english_collection.tsv: 164900lines [3:34:14,  1.33s/lines]  Translating english_collection.tsv: 164932lines [3:34:58,  1.35s/lines]  Translating english_collection.tsv: 164964lines [3:35:31,  1.25s/lines]  Translating english_collection.tsv: 164996lines [3:36:01,  1.16s/lines]  Translating english_collection.tsv: 165028lines [3:36:32,  1.10s/lines]  Translating english_collection.tsv: 165060lines [3:37:19,  1.21s/lines]  Translating english_collection.tsv: 165092lines [3:37:53,  1.17s/lines]  Translating english_collection.tsv: 165124lines [3:38:29,  1.15s/lines]  Translating english_collection.tsv: 165156lines [3:39:10,  1.19s/lines]  Translating english_collection.tsv: 165188lines [3:39:51,  1.22s/lines]  Translating english_collection.tsv: 165220lines [3:40:43,  1.34s/lines]  Translating english_collection.tsv: 165252lines [3:41:16,  1.25s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 59.6MB / 60.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 59.6MB / 60.0MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 59.6MB / 60.0MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 59.6MB / 60.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 59.6MB / 60.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 59.6MB / 60.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 59.6MB / 60.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 59.6MB / 60.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.0MB / 60.0MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 60.0MB / 60.0MB,  378kB/s  
+New Data Upload               : 100%|██████████|  454kB /  454kB,  378kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.0MB / 60.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.0MB / 60.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.0MB / 60.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.0MB / 60.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.0MB / 60.0MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 60.0MB / 60.0MB,  227kB/s  
+New Data Upload               : 100%|██████████|  454kB /  454kB,  227kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.0MB / 60.0MB            
+  Translating english_collection.tsv: 165284lines [3:41:44,  1.13s/lines]  Translating english_collection.tsv: 165316lines [3:42:15,  1.09s/lines]  Translating english_collection.tsv: 165348lines [3:42:54,  1.13s/lines]  Translating english_collection.tsv: 165380lines [3:43:19,  1.02s/lines]  Translating english_collection.tsv: 165412lines [3:43:58,  1.08s/lines]  Translating english_collection.tsv: 165444lines [3:45:55,  1.85s/lines]  Translating english_collection.tsv: 165476lines [3:46:43,  1.75s/lines]  Translating english_collection.tsv: 165508lines [3:47:43,  1.79s/lines]  Translating english_collection.tsv: 165540lines [3:48:41,  1.80s/lines]  Translating english_collection.tsv: 165572lines [3:49:41,  1.82s/lines]  Translating english_collection.tsv: 165604lines [3:50:24,  1.67s/lines]  Translating english_collection.tsv: 165636lines [3:50:54,  1.45s/lines]  Translating english_collection.tsv: 165668lines [3:51:33,  1.38s/lines]  Translating english_collection.tsv: 165700lines [3:52:21,  1.41s/lines]  Translating english_collection.tsv: 165732lines [3:52:52,  1.29s/lines]  Translating english_collection.tsv: 165764lines [3:53:32,  1.27s/lines]  Translating english_collection.tsv: 165796lines [3:54:22,  1.36s/lines]  Translating english_collection.tsv: 165828lines [3:55:07,  1.37s/lines]  Translating english_collection.tsv: 165860lines [3:56:08,  1.53s/lines]  Translating english_collection.tsv: 165892lines [3:56:47,  1.44s/lines]  Translating english_collection.tsv: 165924lines [3:57:43,  1.53s/lines]  Translating english_collection.tsv: 165956lines [3:58:21,  1.44s/lines]  Translating english_collection.tsv: 165988lines [3:58:54,  1.31s/lines]  Translating english_collection.tsv: 166020lines [3:59:30,  1.26s/lines]  Translating english_collection.tsv: 166052lines [4:00:14,  1.29s/lines]  Translating english_collection.tsv: 166084lines [4:00:47,  1.21s/lines]  Translating english_collection.tsv: 166116lines [4:01:29,  1.24s/lines]  Translating english_collection.tsv: 166148lines [4:02:20,  1.35s/lines]  Translating english_collection.tsv: 166180lines [4:03:07,  1.38s/lines]  Translating english_collection.tsv: 166212lines [4:03:34,  1.23s/lines]  Translating english_collection.tsv: 166244lines [4:04:03,  1.12s/lines]  Translating english_collection.tsv: 166276lines [4:04:51,  1.24s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  93%|█████████▎| 56.0MB / 60.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  93%|█████████▎| 56.0MB / 60.4MB            [A[AProcessing Files (0 / 1)      :  93%|█████████▎| 56.0MB / 60.4MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 60.0MB / 60.4MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 60.0MB / 60.4MB, 19.9MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 60.0MB / 60.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 60.0MB / 60.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 60.0MB / 60.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.4MB / 60.4MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 60.4MB / 60.4MB, 4.43MB/s  
+New Data Upload               : 100%|██████████|  441kB /  441kB,  441kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.4MB / 60.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.4MB / 60.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.4MB / 60.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.4MB / 60.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.4MB / 60.4MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 60.4MB / 60.4MB, 2.46MB/s  
+New Data Upload               : 100%|██████████|  441kB /  441kB,  245kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.4MB / 60.4MB            
+  Translating english_collection.tsv: 166308lines [4:05:36,  1.29s/lines]  Translating english_collection.tsv: 166340lines [4:06:03,  1.16s/lines]  Translating english_collection.tsv: 166372lines [4:06:55,  1.30s/lines]  Translating english_collection.tsv: 166404lines [4:07:38,  1.31s/lines]  Translating english_collection.tsv: 166436lines [4:08:16,  1.27s/lines]  Translating english_collection.tsv: 166468lines [4:08:51,  1.22s/lines]  Translating english_collection.tsv: 166500lines [4:09:40,  1.31s/lines]  Translating english_collection.tsv: 166532lines [4:10:20,  1.30s/lines]  Translating english_collection.tsv: 166564lines [4:11:03,  1.31s/lines]  Translating english_collection.tsv: 166596lines [4:11:58,  1.43s/lines]  Translating english_collection.tsv: 166628lines [4:12:30,  1.30s/lines]  Translating english_collection.tsv: 166660lines [4:13:16,  1.35s/lines]  Translating english_collection.tsv: 166692lines [4:14:28,  1.61s/lines]  Translating english_collection.tsv: 166724lines [4:15:06,  1.49s/lines]  Translating english_collection.tsv: 166756lines [4:15:46,  1.41s/lines]  Translating english_collection.tsv: 166788lines [4:16:19,  1.31s/lines]  Translating english_collection.tsv: 166820lines [4:16:57,  1.27s/lines]  Translating english_collection.tsv: 166852lines [4:18:07,  1.55s/lines]  Translating english_collection.tsv: 166884lines [4:18:36,  1.35s/lines]  Translating english_collection.tsv: 166916lines [4:19:09,  1.26s/lines]  Translating english_collection.tsv: 166948lines [4:19:50,  1.26s/lines]  Translating english_collection.tsv: 166980lines [4:20:34,  1.30s/lines]  Translating english_collection.tsv: 167012lines [4:21:25,  1.39s/lines]  Translating english_collection.tsv: 167044lines [4:22:04,  1.33s/lines]  Translating english_collection.tsv: 167076lines [4:22:38,  1.25s/lines]  Translating english_collection.tsv: 167108lines [4:23:34,  1.40s/lines]  Translating english_collection.tsv: 167140lines [4:24:18,  1.40s/lines]  Translating english_collection.tsv: 167172lines [4:24:51,  1.29s/lines]  Translating english_collection.tsv: 167204lines [4:25:28,  1.25s/lines]  Translating english_collection.tsv: 167236lines [4:26:06,  1.23s/lines]  Translating english_collection.tsv: 167268lines [4:26:45,  1.23s/lines]  Translating english_collection.tsv: 167300lines [4:27:23,  1.21s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  79%|███████▉  | 48.0MB / 60.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  79%|███████▉  | 48.0MB / 60.8MB            [A[AProcessing Files (0 / 1)      :  79%|███████▉  | 48.0MB / 60.8MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 60.4MB / 60.8MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 60.4MB / 60.8MB, 62.3MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 60.4MB / 60.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 60.4MB / 60.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 60.4MB / 60.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.8MB / 60.8MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 60.8MB / 60.8MB, 12.8MB/s  
+New Data Upload               : 100%|██████████|  424kB /  424kB,  424kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.8MB / 60.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.8MB / 60.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.8MB / 60.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.8MB / 60.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.8MB / 60.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.8MB / 60.8MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 60.8MB / 60.8MB, 6.42MB/s  
+New Data Upload               : 100%|██████████|  424kB /  424kB,  212kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 60.8MB / 60.8MB            
+  Translating english_collection.tsv: 167332lines [4:28:14,  1.33s/lines]  Translating english_collection.tsv: 167364lines [4:29:01,  1.37s/lines]  Translating english_collection.tsv: 167396lines [4:31:19,  2.26s/lines]  Translating english_collection.tsv: 167428lines [4:32:30,  2.24s/lines]  Translating english_collection.tsv: 167460lines [4:33:21,  2.05s/lines]  Translating english_collection.tsv: 167492lines [4:33:56,  1.76s/lines]  Translating english_collection.tsv: 167524lines [4:34:35,  1.60s/lines]  Translating english_collection.tsv: 167556lines [4:35:12,  1.46s/lines]  Translating english_collection.tsv: 167588lines [4:35:42,  1.31s/lines]  Translating english_collection.tsv: 167620lines [4:36:21,  1.28s/lines]  Translating english_collection.tsv: 167652lines [4:37:05,  1.32s/lines]  Translating english_collection.tsv: 167684lines [4:37:42,  1.26s/lines]  Translating english_collection.tsv: 167716lines [4:38:32,  1.36s/lines]  Translating english_collection.tsv: 167748lines [4:39:03,  1.24s/lines]  Translating english_collection.tsv: 167780lines [4:39:33,  1.15s/lines]  Translating english_collection.tsv: 167812lines [4:41:30,  1.90s/lines]  Translating english_collection.tsv: 167844lines [4:42:14,  1.74s/lines]  Translating english_collection.tsv: 167876lines [4:43:02,  1.67s/lines]  Translating english_collection.tsv: 167908lines [4:43:49,  1.61s/lines]  Translating english_collection.tsv: 167940lines [4:44:17,  1.38s/lines]  Translating english_collection.tsv: 167972lines [4:44:51,  1.30s/lines]  Translating english_collection.tsv: 168004lines [4:45:30,  1.27s/lines]  Translating english_collection.tsv: 168036lines [4:46:08,  1.25s/lines]  Translating english_collection.tsv: 168068lines [4:46:48,  1.24s/lines]  Translating english_collection.tsv: 168100lines [4:47:25,  1.22s/lines]  Translating english_collection.tsv: 168132lines [4:48:13,  1.31s/lines]  Translating english_collection.tsv: 168164lines [4:49:00,  1.35s/lines]  Translating english_collection.tsv: 168196lines [4:49:29,  1.22s/lines]  Translating english_collection.tsv: 168228lines [4:50:10,  1.24s/lines]  Translating english_collection.tsv: 168260lines [4:50:40,  1.15s/lines]  Translating english_collection.tsv: 168292lines [4:51:15,  1.13s/lines]  Translating english_collection.tsv: 168324lines [4:51:47,  1.09s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 60.8MB / 61.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 60.8MB / 61.2MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 60.8MB / 61.2MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 60.8MB / 61.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 60.8MB / 61.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 60.8MB / 61.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 60.8MB / 61.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 60.8MB / 61.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.2MB / 61.2MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 61.2MB / 61.2MB,  313kB/s  
+New Data Upload               : 100%|██████████|  375kB /  375kB,  313kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.2MB / 61.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.2MB / 61.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.2MB / 61.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.2MB / 61.2MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 61.2MB / 61.2MB,  208kB/s  
+New Data Upload               : 100%|██████████|  375kB /  375kB,  208kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.2MB / 61.2MB            
+  Translating english_collection.tsv: 168356lines [4:52:21,  1.09s/lines]  Translating english_collection.tsv: 168388lines [4:52:55,  1.08s/lines]  Translating english_collection.tsv: 168420lines [4:53:31,  1.09s/lines]  Translating english_collection.tsv: 168452lines [4:54:18,  1.21s/lines]  Translating english_collection.tsv: 168484lines [4:55:05,  1.28s/lines]  Translating english_collection.tsv: 168516lines [4:56:07,  1.48s/lines]  Translating english_collection.tsv: 168548lines [4:56:44,  1.38s/lines]  Translating english_collection.tsv: 168580lines [4:57:20,  1.31s/lines]  Translating english_collection.tsv: 168612lines [4:58:05,  1.34s/lines]  Translating english_collection.tsv: 168644lines [4:58:28,  1.15s/lines]  Translating english_collection.tsv: 168676lines [4:59:05,  1.15s/lines]  Translating english_collection.tsv: 168708lines [4:59:40,  1.13s/lines]  Translating english_collection.tsv: 168740lines [5:00:33,  1.30s/lines]  Translating english_collection.tsv: 168772lines [5:01:13,  1.28s/lines]  Translating english_collection.tsv: 168804lines [5:01:51,  1.25s/lines]  Translating english_collection.tsv: 168836lines [5:02:54,  1.47s/lines]  Translating english_collection.tsv: 168868lines [5:03:33,  1.39s/lines]  Translating english_collection.tsv: 168900lines [5:04:10,  1.32s/lines]  Translating english_collection.tsv: 168932lines [5:04:42,  1.23s/lines]  Translating english_collection.tsv: 168964lines [5:05:51,  1.50s/lines]  Translating english_collection.tsv: 168996lines [5:06:34,  1.46s/lines]  Translating english_collection.tsv: 169028lines [5:07:07,  1.32s/lines]  Translating english_collection.tsv: 169060lines [5:07:48,  1.32s/lines]  Translating english_collection.tsv: 169092lines [5:08:14,  1.16s/lines]  Translating english_collection.tsv: 169124lines [5:09:16,  1.40s/lines]  Translating english_collection.tsv: 169156lines [5:09:45,  1.25s/lines]  Translating english_collection.tsv: 169188lines [5:10:21,  1.21s/lines]  Translating english_collection.tsv: 169220lines [5:11:02,  1.23s/lines]  Translating english_collection.tsv: 169252lines [5:11:33,  1.15s/lines]  Translating english_collection.tsv: 169284lines [5:12:16,  1.21s/lines]  Translating english_collection.tsv: 169316lines [5:12:49,  1.16s/lines]  Translating english_collection.tsv: 169348lines [5:13:32,  1.21s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.1MB / 61.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.1MB / 61.6MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 61.1MB / 61.6MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.1MB / 61.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.1MB / 61.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.1MB / 61.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.1MB / 61.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.6MB / 61.6MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 61.6MB / 61.6MB,  424kB/s  
+New Data Upload               : 100%|██████████|  424kB /  424kB,  424kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.6MB / 61.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.6MB / 61.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.6MB / 61.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.6MB / 61.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.6MB / 61.6MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 61.6MB / 61.6MB,  236kB/s  
+New Data Upload               : 100%|██████████|  424kB /  424kB,  236kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.6MB / 61.6MB            
+  Translating english_collection.tsv: 169380lines [5:14:44,  1.52s/lines]  Translating english_collection.tsv: 169412lines [5:15:31,  1.50s/lines]  Translating english_collection.tsv: 169444lines [5:15:57,  1.30s/lines]  Translating english_collection.tsv: 169476lines [5:16:24,  1.17s/lines]  Translating english_collection.tsv: 169508lines [5:16:54,  1.10s/lines]  Translating english_collection.tsv: 169540lines [5:17:32,  1.12s/lines]  Translating english_collection.tsv: 169572lines [5:17:59,  1.04s/lines]  Translating english_collection.tsv: 169604lines [5:18:44,  1.15s/lines]  Translating english_collection.tsv: 169636lines [5:19:14,  1.09s/lines]  Translating english_collection.tsv: 169668lines [5:19:53,  1.13s/lines]  Translating english_collection.tsv: 169700lines [5:20:29,  1.13s/lines]  Translating english_collection.tsv: 169732lines [5:21:02,  1.09s/lines]  Translating english_collection.tsv: 169764lines [5:21:40,  1.12s/lines]  Translating english_collection.tsv: 169796lines [5:22:17,  1.14s/lines]  Translating english_collection.tsv: 169828lines [5:22:54,  1.14s/lines]  Translating english_collection.tsv: 169860lines [5:23:21,  1.05s/lines]  Translating english_collection.tsv: 169892lines [5:23:58,  1.08s/lines]  Translating english_collection.tsv: 169924lines [5:24:27,  1.03s/lines]  Translating english_collection.tsv: 169956lines [5:24:52,  1.05lines/s]  Translating english_collection.tsv: 169988lines [5:25:26,  1.01lines/s]  Translating english_collection.tsv: 170020lines [5:25:53,  1.06lines/s]  Translating english_collection.tsv: 170052lines [5:26:25,  1.04lines/s]  Translating english_collection.tsv: 170084lines [5:27:28,  1.26s/lines]  Translating english_collection.tsv: 170116lines [5:27:53,  1.12s/lines]  Translating english_collection.tsv: 170148lines [5:28:27,  1.10s/lines]  Translating english_collection.tsv: 170180lines [5:29:02,  1.10s/lines]  Translating english_collection.tsv: 170212lines [5:29:25,  1.02lines/s]  Translating english_collection.tsv: 170244lines [5:29:57,  1.01lines/s]  Translating english_collection.tsv: 170276lines [5:32:00,  1.85s/lines]  Translating english_collection.tsv: 170308lines [5:32:40,  1.67s/lines]  Translating english_collection.tsv: 170340lines [5:33:17,  1.51s/lines]  Translating english_collection.tsv: 170372lines [5:34:02,  1.49s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  90%|█████████ | 56.0MB / 61.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  90%|█████████ | 56.0MB / 61.9MB            [A[AProcessing Files (0 / 1)      :  90%|█████████ | 56.0MB / 61.9MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.5MB / 61.9MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 61.5MB / 61.9MB, 27.5MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.5MB / 61.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.5MB / 61.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.5MB / 61.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.5MB / 61.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.9MB / 61.9MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 61.9MB / 61.9MB, 4.94MB/s  
+New Data Upload               : 100%|██████████|  431kB /  431kB,  359kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.9MB / 61.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.9MB / 61.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.9MB / 61.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.9MB / 61.9MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 61.9MB / 61.9MB, 3.29MB/s  
+New Data Upload               : 100%|██████████|  431kB /  431kB,  239kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 61.9MB / 61.9MB            
+  Translating english_collection.tsv: 170404lines [5:34:48,  1.47s/lines]  Translating english_collection.tsv: 170436lines [5:35:17,  1.30s/lines]  Translating english_collection.tsv: 170468lines [5:36:05,  1.36s/lines]  Translating english_collection.tsv: 170500lines [5:36:34,  1.22s/lines]  Translating english_collection.tsv: 170532lines [5:36:58,  1.08s/lines]  Translating english_collection.tsv: 170564lines [5:37:47,  1.21s/lines]  Translating english_collection.tsv: 170596lines [5:38:12,  1.08s/lines]  Translating english_collection.tsv: 170628lines [5:38:42,  1.04s/lines]  Translating english_collection.tsv: 170660lines [5:39:29,  1.17s/lines]  Translating english_collection.tsv: 170692lines [5:40:24,  1.33s/lines]  Translating english_collection.tsv: 170724lines [5:41:08,  1.35s/lines]  Translating english_collection.tsv: 170756lines [5:41:49,  1.32s/lines]  Translating english_collection.tsv: 170788lines [5:42:20,  1.23s/lines]  Translating english_collection.tsv: 170820lines [5:43:00,  1.22s/lines]  Translating english_collection.tsv: 170852lines [5:43:33,  1.17s/lines]  Translating english_collection.tsv: 170884lines [5:44:05,  1.12s/lines]  Translating english_collection.tsv: 170916lines [5:44:52,  1.22s/lines]  Translating english_collection.tsv: 170948lines [5:45:29,  1.21s/lines]  Translating english_collection.tsv: 170980lines [5:46:05,  1.18s/lines]  Translating english_collection.tsv: 171012lines [5:46:38,  1.14s/lines]  Translating english_collection.tsv: 171044lines [5:47:03,  1.02s/lines]  Translating english_collection.tsv: 171076lines [5:47:50,  1.16s/lines]  Translating english_collection.tsv: 171108lines [5:48:23,  1.12s/lines]  Translating english_collection.tsv: 171140lines [5:49:07,  1.20s/lines]  Translating english_collection.tsv: 171172lines [5:49:41,  1.15s/lines]  Translating english_collection.tsv: 171204lines [5:50:42,  1.38s/lines]  Translating english_collection.tsv: 171236lines [5:51:16,  1.29s/lines]  Translating english_collection.tsv: 171268lines [5:51:45,  1.17s/lines]  Translating english_collection.tsv: 171300lines [5:52:41,  1.34s/lines]  Translating english_collection.tsv: 171332lines [5:53:40,  1.50s/lines]  Translating english_collection.tsv: 171364lines [5:54:29,  1.51s/lines]  Translating english_collection.tsv: 171396lines [5:55:08,  1.42s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  90%|████████▉ | 56.0MB / 62.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  90%|████████▉ | 56.0MB / 62.3MB            [A[AProcessing Files (0 / 1)      :  90%|████████▉ | 56.0MB / 62.3MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.9MB / 62.3MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 61.9MB / 62.3MB, 29.5MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.9MB / 62.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.9MB / 62.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.9MB / 62.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 61.9MB / 62.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 62.3MB / 62.3MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 62.3MB / 62.3MB, 5.25MB/s  
+New Data Upload               : 100%|██████████|  404kB /  404kB,  337kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 62.3MB / 62.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 62.3MB / 62.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 62.3MB / 62.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 62.3MB / 62.3MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 62.3MB / 62.3MB, 3.50MB/s  
+New Data Upload               : 100%|██████████|  404kB /  404kB,  224kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 62.3MB / 62.3MB            
+  Translating english_collection.tsv: 171428lines [5:55:56,  1.44s/lines]  Translating english_collection.tsv: 171460lines [5:56:39,  1.42s/lines]  Translating english_collection.tsv: 171492lines [5:57:33,  1.50s/lines]  Translating english_collection.tsv: 171524lines [5:58:20,  1.48s/lines]  Translating english_collection.tsv: 171556lines [5:58:56,  1.38s/lines]  Translating english_collection.tsv: 171588lines [5:59:59,  1.56s/lines]  Translating english_collection.tsv: 171620lines [6:00:25,  1.34s/lines]  Translating english_collection.tsv: 171652lines [6:01:13,  1.38s/lines]  Translating english_collection.tsv: 171684lines [6:01:55,  1.36s/lines]  Translating english_collection.tsv: 171716lines [6:02:38,  1.35s/lines]  Translating english_collection.tsv: 171748lines [6:03:33,  1.46s/lines]  Translating english_collection.tsv: 171780lines [6:04:19,  1.46s/lines]  Translating english_collection.tsv: 171812lines [6:04:51,  1.32s/lines]  Translating english_collection.tsv: 171844lines [6:05:25,  1.24s/lines]  Translating english_collection.tsv: 171876lines [6:06:10,  1.29s/lines]  Translating english_collection.tsv: 171908lines [6:07:01,  1.38s/lines]  Translating english_collection.tsv: 171940lines [6:07:48,  1.41s/lines]  Translating english_collection.tsv: 171972lines [6:08:10,  1.20s/lines]  Translating english_collection.tsv: 172004lines [6:08:44,  1.15s/lines]  Translating english_collection.tsv: 172036lines [6:09:33,  1.27s/lines]  Translating english_collection.tsv: 172068lines [6:10:24,  1.37s/lines]  Translating english_collection.tsv: 172100lines [6:11:01,  1.30s/lines]  Translating english_collection.tsv: 172132lines [6:11:32,  1.20s/lines]  Translating english_collection.tsv: 172164lines [6:12:03,  1.13s/lines]  Translating english_collection.tsv: 172196lines [6:12:39,  1.13s/lines]  Translating english_collection.tsv: 172228lines [6:13:36,  1.32s/lines]  Translating english_collection.tsv: 172260lines [6:14:17,  1.31s/lines]  Translating english_collection.tsv: 172292lines [6:14:43,  1.16s/lines]  Translating english_collection.tsv: 172324lines [6:15:05,  1.02s/lines]  Translating english_collection.tsv: 172356lines [6:15:42,  1.06s/lines]  Translating english_collection.tsv: 172388lines [6:16:15,  1.05s/lines]  Translating english_collection.tsv: 172420lines [6:16:55,  1.11s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.3MB / 62.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.3MB / 62.7MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 62.3MB / 62.7MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.3MB / 62.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.3MB / 62.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.3MB / 62.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.3MB / 62.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 62.7MB / 62.7MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 62.7MB / 62.7MB,  411kB/s  
+New Data Upload               : 100%|██████████|  411kB /  411kB,  411kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 62.7MB / 62.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 62.7MB / 62.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 62.7MB / 62.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 62.7MB / 62.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 62.7MB / 62.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 62.7MB / 62.7MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 62.7MB / 62.7MB,  205kB/s  
+New Data Upload               : 100%|██████████|  411kB /  411kB,  205kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 62.7MB / 62.7MB            
+  Translating english_collection.tsv: 172452lines [6:17:57,  1.36s/lines]  Translating english_collection.tsv: 172484lines [6:18:28,  1.24s/lines]  Translating english_collection.tsv: 172516lines [6:18:59,  1.16s/lines]  Translating english_collection.tsv: 172548lines [6:19:28,  1.09s/lines]  Translating english_collection.tsv: 172580lines [6:20:08,  1.13s/lines]  Translating english_collection.tsv: 172612lines [6:20:43,  1.12s/lines]  Translating english_collection.tsv: 172644lines [6:21:22,  1.15s/lines]  Translating english_collection.tsv: 172676lines [6:22:04,  1.20s/lines]  Translating english_collection.tsv: 172708lines [6:22:45,  1.23s/lines]  Translating english_collection.tsv: 172740lines [6:23:17,  1.16s/lines]  Translating english_collection.tsv: 172772lines [6:24:03,  1.24s/lines]  Translating english_collection.tsv: 172804lines [6:24:29,  1.11s/lines]  Translating english_collection.tsv: 172836lines [6:25:16,  1.22s/lines]  Translating english_collection.tsv: 172868lines [6:25:42,  1.10s/lines]  Translating english_collection.tsv: 172900lines [6:26:24,  1.16s/lines]  Translating english_collection.tsv: 172932lines [6:26:58,  1.13s/lines]  Translating english_collection.tsv: 172964lines [6:27:30,  1.09s/lines]  Translating english_collection.tsv: 172996lines [6:28:07,  1.11s/lines]  Translating english_collection.tsv: 173028lines [6:28:53,  1.21s/lines]  Translating english_collection.tsv: 173060lines [6:29:22,  1.12s/lines]  Translating english_collection.tsv: 173092lines [6:30:05,  1.19s/lines]  Translating english_collection.tsv: 173124lines [6:30:34,  1.10s/lines]  Translating english_collection.tsv: 173156lines [6:31:05,  1.06s/lines]  Translating english_collection.tsv: 173188lines [6:31:37,  1.04s/lines]  Translating english_collection.tsv: 173220lines [6:32:11,  1.05s/lines]  Translating english_collection.tsv: 173252lines [6:33:02,  1.21s/lines]  Translating english_collection.tsv: 173284lines [6:33:20,  1.02s/lines]  Translating english_collection.tsv: 173316lines [6:33:51,  1.00lines/s]  Translating english_collection.tsv: 173348lines [6:34:59,  1.35s/lines]  Translating english_collection.tsv: 173380lines [6:36:19,  1.69s/lines]  Translating english_collection.tsv: 173412lines [6:36:56,  1.53s/lines]  Translating english_collection.tsv: 173444lines [6:37:50,  1.58s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  89%|████████▉ | 56.0MB / 63.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  89%|████████▉ | 56.0MB / 63.0MB            [A[AProcessing Files (0 / 1)      :  89%|████████▉ | 56.0MB / 63.0MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.7MB / 63.0MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 62.7MB / 63.0MB, 33.4MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.7MB / 63.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.7MB / 63.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.7MB / 63.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.7MB / 63.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.0MB / 63.0MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 63.0MB / 63.0MB, 5.88MB/s  
+New Data Upload               : 100%|██████████|  372kB /  372kB,  310kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.0MB / 63.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.0MB / 63.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.0MB / 63.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.0MB / 63.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.0MB / 63.0MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 63.0MB / 63.0MB, 3.52MB/s  
+New Data Upload               : 100%|██████████|  372kB /  372kB,  186kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.0MB / 63.0MB            
+  Translating english_collection.tsv: 173476lines [6:39:02,  1.78s/lines]  Translating english_collection.tsv: 173508lines [6:39:38,  1.58s/lines]  Translating english_collection.tsv: 173540lines [6:40:13,  1.43s/lines]  Translating english_collection.tsv: 173572lines [6:40:49,  1.34s/lines]  Translating english_collection.tsv: 173604lines [6:41:36,  1.38s/lines]  Translating english_collection.tsv: 173636lines [6:42:12,  1.30s/lines]  Translating english_collection.tsv: 173668lines [6:42:54,  1.30s/lines]  Translating english_collection.tsv: 173700lines [6:43:34,  1.29s/lines]  Translating english_collection.tsv: 173732lines [6:44:15,  1.29s/lines]  Translating english_collection.tsv: 173764lines [6:44:45,  1.18s/lines]  Translating english_collection.tsv: 173796lines [6:45:43,  1.37s/lines]  Translating english_collection.tsv: 173828lines [6:46:16,  1.27s/lines]  Translating english_collection.tsv: 173860lines [6:46:59,  1.29s/lines]  Translating english_collection.tsv: 173892lines [6:48:27,  1.73s/lines]  Translating english_collection.tsv: 173924lines [6:48:58,  1.50s/lines]  Translating english_collection.tsv: 173956lines [6:49:35,  1.40s/lines]  Translating english_collection.tsv: 173988lines [6:50:12,  1.32s/lines]  Translating english_collection.tsv: 174020lines [6:50:50,  1.29s/lines]  Translating english_collection.tsv: 174052lines [6:51:38,  1.35s/lines]  Translating english_collection.tsv: 174084lines [6:52:03,  1.18s/lines]  Translating english_collection.tsv: 174116lines [6:52:37,  1.14s/lines]  Translating english_collection.tsv: 174148lines [6:53:48,  1.47s/lines]  Translating english_collection.tsv: 174180lines [6:54:14,  1.27s/lines]  Translating english_collection.tsv: 174212lines [6:54:46,  1.19s/lines]  Translating english_collection.tsv: 174244lines [6:55:14,  1.09s/lines]  Translating english_collection.tsv: 174276lines [6:55:46,  1.07s/lines]  Translating english_collection.tsv: 174308lines [6:56:24,  1.10s/lines]  Translating english_collection.tsv: 174340lines [6:56:57,  1.08s/lines]  Translating english_collection.tsv: 174372lines [6:57:34,  1.11s/lines]  Translating english_collection.tsv: 174404lines [6:59:24,  1.80s/lines]  Translating english_collection.tsv: 174436lines [7:00:50,  2.07s/lines]  Translating english_collection.tsv: 174468lines [7:02:10,  2.20s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.9MB / 63.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.9MB / 63.4MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 62.9MB / 63.4MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.9MB / 63.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.9MB / 63.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.9MB / 63.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 62.9MB / 63.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.4MB / 63.4MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 63.4MB / 63.4MB,  493kB/s  
+New Data Upload               : 100%|██████████|  492kB /  492kB,  493kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.4MB / 63.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.4MB / 63.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.4MB / 63.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.4MB / 63.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.4MB / 63.4MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 63.4MB / 63.4MB,  273kB/s  
+New Data Upload               : 100%|██████████|  492kB /  492kB,  273kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.4MB / 63.4MB            
+  Translating english_collection.tsv: 174500lines [7:02:58,  1.99s/lines]  Translating english_collection.tsv: 174532lines [7:03:38,  1.76s/lines]  Translating english_collection.tsv: 174564lines [7:04:07,  1.51s/lines]  Translating english_collection.tsv: 174596lines [7:04:50,  1.46s/lines]  Translating english_collection.tsv: 174628lines [7:05:33,  1.43s/lines]  Translating english_collection.tsv: 174660lines [7:06:05,  1.30s/lines]  Translating english_collection.tsv: 174692lines [7:06:37,  1.20s/lines]  Translating english_collection.tsv: 174724lines [7:07:31,  1.35s/lines]  Translating english_collection.tsv: 174756lines [7:08:27,  1.47s/lines]  Translating english_collection.tsv: 174788lines [7:10:37,  2.25s/lines]  Translating english_collection.tsv: 174820lines [7:11:14,  1.92s/lines]  Translating english_collection.tsv: 174852lines [7:11:44,  1.63s/lines]  Translating english_collection.tsv: 174884lines [7:12:25,  1.52s/lines]  Translating english_collection.tsv: 174916lines [7:12:59,  1.39s/lines]  Translating english_collection.tsv: 174948lines [7:13:46,  1.41s/lines]  Translating english_collection.tsv: 174980lines [7:14:12,  1.23s/lines]  Translating english_collection.tsv: 175012lines [7:14:57,  1.28s/lines]  Translating english_collection.tsv: 175044lines [7:15:28,  1.19s/lines]  Translating english_collection.tsv: 175076lines [7:16:14,  1.27s/lines]  Translating english_collection.tsv: 175108lines [7:16:45,  1.17s/lines]  Translating english_collection.tsv: 175140lines [7:17:09,  1.05s/lines]  Translating english_collection.tsv: 175172lines [7:17:42,  1.04s/lines]  Translating english_collection.tsv: 175204lines [7:18:04,  1.06lines/s]  Translating english_collection.tsv: 175236lines [7:18:38,  1.02lines/s]  Translating english_collection.tsv: 175268lines [7:19:33,  1.19s/lines]  Translating english_collection.tsv: 175300lines [7:19:59,  1.08s/lines]  Translating english_collection.tsv: 175332lines [7:20:43,  1.17s/lines]  Translating english_collection.tsv: 175364lines [7:21:12,  1.09s/lines]  Translating english_collection.tsv: 175396lines [7:21:47,  1.09s/lines]  Translating english_collection.tsv: 175428lines [7:22:42,  1.28s/lines]  Translating english_collection.tsv: 175460lines [7:23:24,  1.29s/lines]  Translating english_collection.tsv: 175492lines [7:24:22,  1.45s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  88%|████████▊ | 56.0MB / 63.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  88%|████████▊ | 56.0MB / 63.8MB            [A[AProcessing Files (0 / 1)      :  88%|████████▊ | 56.0MB / 63.8MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 63.4MB / 63.8MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 63.4MB / 63.8MB, 36.9MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 63.4MB / 63.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 63.4MB / 63.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 63.4MB / 63.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 63.4MB / 63.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.8MB / 63.8MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 63.8MB / 63.8MB, 6.51MB/s  
+New Data Upload               : 100%|██████████|  408kB /  408kB,  340kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.8MB / 63.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.8MB / 63.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.8MB / 63.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.8MB / 63.8MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 63.8MB / 63.8MB, 4.34MB/s  
+New Data Upload               : 100%|██████████|  408kB /  408kB,  227kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 63.8MB / 63.8MB            
+  Translating english_collection.tsv: 175524lines [7:24:57,  1.34s/lines]  Translating english_collection.tsv: 175556lines [7:25:32,  1.27s/lines]  Translating english_collection.tsv: 175588lines [7:26:17,  1.31s/lines]  Translating english_collection.tsv: 175620lines [7:27:05,  1.37s/lines]  Translating english_collection.tsv: 175652lines [7:27:38,  1.26s/lines]  Translating english_collection.tsv: 175684lines [7:28:26,  1.34s/lines]  Translating english_collection.tsv: 175716lines [7:28:56,  1.21s/lines]  Translating english_collection.tsv: 175748lines [7:29:27,  1.14s/lines]  Translating english_collection.tsv: 175780lines [7:30:20,  1.30s/lines]  Translating english_collection.tsv: 175812lines [7:31:00,  1.28s/lines]  Translating english_collection.tsv: 175844lines [7:31:39,  1.27s/lines]  Translating english_collection.tsv: 175876lines [7:32:10,  1.18s/lines]  Translating english_collection.tsv: 175908lines [7:33:00,  1.30s/lines]  Translating english_collection.tsv: 175940lines [7:33:40,  1.28s/lines]  Translating english_collection.tsv: 175972lines [7:34:17,  1.24s/lines]  Translating english_collection.tsv: 176004lines [7:35:09,  1.35s/lines]  Translating english_collection.tsv: 176036lines [7:35:55,  1.38s/lines]  Translating english_collection.tsv: 176068lines [7:36:25,  1.25s/lines]  Translating english_collection.tsv: 176100lines [7:37:02,  1.22s/lines]  Translating english_collection.tsv: 176132lines [7:37:45,  1.25s/lines]  Translating english_collection.tsv: 176164lines [7:38:39,  1.39s/lines]  Translating english_collection.tsv: 176196lines [7:39:19,  1.34s/lines]  Translating english_collection.tsv: 176228lines [7:40:10,  1.42s/lines]  Translating english_collection.tsv: 176260lines [7:40:43,  1.31s/lines]  Translating english_collection.tsv: 176292lines [7:41:11,  1.18s/lines]  Translating english_collection.tsv: 176324lines [7:41:55,  1.23s/lines]  Translating english_collection.tsv: 176356lines [7:42:33,  1.22s/lines]  Translating english_collection.tsv: 176388lines [7:43:04,  1.14s/lines]  Translating english_collection.tsv: 176420lines [7:43:38,  1.13s/lines]  Translating english_collection.tsv: 176452lines [7:44:15,  1.13s/lines]  Translating english_collection.tsv: 176484lines [7:45:11,  1.31s/lines]  Translating english_collection.tsv: 176516lines [7:46:04,  1.42s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 63.8MB / 64.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 63.8MB / 64.2MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 63.8MB / 64.2MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 63.8MB / 64.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 63.8MB / 64.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 63.8MB / 64.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 63.8MB / 64.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 63.8MB / 64.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.2MB / 64.2MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 64.2MB / 64.2MB,  354kB/s  
+New Data Upload               : 100%|██████████|  425kB /  425kB,  354kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.2MB / 64.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.2MB / 64.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.2MB / 64.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.2MB / 64.2MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 64.2MB / 64.2MB,  236kB/s  
+New Data Upload               : 100%|██████████|  425kB /  425kB,  236kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.2MB / 64.2MB            
+  Translating english_collection.tsv: 176548lines [7:46:42,  1.35s/lines]  Translating english_collection.tsv: 176580lines [7:47:22,  1.32s/lines]  Translating english_collection.tsv: 176612lines [7:48:01,  1.29s/lines]  Translating english_collection.tsv: 176644lines [7:48:39,  1.25s/lines]  Translating english_collection.tsv: 176676lines [7:49:12,  1.19s/lines]  Translating english_collection.tsv: 176708lines [7:50:15,  1.43s/lines]  Translating english_collection.tsv: 176740lines [7:50:47,  1.30s/lines]  Translating english_collection.tsv: 176772lines [7:51:30,  1.31s/lines]  Translating english_collection.tsv: 176804lines [7:52:12,  1.31s/lines]  Translating english_collection.tsv: 176836lines [7:52:53,  1.30s/lines]  Translating english_collection.tsv: 176868lines [7:53:57,  1.51s/lines]  Translating english_collection.tsv: 176900lines [7:54:36,  1.42s/lines]  Translating english_collection.tsv: 176932lines [7:55:17,  1.38s/lines]  Translating english_collection.tsv: 176964lines [7:55:54,  1.32s/lines]  Translating english_collection.tsv: 176996lines [7:56:34,  1.30s/lines]  Translating english_collection.tsv: 177028lines [7:57:03,  1.18s/lines]  Translating english_collection.tsv: 177060lines [7:57:47,  1.24s/lines]  Translating english_collection.tsv: 177092lines [7:58:18,  1.15s/lines]  Translating english_collection.tsv: 177124lines [7:58:59,  1.19s/lines]  Translating english_collection.tsv: 177156lines [7:59:30,  1.13s/lines]  Translating english_collection.tsv: 177188lines [8:00:09,  1.15s/lines]  Translating english_collection.tsv: 177220lines [8:00:51,  1.20s/lines]  Translating english_collection.tsv: 177252lines [8:01:45,  1.35s/lines]  Translating english_collection.tsv: 177284lines [8:02:33,  1.39s/lines]  Translating english_collection.tsv: 177316lines [8:03:05,  1.27s/lines]  Translating english_collection.tsv: 177348lines [8:03:43,  1.25s/lines]  Translating english_collection.tsv: 177380lines [8:04:28,  1.30s/lines]  Translating english_collection.tsv: 177412lines [8:05:01,  1.21s/lines]  Translating english_collection.tsv: 177444lines [8:05:30,  1.12s/lines]  Translating english_collection.tsv: 177476lines [8:06:17,  1.23s/lines]  Translating english_collection.tsv: 177508lines [8:06:47,  1.14s/lines]  Translating english_collection.tsv: 177540lines [8:07:39,  1.28s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  87%|████████▋ | 56.0MB / 64.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  87%|████████▋ | 56.0MB / 64.6MB            [A[AProcessing Files (0 / 1)      :  87%|████████▋ | 56.0MB / 64.6MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 64.1MB / 64.6MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 64.1MB / 64.6MB, 40.7MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 64.1MB / 64.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 64.1MB / 64.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 64.1MB / 64.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 64.1MB / 64.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.6MB / 64.6MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 64.6MB / 64.6MB, 7.13MB/s  
+New Data Upload               : 100%|██████████|  426kB /  426kB,  355kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.6MB / 64.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.6MB / 64.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.6MB / 64.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.6MB / 64.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.6MB / 64.6MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 64.6MB / 64.6MB, 4.28MB/s  
+New Data Upload               : 100%|██████████|  426kB /  426kB,  213kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.6MB / 64.6MB            
+  Translating english_collection.tsv: 177572lines [8:08:14,  1.23s/lines]  Translating english_collection.tsv: 177604lines [8:09:13,  1.41s/lines]  Translating english_collection.tsv: 177636lines [8:10:00,  1.43s/lines]  Translating english_collection.tsv: 177668lines [8:10:32,  1.30s/lines]  Translating english_collection.tsv: 177700lines [8:11:07,  1.24s/lines]  Translating english_collection.tsv: 177732lines [8:11:41,  1.18s/lines]  Translating english_collection.tsv: 177764lines [8:12:32,  1.30s/lines]  Translating english_collection.tsv: 177796lines [8:13:17,  1.34s/lines]  Translating english_collection.tsv: 177828lines [8:13:50,  1.24s/lines]  Translating english_collection.tsv: 177860lines [8:14:29,  1.24s/lines]  Translating english_collection.tsv: 177892lines [8:15:19,  1.34s/lines]  Translating english_collection.tsv: 177924lines [8:16:07,  1.39s/lines]  Translating english_collection.tsv: 177956lines [8:16:37,  1.25s/lines]  Translating english_collection.tsv: 177988lines [8:17:22,  1.29s/lines]  Translating english_collection.tsv: 178020lines [8:18:02,  1.29s/lines]  Translating english_collection.tsv: 178052lines [8:18:40,  1.26s/lines]  Translating english_collection.tsv: 178084lines [8:19:28,  1.33s/lines]  Translating english_collection.tsv: 178116lines [8:20:00,  1.23s/lines]  Translating english_collection.tsv: 178148lines [8:20:40,  1.24s/lines]  Translating english_collection.tsv: 178180lines [8:21:15,  1.19s/lines]  Translating english_collection.tsv: 178212lines [8:21:51,  1.17s/lines]  Translating english_collection.tsv: 178244lines [8:22:22,  1.11s/lines]  Translating english_collection.tsv: 178276lines [8:23:04,  1.17s/lines]  Translating english_collection.tsv: 178308lines [8:23:38,  1.14s/lines]  Translating english_collection.tsv: 178340lines [8:24:11,  1.11s/lines]  Translating english_collection.tsv: 178372lines [8:25:04,  1.27s/lines]  Translating english_collection.tsv: 178404lines [8:25:41,  1.24s/lines]  Translating english_collection.tsv: 178436lines [8:26:16,  1.19s/lines]  Translating english_collection.tsv: 178468lines [8:26:44,  1.10s/lines]  Translating english_collection.tsv: 178500lines [8:27:16,  1.07s/lines]  Translating english_collection.tsv: 178532lines [8:27:55,  1.12s/lines]  Translating english_collection.tsv: 178564lines [8:28:26,  1.07s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  98%|█████████▊| 63.9MB / 64.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  98%|█████████▊| 63.9MB / 64.9MB            [A[AProcessing Files (0 / 1)      :  98%|█████████▊| 63.9MB / 64.9MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 64.5MB / 64.9MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 64.5MB / 64.9MB, 3.07MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 64.5MB / 64.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 64.5MB / 64.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 64.5MB / 64.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 64.5MB / 64.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.9MB / 64.9MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 64.9MB / 64.9MB,  862kB/s  
+New Data Upload               : 100%|██████████|  424kB /  424kB,  353kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.9MB / 64.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.9MB / 64.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.9MB / 64.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.9MB / 64.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.9MB / 64.9MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 64.9MB / 64.9MB,  517kB/s  
+New Data Upload               : 100%|██████████|  424kB /  424kB,  212kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 64.9MB / 64.9MB            
+  Translating english_collection.tsv: 178596lines [8:29:07,  1.13s/lines]  Translating english_collection.tsv: 178628lines [8:29:43,  1.13s/lines]  Translating english_collection.tsv: 178660lines [8:30:25,  1.19s/lines]  Translating english_collection.tsv: 178692lines [8:31:04,  1.20s/lines]  Translating english_collection.tsv: 178724lines [8:31:47,  1.24s/lines]  Translating english_collection.tsv: 178756lines [8:32:46,  1.42s/lines]  Translating english_collection.tsv: 178788lines [8:33:16,  1.27s/lines]  Translating english_collection.tsv: 178820lines [8:33:52,  1.23s/lines]  Translating english_collection.tsv: 178852lines [8:34:59,  1.49s/lines]  Translating english_collection.tsv: 178884lines [8:35:29,  1.33s/lines]  Translating english_collection.tsv: 178916lines [8:36:05,  1.26s/lines]  Translating english_collection.tsv: 178948lines [8:36:33,  1.15s/lines]  Translating english_collection.tsv: 178980lines [8:38:36,  1.95s/lines]  Translating english_collection.tsv: 179012lines [8:39:23,  1.81s/lines]  Translating english_collection.tsv: 179044lines [8:39:52,  1.54s/lines]  Translating english_collection.tsv: 179076lines [8:40:29,  1.43s/lines]  Translating english_collection.tsv: 179108lines [8:41:13,  1.41s/lines]  Translating english_collection.tsv: 179140lines [8:41:46,  1.29s/lines]  Translating english_collection.tsv: 179172lines [8:42:13,  1.16s/lines]  Translating english_collection.tsv: 179204lines [8:42:59,  1.24s/lines]  Translating english_collection.tsv: 179236lines [8:43:29,  1.15s/lines]  Translating english_collection.tsv: 179268lines [8:44:08,  1.18s/lines]  Translating english_collection.tsv: 179300lines [8:44:40,  1.12s/lines]  Translating english_collection.tsv: 179332lines [8:45:30,  1.25s/lines]  Translating english_collection.tsv: 179364lines [8:46:11,  1.26s/lines]  Translating english_collection.tsv: 179396lines [8:46:56,  1.30s/lines]  Translating english_collection.tsv: 179428lines [8:47:31,  1.24s/lines]  Translating english_collection.tsv: 179460lines [8:48:23,  1.35s/lines]  Translating english_collection.tsv: 179492lines [8:48:51,  1.22s/lines]  Translating english_collection.tsv: 179524lines [8:50:05,  1.54s/lines]  Translating english_collection.tsv: 179556lines [8:50:38,  1.39s/lines]  Translating english_collection.tsv: 179588lines [8:51:15,  1.32s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  98%|█████████▊| 63.9MB / 65.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  98%|█████████▊| 63.9MB / 65.3MB            [A[AProcessing Files (0 / 1)      :  98%|█████████▊| 63.9MB / 65.3MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 64.9MB / 65.3MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 64.9MB / 65.3MB, 5.06MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 64.9MB / 65.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 64.9MB / 65.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 64.9MB / 65.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 64.9MB / 65.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 65.3MB / 65.3MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 65.3MB / 65.3MB, 1.18MB/s  
+New Data Upload               : 100%|██████████|  397kB /  397kB,  331kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 65.3MB / 65.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 65.3MB / 65.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 65.3MB / 65.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 65.3MB / 65.3MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 65.3MB / 65.3MB,  785kB/s  
+New Data Upload               : 100%|██████████|  397kB /  397kB,  221kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 65.3MB / 65.3MB            
+  Translating english_collection.tsv: 179620lines [8:52:03,  1.37s/lines]  Translating english_collection.tsv: 179652lines [8:52:46,  1.36s/lines]  Translating english_collection.tsv: 179684lines [8:53:56,  1.61s/lines]  Translating english_collection.tsv: 179716lines [8:54:48,  1.62s/lines]  Translating english_collection.tsv: 179748lines [8:55:27,  1.50s/lines]  Translating english_collection.tsv: 179780lines [8:56:14,  1.49s/lines]  Translating english_collection.tsv: 179812lines [8:56:47,  1.35s/lines]  Translating english_collection.tsv: 179844lines [8:57:46,  1.49s/lines]  Translating english_collection.tsv: 179876lines [8:58:17,  1.34s/lines]  Translating english_collection.tsv: 179908lines [8:58:53,  1.28s/lines]  Translating english_collection.tsv: 179940lines [8:59:29,  1.23s/lines]  Translating english_collection.tsv: 179972lines [9:00:15,  1.29s/lines]  Translating english_collection.tsv: 180004lines [9:00:56,  1.29s/lines]  Translating english_collection.tsv: 180036lines [9:01:31,  1.23s/lines]  Translating english_collection.tsv: 180068lines [9:03:31,  1.99s/lines]  Translating english_collection.tsv: 180100lines [9:04:19,  1.84s/lines]  Translating english_collection.tsv: 180132lines [9:04:53,  1.61s/lines]  Translating english_collection.tsv: 180164lines [9:05:25,  1.42s/lines]  Translating english_collection.tsv: 180196lines [9:06:10,  1.42s/lines]  Translating english_collection.tsv: 180228lines [9:06:48,  1.35s/lines]  Translating english_collection.tsv: 180260lines [9:07:20,  1.24s/lines]  Translating english_collection.tsv: 180292lines [9:08:09,  1.33s/lines]  Translating english_collection.tsv: 180324lines [9:08:42,  1.24s/lines]  Translating english_collection.tsv: 180356lines [9:09:15,  1.18s/lines]  Translating english_collection.tsv: 180388lines [9:10:15,  1.39s/lines]  Translating english_collection.tsv: 180420lines [9:10:55,  1.34s/lines]  Translating english_collection.tsv: 180452lines [9:12:03,  1.58s/lines]  Translating english_collection.tsv: 180484lines [9:13:03,  1.66s/lines]  Translating english_collection.tsv: 180516lines [9:13:45,  1.56s/lines]  Translating english_collection.tsv: 180548lines [9:14:36,  1.57s/lines]  Translating english_collection.tsv: 180580lines [9:14:58,  1.31s/lines]  Translating english_collection.tsv: 180612lines [9:15:38,  1.29s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  85%|████████▌ | 56.0MB / 65.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  85%|████████▌ | 56.0MB / 65.7MB            [A[AProcessing Files (0 / 1)      :  85%|████████▌ | 56.0MB / 65.7MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 65.3MB / 65.7MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 65.3MB / 65.7MB, 46.5MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 65.3MB / 65.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 65.3MB / 65.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 65.3MB / 65.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 65.3MB / 65.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 65.7MB / 65.7MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 65.7MB / 65.7MB, 8.07MB/s  
+New Data Upload               : 100%|██████████|  398kB /  398kB,  332kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 65.7MB / 65.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 65.7MB / 65.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 65.7MB / 65.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 65.7MB / 65.7MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 65.7MB / 65.7MB, 5.38MB/s  
+New Data Upload               : 100%|██████████|  398kB /  398kB,  221kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 65.7MB / 65.7MB            
+  Translating english_collection.tsv: 180644lines [9:16:18,  1.28s/lines]  Translating english_collection.tsv: 180676lines [9:17:12,  1.40s/lines]  Translating english_collection.tsv: 180708lines [9:18:05,  1.48s/lines]  Translating english_collection.tsv: 180740lines [9:18:39,  1.35s/lines]  Translating english_collection.tsv: 180772lines [9:19:39,  1.51s/lines]  Translating english_collection.tsv: 180804lines [9:20:48,  1.70s/lines]  Translating english_collection.tsv: 180836lines [9:21:58,  1.85s/lines]  Translating english_collection.tsv: 180868lines [9:22:32,  1.61s/lines]  Translating english_collection.tsv: 180900lines [9:23:11,  1.49s/lines]  Translating english_collection.tsv: 180932lines [9:23:58,  1.48s/lines]  Translating english_collection.tsv: 180964lines [9:24:36,  1.40s/lines]  Translating english_collection.tsv: 180996lines [9:25:13,  1.33s/lines]  Translating english_collection.tsv: 181028lines [9:25:52,  1.30s/lines]  Translating english_collection.tsv: 181060lines [9:26:46,  1.41s/lines]  Translating english_collection.tsv: 181092lines [9:27:42,  1.51s/lines]  Translating english_collection.tsv: 181124lines [9:28:15,  1.37s/lines]  Translating english_collection.tsv: 181156lines [9:28:50,  1.29s/lines]  Translating english_collection.tsv: 181188lines [9:29:19,  1.17s/lines]  Translating english_collection.tsv: 181220lines [9:30:20,  1.39s/lines]  Translating english_collection.tsv: 181252lines [9:31:09,  1.43s/lines]  Translating english_collection.tsv: 181284lines [9:31:51,  1.40s/lines]  Translating english_collection.tsv: 181316lines [9:33:22,  1.83s/lines]  Translating english_collection.tsv: 181348lines [9:34:20,  1.82s/lines]  Translating english_collection.tsv: 181380lines [9:35:07,  1.72s/lines]  Translating english_collection.tsv: 181412lines [9:35:46,  1.57s/lines]  Translating english_collection.tsv: 181444lines [9:36:16,  1.38s/lines]  Translating english_collection.tsv: 181476lines [9:37:14,  1.51s/lines]  Translating english_collection.tsv: 181508lines [9:38:05,  1.53s/lines]  Translating english_collection.tsv: 181540lines [9:38:45,  1.45s/lines]  Translating english_collection.tsv: 181572lines [9:39:36,  1.50s/lines]  Translating english_collection.tsv: 181604lines [9:40:09,  1.35s/lines]  Translating english_collection.tsv: 181636lines [9:40:46,  1.30s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 65.7MB / 66.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 65.7MB / 66.1MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 65.7MB / 66.1MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 65.7MB / 66.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 65.7MB / 66.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 65.7MB / 66.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 65.7MB / 66.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 65.7MB / 66.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.1MB / 66.1MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 66.1MB / 66.1MB,  328kB/s  
+New Data Upload               : 100%|██████████|  394kB /  394kB,  328kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.1MB / 66.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.1MB / 66.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.1MB / 66.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.1MB / 66.1MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 66.1MB / 66.1MB,  219kB/s  
+New Data Upload               : 100%|██████████|  394kB /  394kB,  219kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.1MB / 66.1MB            
+  Translating english_collection.tsv: 181668lines [9:41:31,  1.33s/lines]  Translating english_collection.tsv: 181700lines [9:42:05,  1.25s/lines]  Translating english_collection.tsv: 181732lines [9:42:37,  1.18s/lines]  Translating english_collection.tsv: 181764lines [9:43:25,  1.27s/lines]  Translating english_collection.tsv: 181796lines [9:44:00,  1.22s/lines]  Translating english_collection.tsv: 181828lines [9:44:35,  1.18s/lines]  Translating english_collection.tsv: 181860lines [9:45:25,  1.30s/lines]  Translating english_collection.tsv: 181892lines [9:46:17,  1.40s/lines]  Translating english_collection.tsv: 181924lines [9:46:54,  1.32s/lines]  Translating english_collection.tsv: 181956lines [9:47:35,  1.31s/lines]  Translating english_collection.tsv: 181988lines [9:49:22,  1.92s/lines]  Translating english_collection.tsv: 182020lines [9:49:57,  1.67s/lines]  Translating english_collection.tsv: 182052lines [9:50:39,  1.57s/lines]  Translating english_collection.tsv: 182084lines [9:51:17,  1.45s/lines]  Translating english_collection.tsv: 182116lines [9:51:55,  1.37s/lines]  Translating english_collection.tsv: 182148lines [9:52:55,  1.53s/lines]  Translating english_collection.tsv: 182180lines [9:53:39,  1.48s/lines]  Translating english_collection.tsv: 182212lines [9:54:35,  1.56s/lines]  Translating english_collection.tsv: 182244lines [9:55:18,  1.49s/lines]  Translating english_collection.tsv: 182276lines [9:56:34,  1.76s/lines]  Translating english_collection.tsv: 182308lines [9:57:34,  1.80s/lines]  Translating english_collection.tsv: 182340lines [9:58:07,  1.57s/lines]  Translating english_collection.tsv: 182372lines [9:58:54,  1.53s/lines]  Translating english_collection.tsv: 182404lines [9:59:30,  1.41s/lines]  Translating english_collection.tsv: 182436lines [10:00:48,  1.72s/lines]  Translating english_collection.tsv: 182468lines [10:01:27,  1.57s/lines]  Translating english_collection.tsv: 182500lines [10:02:04,  1.45s/lines]  Translating english_collection.tsv: 182532lines [10:02:40,  1.35s/lines]  Translating english_collection.tsv: 182564lines [10:03:22,  1.34s/lines]  Translating english_collection.tsv: 182596lines [10:03:59,  1.29s/lines]  Translating english_collection.tsv: 182628lines [10:04:38,  1.26s/lines]  Translating english_collection.tsv: 182660lines [10:05:11,  1.19s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  84%|████████▍ | 56.0MB / 66.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  84%|████████▍ | 56.0MB / 66.5MB            [A[AProcessing Files (0 / 1)      :  84%|████████▍ | 56.0MB / 66.5MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 66.0MB / 66.5MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 66.0MB / 66.5MB, 49.9MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 66.0MB / 66.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 66.0MB / 66.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 66.0MB / 66.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 66.0MB / 66.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.5MB / 66.5MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 66.5MB / 66.5MB, 8.72MB/s  
+New Data Upload               : 100%|██████████|  453kB /  453kB,  378kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.5MB / 66.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.5MB / 66.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.5MB / 66.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.5MB / 66.5MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 66.5MB / 66.5MB, 5.81MB/s  
+New Data Upload               : 100%|██████████|  453kB /  453kB,  252kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.5MB / 66.5MB            
+  Translating english_collection.tsv: 182692lines [10:06:00,  1.30s/lines]  Translating english_collection.tsv: 182724lines [10:06:37,  1.25s/lines]  Translating english_collection.tsv: 182756lines [10:07:18,  1.26s/lines]  Translating english_collection.tsv: 182788lines [10:08:14,  1.41s/lines]  Translating english_collection.tsv: 182820lines [10:08:48,  1.31s/lines]  Translating english_collection.tsv: 182852lines [10:09:53,  1.53s/lines]  Translating english_collection.tsv: 182884lines [10:10:35,  1.46s/lines]  Translating english_collection.tsv: 182916lines [10:11:48,  1.70s/lines]  Translating english_collection.tsv: 182948lines [10:12:28,  1.57s/lines]  Translating english_collection.tsv: 182980lines [10:13:15,  1.54s/lines]  Translating english_collection.tsv: 183012lines [10:13:59,  1.49s/lines]  Translating english_collection.tsv: 183044lines [10:14:41,  1.44s/lines]  Translating english_collection.tsv: 183076lines [10:15:24,  1.40s/lines]  Translating english_collection.tsv: 183108lines [10:16:04,  1.36s/lines]  Translating english_collection.tsv: 183140lines [10:16:36,  1.26s/lines]  Translating english_collection.tsv: 183172lines [10:17:14,  1.23s/lines]  Translating english_collection.tsv: 183204lines [10:17:41,  1.12s/lines]  Translating english_collection.tsv: 183236lines [10:18:27,  1.21s/lines]  Translating english_collection.tsv: 183268lines [10:19:31,  1.45s/lines]  Translating english_collection.tsv: 183300lines [10:20:07,  1.36s/lines]  Translating english_collection.tsv: 183332lines [10:20:43,  1.28s/lines]  Translating english_collection.tsv: 183364lines [10:21:28,  1.32s/lines]  Translating english_collection.tsv: 183396lines [10:22:13,  1.34s/lines]  Translating english_collection.tsv: 183428lines [10:23:02,  1.40s/lines]  Translating english_collection.tsv: 183460lines [10:23:44,  1.38s/lines]  Translating english_collection.tsv: 183492lines [10:24:19,  1.30s/lines]  Translating english_collection.tsv: 183524lines [10:25:00,  1.29s/lines]  Translating english_collection.tsv: 183556lines [10:25:43,  1.31s/lines]  Translating english_collection.tsv: 183588lines [10:26:39,  1.44s/lines]  Translating english_collection.tsv: 183620lines [10:27:40,  1.57s/lines]  Translating english_collection.tsv: 183652lines [10:30:05,  2.46s/lines]  Translating english_collection.tsv: 183684lines [10:31:02,  2.26s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  84%|████████▍ | 56.0MB / 66.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  84%|████████▍ | 56.0MB / 66.9MB            [A[AProcessing Files (0 / 1)      :  84%|████████▍ | 56.0MB / 66.9MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 66.4MB / 66.9MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 66.4MB / 66.9MB, 52.0MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 66.4MB / 66.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 66.4MB / 66.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 66.4MB / 66.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 66.4MB / 66.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.9MB / 66.9MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 66.9MB / 66.9MB, 9.05MB/s  
+New Data Upload               : 100%|██████████|  488kB /  488kB,  407kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.9MB / 66.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.9MB / 66.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.9MB / 66.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.9MB / 66.9MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 66.9MB / 66.9MB, 6.03MB/s  
+New Data Upload               : 100%|██████████|  488kB /  488kB,  271kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 66.9MB / 66.9MB            
+  Translating english_collection.tsv: 183716lines [10:31:44,  1.98s/lines]  Translating english_collection.tsv: 183748lines [10:32:19,  1.71s/lines]  Translating english_collection.tsv: 183780lines [10:32:55,  1.53s/lines]  Translating english_collection.tsv: 183812lines [10:33:32,  1.42s/lines]  Translating english_collection.tsv: 183844lines [10:34:34,  1.57s/lines]  Translating english_collection.tsv: 183876lines [10:35:15,  1.49s/lines]  Translating english_collection.tsv: 183908lines [10:35:55,  1.42s/lines]  Translating english_collection.tsv: 183940lines [10:36:39,  1.40s/lines]  Translating english_collection.tsv: 183972lines [10:38:42,  2.14s/lines]  Translating english_collection.tsv: 184004lines [10:39:15,  1.81s/lines]  Translating english_collection.tsv: 184036lines [10:40:14,  1.82s/lines]  Translating english_collection.tsv: 184068lines [10:40:47,  1.58s/lines]  Translating english_collection.tsv: 184100lines [10:41:13,  1.35s/lines]  Translating english_collection.tsv: 184132lines [10:41:56,  1.34s/lines]  Translating english_collection.tsv: 184164lines [10:42:30,  1.26s/lines]  Translating english_collection.tsv: 184196lines [10:43:04,  1.21s/lines]  Translating english_collection.tsv: 184228lines [10:43:48,  1.25s/lines]  Translating english_collection.tsv: 184260lines [10:44:31,  1.29s/lines]  Translating english_collection.tsv: 184292lines [10:45:04,  1.21s/lines]  Translating english_collection.tsv: 184324lines [10:45:39,  1.17s/lines]  Translating english_collection.tsv: 184356lines [10:46:21,  1.21s/lines]  Translating english_collection.tsv: 184388lines [10:47:09,  1.30s/lines]  Translating english_collection.tsv: 184420lines [10:47:50,  1.29s/lines]  Translating english_collection.tsv: 184452lines [10:48:37,  1.35s/lines]  Translating english_collection.tsv: 184484lines [10:49:16,  1.31s/lines]  Translating english_collection.tsv: 184516lines [10:51:14,  2.02s/lines]  Translating english_collection.tsv: 184548lines [10:51:44,  1.70s/lines]  Translating english_collection.tsv: 184580lines [10:52:40,  1.71s/lines]  Translating english_collection.tsv: 184612lines [10:53:39,  1.75s/lines]  Translating english_collection.tsv: 184644lines [10:54:13,  1.54s/lines]  Translating english_collection.tsv: 184676lines [10:54:58,  1.51s/lines]  Translating english_collection.tsv: 184708lines [10:55:49,  1.53s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  95%|█████████▌| 63.9MB / 67.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  95%|█████████▌| 63.9MB / 67.3MB            [A[AProcessing Files (0 / 1)      :  95%|█████████▌| 63.9MB / 67.3MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 66.8MB / 67.3MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 66.8MB / 67.3MB, 14.6MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 66.8MB / 67.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 66.8MB / 67.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 66.8MB / 67.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 66.8MB / 67.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 67.3MB / 67.3MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 67.3MB / 67.3MB, 2.80MB/s  
+New Data Upload               : 100%|██████████|  442kB /  442kB,  368kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 67.3MB / 67.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 67.3MB / 67.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 67.3MB / 67.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 67.3MB / 67.3MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 67.3MB / 67.3MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 67.3MB / 67.3MB, 1.68MB/s  
+New Data Upload               : 100%|██████████|  442kB /  442kB,  221kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 67.3MB / 67.3MB            
+  Translating english_collection.tsv: 184740lines [10:57:07,  1.81s/lines]  Translating english_collection.tsv: 184772lines [10:57:45,  1.62s/lines]  Translating english_collection.tsv: 184804lines [10:58:16,  1.42s/lines]  Translating english_collection.tsv: 184836lines [10:58:42,  1.24s/lines]  Translating english_collection.tsv: 184868lines [10:59:27,  1.29s/lines]  Translating english_collection.tsv: 184900lines [11:00:10,  1.30s/lines]  Translating english_collection.tsv: 184932lines [11:00:35,  1.15s/lines]  Translating english_collection.tsv: 184964lines [11:01:34,  1.36s/lines]  Translating english_collection.tsv: 184996lines [11:02:00,  1.19s/lines]  Translating english_collection.tsv: 185028lines [11:02:36,  1.18s/lines]  Translating english_collection.tsv: 185060lines [11:03:16,  1.19s/lines]  Translating english_collection.tsv: 185092lines [11:04:03,  1.28s/lines]  Translating english_collection.tsv: 185124lines [11:04:49,  1.33s/lines]  Translating english_collection.tsv: 185156lines [11:05:38,  1.39s/lines]  Translating english_collection.tsv: 185188lines [11:06:12,  1.29s/lines]  Translating english_collection.tsv: 185220lines [11:06:52,  1.27s/lines]  Translating english_collection.tsv: 185252lines [11:07:24,  1.19s/lines]  Translating english_collection.tsv: 185284lines [11:08:10,  1.27s/lines]  Translating english_collection.tsv: 185316lines [11:08:55,  1.31s/lines]  Translating english_collection.tsv: 185348lines [11:09:38,  1.32s/lines]  Translating english_collection.tsv: 185380lines [11:10:27,  1.38s/lines]  Translating english_collection.tsv: 185412lines [11:11:04,  1.32s/lines]  Translating english_collection.tsv: 185444lines [11:12:00,  1.44s/lines]  Translating english_collection.tsv: 185476lines [11:12:43,  1.42s/lines]  Translating english_collection.tsv: 185508lines [11:13:14,  1.28s/lines]  Translating english_collection.tsv: 185540lines [11:14:03,  1.36s/lines]  Translating english_collection.tsv: 185572lines [11:14:49,  1.38s/lines]  Translating english_collection.tsv: 185604lines [11:15:54,  1.58s/lines]  Translating english_collection.tsv: 185636lines [11:16:30,  1.44s/lines]  Translating english_collection.tsv: 185668lines [11:17:10,  1.38s/lines]  Translating english_collection.tsv: 185700lines [11:18:20,  1.63s/lines]  Translating english_collection.tsv: 185732lines [11:19:01,  1.52s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  94%|█████████▍| 63.9MB / 67.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  94%|█████████▍| 63.9MB / 67.6MB            [A[AProcessing Files (0 / 1)      :  94%|█████████▍| 63.9MB / 67.6MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 67.2MB / 67.6MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 67.2MB / 67.6MB, 16.5MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 67.2MB / 67.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 67.2MB / 67.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 67.2MB / 67.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 67.2MB / 67.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 67.6MB / 67.6MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 67.6MB / 67.6MB, 3.12MB/s  
+New Data Upload               : 100%|██████████|  435kB /  435kB,  362kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 67.6MB / 67.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 67.6MB / 67.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 67.6MB / 67.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 67.6MB / 67.6MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 67.6MB / 67.6MB, 2.08MB/s  
+New Data Upload               : 100%|██████████|  435kB /  435kB,  242kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 67.6MB / 67.6MB            
+  Translating english_collection.tsv: 185764lines [11:19:59,  1.61s/lines]  Translating english_collection.tsv: 185796lines [11:20:37,  1.48s/lines]  Translating english_collection.tsv: 185828lines [11:21:12,  1.36s/lines]  Translating english_collection.tsv: 185860lines [11:21:48,  1.29s/lines]  Translating english_collection.tsv: 185892lines [11:22:37,  1.36s/lines]  Translating english_collection.tsv: 185924lines [11:23:18,  1.34s/lines]  Translating english_collection.tsv: 185956lines [11:24:10,  1.42s/lines]  Translating english_collection.tsv: 185988lines [11:24:56,  1.43s/lines]  Translating english_collection.tsv: 186020lines [11:25:43,  1.45s/lines]  Translating english_collection.tsv: 186052lines [11:26:44,  1.58s/lines]  Translating english_collection.tsv: 186084lines [11:27:31,  1.55s/lines]  Translating english_collection.tsv: 186116lines [11:28:11,  1.46s/lines]  Translating english_collection.tsv: 186148lines [11:29:03,  1.51s/lines]  Translating english_collection.tsv: 186180lines [11:30:02,  1.61s/lines]  Translating english_collection.tsv: 186212lines [11:30:38,  1.46s/lines]  Translating english_collection.tsv: 186244lines [11:31:26,  1.47s/lines]  Translating english_collection.tsv: 186276lines [11:32:16,  1.50s/lines]  Translating english_collection.tsv: 186308lines [11:32:59,  1.45s/lines]  Translating english_collection.tsv: 186340lines [11:33:43,  1.43s/lines]  Translating english_collection.tsv: 186372lines [11:34:24,  1.39s/lines]  Translating english_collection.tsv: 186404lines [11:35:11,  1.41s/lines]  Translating english_collection.tsv: 186436lines [11:36:00,  1.45s/lines]  Translating english_collection.tsv: 186468lines [11:36:24,  1.24s/lines]  Translating english_collection.tsv: 186500lines [11:36:51,  1.12s/lines]  Translating english_collection.tsv: 186532lines [11:37:19,  1.05s/lines]  Translating english_collection.tsv: 186564lines [11:38:12,  1.23s/lines]  Translating english_collection.tsv: 186596lines [11:38:46,  1.18s/lines]  Translating english_collection.tsv: 186628lines [11:39:36,  1.29s/lines]  Translating english_collection.tsv: 186660lines [11:40:23,  1.35s/lines]  Translating english_collection.tsv: 186692lines [11:40:55,  1.24s/lines]  Translating english_collection.tsv: 186724lines [11:41:45,  1.34s/lines]  Translating english_collection.tsv: 186756lines [11:42:36,  1.42s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  94%|█████████▍| 63.9MB / 68.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  94%|█████████▍| 63.9MB / 68.0MB            [A[AProcessing Files (0 / 1)      :  94%|█████████▍| 63.9MB / 68.0MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 67.5MB / 68.0MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 67.5MB / 68.0MB, 18.2MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 67.5MB / 68.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 67.5MB / 68.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 67.5MB / 68.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 67.5MB / 68.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.0MB / 68.0MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 68.0MB / 68.0MB, 3.45MB/s  
+New Data Upload               : 100%|██████████|  495kB /  495kB,  413kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.0MB / 68.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.0MB / 68.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.0MB / 68.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.0MB / 68.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.0MB / 68.0MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 68.0MB / 68.0MB, 2.07MB/s  
+New Data Upload               : 100%|██████████|  495kB /  495kB,  248kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.0MB / 68.0MB            
+  Translating english_collection.tsv: 186788lines [11:43:05,  1.26s/lines]  Translating english_collection.tsv: 186820lines [11:44:04,  1.44s/lines]  Translating english_collection.tsv: 186852lines [11:45:06,  1.59s/lines]  Translating english_collection.tsv: 186884lines [11:46:02,  1.63s/lines]  Translating english_collection.tsv: 186916lines [11:46:59,  1.68s/lines]  Translating english_collection.tsv: 186948lines [11:47:55,  1.70s/lines]  Translating english_collection.tsv: 186980lines [11:48:53,  1.74s/lines]  Translating english_collection.tsv: 187012lines [11:49:46,  1.71s/lines]  Translating english_collection.tsv: 187044lines [11:50:19,  1.51s/lines]  Translating english_collection.tsv: 187076lines [11:51:13,  1.56s/lines]  Translating english_collection.tsv: 187108lines [11:52:10,  1.63s/lines]  Translating english_collection.tsv: 187140lines [11:53:05,  1.65s/lines]  Translating english_collection.tsv: 187172lines [11:53:42,  1.50s/lines]  Translating english_collection.tsv: 187204lines [11:54:26,  1.46s/lines]  Translating english_collection.tsv: 187236lines [11:54:55,  1.30s/lines]  Translating english_collection.tsv: 187268lines [11:56:38,  1.87s/lines]  Translating english_collection.tsv: 187300lines [11:57:11,  1.62s/lines]  Translating english_collection.tsv: 187332lines [11:57:51,  1.51s/lines]  Translating english_collection.tsv: 187364lines [11:58:24,  1.37s/lines]  Translating english_collection.tsv: 187396lines [11:59:04,  1.33s/lines]  Translating english_collection.tsv: 187428lines [11:59:57,  1.42s/lines]  Translating english_collection.tsv: 187460lines [12:00:56,  1.56s/lines]  Translating english_collection.tsv: 187492lines [12:01:42,  1.52s/lines]  Translating english_collection.tsv: 187524lines [12:02:23,  1.44s/lines]  Translating english_collection.tsv: 187556lines [12:03:03,  1.39s/lines]  Translating english_collection.tsv: 187588lines [12:03:56,  1.46s/lines]  Translating english_collection.tsv: 187620lines [12:04:39,  1.44s/lines]  Translating english_collection.tsv: 187652lines [12:05:15,  1.34s/lines]  Translating english_collection.tsv: 187684lines [12:06:01,  1.37s/lines]  Translating english_collection.tsv: 187716lines [12:06:47,  1.39s/lines]  Translating english_collection.tsv: 187748lines [12:07:35,  1.42s/lines]  Translating english_collection.tsv: 187780lines [12:08:19,  1.41s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  82%|████████▏ | 56.0MB / 68.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  82%|████████▏ | 56.0MB / 68.4MB            [A[AProcessing Files (0 / 1)      :  82%|████████▏ | 56.0MB / 68.4MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 68.0MB / 68.4MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 68.0MB / 68.4MB, 60.2MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 68.0MB / 68.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 68.0MB / 68.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 68.0MB / 68.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.4MB / 68.4MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 68.4MB / 68.4MB, 12.4MB/s  
+New Data Upload               : 100%|██████████|  404kB /  404kB,  405kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.4MB / 68.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.4MB / 68.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.4MB / 68.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.4MB / 68.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.4MB / 68.4MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 68.4MB / 68.4MB, 6.90MB/s  
+New Data Upload               : 100%|██████████|  404kB /  404kB,  225kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.4MB / 68.4MB            
+  Translating english_collection.tsv: 187812lines [12:09:00,  1.37s/lines]  Translating english_collection.tsv: 187844lines [12:09:58,  1.51s/lines]  Translating english_collection.tsv: 187876lines [12:10:36,  1.41s/lines]  Translating english_collection.tsv: 187908lines [12:11:23,  1.43s/lines]  Translating english_collection.tsv: 187940lines [12:11:55,  1.30s/lines]  Translating english_collection.tsv: 187972lines [12:12:32,  1.25s/lines]  Translating english_collection.tsv: 188004lines [12:13:09,  1.22s/lines]  Translating english_collection.tsv: 188036lines [12:13:45,  1.20s/lines]  Translating english_collection.tsv: 188068lines [12:14:30,  1.25s/lines]  Translating english_collection.tsv: 188100lines [12:15:16,  1.31s/lines]  Translating english_collection.tsv: 188132lines [12:15:57,  1.31s/lines]  Translating english_collection.tsv: 188164lines [12:16:29,  1.22s/lines]  Translating english_collection.tsv: 188196lines [12:17:01,  1.14s/lines]  Translating english_collection.tsv: 188228lines [12:19:13,  2.04s/lines]  Translating english_collection.tsv: 188260lines [12:20:09,  1.95s/lines]  Translating english_collection.tsv: 188292lines [12:21:15,  1.98s/lines]  Translating english_collection.tsv: 188324lines [12:21:51,  1.73s/lines]  Translating english_collection.tsv: 188356lines [12:22:25,  1.53s/lines]  Translating english_collection.tsv: 188388lines [12:22:59,  1.39s/lines]  Translating english_collection.tsv: 188420lines [12:23:45,  1.40s/lines]  Translating english_collection.tsv: 188452lines [12:24:40,  1.50s/lines]  Translating english_collection.tsv: 188484lines [12:25:27,  1.49s/lines]  Translating english_collection.tsv: 188516lines [12:26:14,  1.48s/lines]  Translating english_collection.tsv: 188548lines [12:26:47,  1.35s/lines]  Translating english_collection.tsv: 188580lines [12:27:37,  1.41s/lines]  Translating english_collection.tsv: 188612lines [12:28:22,  1.41s/lines]  Translating english_collection.tsv: 188644lines [12:29:17,  1.50s/lines]  Translating english_collection.tsv: 188676lines [12:30:47,  1.89s/lines]  Translating english_collection.tsv: 188708lines [12:31:25,  1.69s/lines]  Translating english_collection.tsv: 188740lines [12:32:05,  1.56s/lines]  Translating english_collection.tsv: 188772lines [12:33:22,  1.80s/lines]  Translating english_collection.tsv: 188804lines [12:34:02,  1.64s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  93%|█████████▎| 63.9MB / 68.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  93%|█████████▎| 63.9MB / 68.8MB            [A[AProcessing Files (0 / 1)      :  93%|█████████▎| 63.9MB / 68.8MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 68.4MB / 68.8MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 68.4MB / 68.8MB, 22.3MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 68.4MB / 68.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 68.4MB / 68.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 68.4MB / 68.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.8MB / 68.8MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 68.8MB / 68.8MB, 4.92MB/s  
+New Data Upload               : 100%|██████████|  444kB /  444kB,  444kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.8MB / 68.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.8MB / 68.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.8MB / 68.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.8MB / 68.8MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.8MB / 68.8MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 68.8MB / 68.8MB, 2.73MB/s  
+New Data Upload               : 100%|██████████|  444kB /  444kB,  247kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 68.8MB / 68.8MB            
+  Translating english_collection.tsv: 188836lines [12:34:57,  1.67s/lines]  Translating english_collection.tsv: 188868lines [12:35:57,  1.72s/lines]  Translating english_collection.tsv: 188900lines [12:36:28,  1.50s/lines]  Translating english_collection.tsv: 188932lines [12:37:05,  1.40s/lines]  Translating english_collection.tsv: 188964lines [12:37:52,  1.42s/lines]  Translating english_collection.tsv: 188996lines [12:38:35,  1.40s/lines]  Translating english_collection.tsv: 189028lines [12:39:23,  1.43s/lines]  Translating english_collection.tsv: 189060lines [12:40:07,  1.42s/lines]  Translating english_collection.tsv: 189092lines [12:40:37,  1.27s/lines]  Translating english_collection.tsv: 189124lines [12:41:12,  1.22s/lines]  Translating english_collection.tsv: 189156lines [12:42:20,  1.48s/lines]  Translating english_collection.tsv: 189188lines [12:42:45,  1.28s/lines]  Translating english_collection.tsv: 189220lines [12:43:30,  1.32s/lines]  Translating english_collection.tsv: 189252lines [12:44:17,  1.36s/lines]  Translating english_collection.tsv: 189284lines [12:44:57,  1.33s/lines]  Translating english_collection.tsv: 189316lines [12:45:53,  1.45s/lines]  Translating english_collection.tsv: 189348lines [12:46:34,  1.40s/lines]  Translating english_collection.tsv: 189380lines [12:47:10,  1.32s/lines]  Translating english_collection.tsv: 189412lines [12:47:53,  1.33s/lines]  Translating english_collection.tsv: 189444lines [12:48:26,  1.24s/lines]  Translating english_collection.tsv: 189476lines [12:49:16,  1.34s/lines]  Translating english_collection.tsv: 189508lines [12:50:14,  1.48s/lines]  Translating english_collection.tsv: 189540lines [12:50:52,  1.39s/lines]  Translating english_collection.tsv: 189572lines [12:51:29,  1.32s/lines]  Translating english_collection.tsv: 189604lines [12:52:38,  1.57s/lines]  Translating english_collection.tsv: 189636lines [12:53:20,  1.50s/lines]  Translating english_collection.tsv: 189668lines [12:54:10,  1.51s/lines]  Translating english_collection.tsv: 189700lines [12:54:55,  1.48s/lines]  Translating english_collection.tsv: 189732lines [12:55:45,  1.51s/lines]  Translating english_collection.tsv: 189764lines [12:56:40,  1.57s/lines]  Translating english_collection.tsv: 189796lines [12:57:19,  1.47s/lines]  Translating english_collection.tsv: 189828lines [12:57:55,  1.36s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  92%|█████████▏| 63.9MB / 69.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  92%|█████████▏| 63.9MB / 69.2MB            [A[AProcessing Files (0 / 1)      :  92%|█████████▏| 63.9MB / 69.2MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 68.7MB / 69.2MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 68.7MB / 69.2MB, 24.2MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 68.7MB / 69.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 68.7MB / 69.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 68.7MB / 69.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 69.2MB / 69.2MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 69.2MB / 69.2MB, 5.32MB/s  
+New Data Upload               : 100%|██████████|  460kB /  460kB,  460kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 69.2MB / 69.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 69.2MB / 69.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 69.2MB / 69.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 69.2MB / 69.2MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 69.2MB / 69.2MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 69.2MB / 69.2MB, 2.95MB/s  
+New Data Upload               : 100%|██████████|  460kB /  460kB,  255kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 69.2MB / 69.2MB            
+  Translating english_collection.tsv: 189860lines [12:58:42,  1.39s/lines]  Translating english_collection.tsv: 189892lines [12:59:17,  1.30s/lines]  Translating english_collection.tsv: 189924lines [13:00:13,  1.44s/lines]  Translating english_collection.tsv: 189956lines [13:00:52,  1.37s/lines]  Translating english_collection.tsv: 189988lines [13:01:41,  1.42s/lines]  Translating english_collection.tsv: 190020lines [13:02:26,  1.41s/lines]  Translating english_collection.tsv: 190052lines [13:02:59,  1.30s/lines]  Translating english_collection.tsv: 190084lines [13:03:35,  1.25s/lines]  Translating english_collection.tsv: 190116lines [13:04:11,  1.21s/lines]  Translating english_collection.tsv: 190148lines [13:04:42,  1.14s/lines]  Translating english_collection.tsv: 190180lines [13:05:29,  1.24s/lines]  Translating english_collection.tsv: 190212lines [13:06:28,  1.42s/lines]  Translating english_collection.tsv: 190244lines [13:07:08,  1.37s/lines]  Translating english_collection.tsv: 190276lines [13:07:52,  1.37s/lines]  Translating english_collection.tsv: 190308lines [13:08:20,  1.22s/lines]  Translating english_collection.tsv: 190340lines [13:08:48,  1.11s/lines]  Translating english_collection.tsv: 190372lines [13:09:45,  1.31s/lines]  Translating english_collection.tsv: 190404lines [13:10:26,  1.30s/lines]  Translating english_collection.tsv: 190436lines [13:11:09,  1.31s/lines]  Translating english_collection.tsv: 190468lines [13:11:46,  1.27s/lines]  Translating english_collection.tsv: 190500lines [13:12:31,  1.32s/lines]  Translating english_collection.tsv: 190532lines [13:13:23,  1.40s/lines]  Translating english_collection.tsv: 190564lines [13:14:13,  1.45s/lines]  Translating english_collection.tsv: 190596lines [13:14:55,  1.41s/lines]  Translating english_collection.tsv: 190628lines [13:15:41,  1.42s/lines]  Translating english_collection.tsv: 190660lines [13:16:32,  1.47s/lines]  Translating english_collection.tsv: 190692lines [13:17:14,  1.43s/lines]  Translating english_collection.tsv: 190724lines [13:17:46,  1.30s/lines]  Translating english_collection.tsv: 190756lines [13:18:23,  1.25s/lines]  Translating english_collection.tsv: 190788lines [13:19:13,  1.34s/lines]  Translating english_collection.tsv: 190820lines [13:20:21,  1.58s/lines]  Translating english_collection.tsv: 190852lines [13:20:59,  1.47s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  80%|████████  | 56.0MB / 69.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  80%|████████  | 56.0MB / 69.6MB            [A[AProcessing Files (0 / 1)      :  80%|████████  | 56.0MB / 69.6MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 69.1MB / 69.6MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 69.1MB / 69.6MB, 65.7MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 69.1MB / 69.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 69.1MB / 69.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 69.1MB / 69.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 69.6MB / 69.6MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 69.6MB / 69.6MB, 13.6MB/s  
+New Data Upload               : 100%|██████████|  443kB /  443kB,  443kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 69.6MB / 69.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 69.6MB / 69.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 69.6MB / 69.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 69.6MB / 69.6MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 69.6MB / 69.6MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 69.6MB / 69.6MB, 7.55MB/s  
+New Data Upload               : 100%|██████████|  443kB /  443kB,  246kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 69.6MB / 69.6MB            
+  Translating english_collection.tsv: 190884lines [13:22:00,  1.59s/lines]  Translating english_collection.tsv: 190916lines [13:22:46,  1.55s/lines]  Translating english_collection.tsv: 190948lines [13:23:23,  1.43s/lines]  Translating english_collection.tsv: 190980lines [13:24:04,  1.38s/lines]  Translating english_collection.tsv: 191012lines [13:24:53,  1.43s/lines]  Translating english_collection.tsv: 191044lines [13:25:50,  1.53s/lines]  Translating english_collection.tsv: 191076lines [13:26:40,  1.54s/lines]  Translating english_collection.tsv: 191108lines [13:27:36,  1.61s/lines]  Translating english_collection.tsv: 191140lines [13:28:20,  1.54s/lines]  Translating english_collection.tsv: 191172lines [13:28:56,  1.41s/lines]  Translating english_collection.tsv: 191204lines [13:29:41,  1.41s/lines]  Translating english_collection.tsv: 191236lines [13:30:08,  1.24s/lines]  Translating english_collection.tsv: 191268lines [13:31:15,  1.50s/lines]  Translating english_collection.tsv: 191300lines [13:32:15,  1.61s/lines]  Translating english_collection.tsv: 191332lines [13:33:04,  1.59s/lines]  Translating english_collection.tsv: 191364lines [13:33:48,  1.52s/lines]  Translating english_collection.tsv: 191396lines [13:34:33,  1.48s/lines]  Translating english_collection.tsv: 191428lines [13:35:26,  1.54s/lines]  Translating english_collection.tsv: 191460lines [13:36:14,  1.52s/lines]  Translating english_collection.tsv: 191492lines [13:36:58,  1.48s/lines]  Translating english_collection.tsv: 191524lines [13:37:45,  1.48s/lines]  Translating english_collection.tsv: 191556lines [13:38:40,  1.55s/lines]  Translating english_collection.tsv: 191588lines [13:39:21,  1.47s/lines]  Translating english_collection.tsv: 191620lines [13:40:00,  1.39s/lines]  Translating english_collection.tsv: 191652lines [13:40:48,  1.43s/lines]  Translating english_collection.tsv: 191684lines [13:41:26,  1.35s/lines]  Translating english_collection.tsv: 191716lines [13:42:03,  1.29s/lines]  Translating english_collection.tsv: 191748lines [13:42:39,  1.25s/lines]  Translating english_collection.tsv: 191780lines [13:43:33,  1.38s/lines]  Translating english_collection.tsv: 191812lines [13:44:41,  1.60s/lines]  Translating english_collection.tsv: 191844lines [13:45:12,  1.42s/lines]  Translating english_collection.tsv: 191876lines [13:45:49,  1.33s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  91%|█████████▏| 63.9MB / 70.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  91%|█████████▏| 63.9MB / 70.0MB            [A[AProcessing Files (0 / 1)      :  91%|█████████▏| 63.9MB / 70.0MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 69.5MB / 70.0MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 69.5MB / 70.0MB, 28.2MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 69.5MB / 70.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 69.5MB / 70.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 69.5MB / 70.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.0MB / 70.0MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 70.0MB / 70.0MB, 6.08MB/s  
+New Data Upload               : 100%|██████████|  431kB /  431kB,  431kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.0MB / 70.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.0MB / 70.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.0MB / 70.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.0MB / 70.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.0MB / 70.0MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 70.0MB / 70.0MB, 3.38MB/s  
+New Data Upload               : 100%|██████████|  431kB /  431kB,  240kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.0MB / 70.0MB            
+  Translating english_collection.tsv: 191908lines [13:46:24,  1.27s/lines]  Translating english_collection.tsv: 191940lines [13:47:16,  1.37s/lines]  Translating english_collection.tsv: 191972lines [13:48:08,  1.45s/lines]  Translating english_collection.tsv: 192004lines [13:49:18,  1.67s/lines]  Translating english_collection.tsv: 192036lines [13:49:50,  1.47s/lines]  Translating english_collection.tsv: 192068lines [13:50:40,  1.50s/lines]  Translating english_collection.tsv: 192100lines [13:52:08,  1.87s/lines]  Translating english_collection.tsv: 192132lines [13:52:43,  1.63s/lines]  Translating english_collection.tsv: 192164lines [13:53:52,  1.80s/lines]  Translating english_collection.tsv: 192196lines [13:54:27,  1.59s/lines]  Translating english_collection.tsv: 192228lines [13:55:20,  1.61s/lines]  Translating english_collection.tsv: 192260lines [13:55:54,  1.44s/lines]  Translating english_collection.tsv: 192292lines [13:56:27,  1.32s/lines]  Translating english_collection.tsv: 192324lines [13:57:14,  1.36s/lines]  Translating english_collection.tsv: 192356lines [13:57:57,  1.36s/lines]  Translating english_collection.tsv: 192388lines [13:58:24,  1.20s/lines]  Translating english_collection.tsv: 192420lines [13:59:21,  1.37s/lines]  Translating english_collection.tsv: 192452lines [13:59:57,  1.30s/lines]  Translating english_collection.tsv: 192484lines [14:00:42,  1.34s/lines]  Translating english_collection.tsv: 192516lines [14:01:33,  1.41s/lines]  Translating english_collection.tsv: 192548lines [14:02:00,  1.25s/lines]  Translating english_collection.tsv: 192580lines [14:02:36,  1.20s/lines]  Translating english_collection.tsv: 192612lines [14:03:16,  1.22s/lines]  Translating english_collection.tsv: 192644lines [14:03:53,  1.20s/lines]  Translating english_collection.tsv: 192676lines [14:04:43,  1.31s/lines]  Translating english_collection.tsv: 192708lines [14:05:22,  1.28s/lines]  Translating english_collection.tsv: 192740lines [14:06:13,  1.37s/lines]  Translating english_collection.tsv: 192772lines [14:06:42,  1.24s/lines]  Translating english_collection.tsv: 192804lines [14:07:12,  1.15s/lines]  Translating english_collection.tsv: 192836lines [14:08:03,  1.28s/lines]  Translating english_collection.tsv: 192868lines [14:08:34,  1.18s/lines]  Translating english_collection.tsv: 192900lines [14:09:13,  1.19s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  80%|███████▉  | 56.0MB / 70.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  80%|███████▉  | 56.0MB / 70.4MB            [A[AProcessing Files (0 / 1)      :  80%|███████▉  | 56.0MB / 70.4MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 69.9MB / 70.4MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 69.9MB / 70.4MB, 69.8MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 69.9MB / 70.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 69.9MB / 70.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 69.9MB / 70.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.4MB / 70.4MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 70.4MB / 70.4MB, 14.4MB/s  
+New Data Upload               : 100%|██████████|  453kB /  453kB,  453kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.4MB / 70.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.4MB / 70.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.4MB / 70.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.4MB / 70.4MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.4MB / 70.4MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 70.4MB / 70.4MB, 7.98MB/s  
+New Data Upload               : 100%|██████████|  453kB /  453kB,  252kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.4MB / 70.4MB            
+  Translating english_collection.tsv: 192932lines [14:10:04,  1.32s/lines]  Translating english_collection.tsv: 192964lines [14:10:35,  1.21s/lines]  Translating english_collection.tsv: 192996lines [14:11:11,  1.18s/lines]  Translating english_collection.tsv: 193028lines [14:11:52,  1.21s/lines]  Translating english_collection.tsv: 193060lines [14:12:51,  1.40s/lines]  Translating english_collection.tsv: 193092lines [14:13:37,  1.41s/lines]  Translating english_collection.tsv: 193124lines [14:14:13,  1.33s/lines]  Translating english_collection.tsv: 193156lines [14:15:06,  1.42s/lines]  Translating english_collection.tsv: 193188lines [14:15:53,  1.44s/lines]  Translating english_collection.tsv: 193220lines [14:16:36,  1.42s/lines]  Translating english_collection.tsv: 193252lines [14:17:01,  1.22s/lines]  Translating english_collection.tsv: 193284lines [14:17:48,  1.29s/lines]  Translating english_collection.tsv: 193316lines [14:18:36,  1.36s/lines]  Translating english_collection.tsv: 193348lines [14:19:16,  1.33s/lines]  Translating english_collection.tsv: 193380lines [14:19:55,  1.30s/lines]  Translating english_collection.tsv: 193412lines [14:20:41,  1.34s/lines]  Translating english_collection.tsv: 193444lines [14:21:15,  1.26s/lines]  Translating english_collection.tsv: 193476lines [14:21:52,  1.22s/lines]  Translating english_collection.tsv: 193508lines [14:22:36,  1.27s/lines]  Translating english_collection.tsv: 193540lines [14:23:03,  1.14s/lines]  Translating english_collection.tsv: 193572lines [14:23:42,  1.17s/lines]  Translating english_collection.tsv: 193604lines [14:24:32,  1.29s/lines]  Translating english_collection.tsv: 193636lines [14:25:06,  1.22s/lines]  Translating english_collection.tsv: 193668lines [14:25:58,  1.34s/lines]  Translating english_collection.tsv: 193700lines [14:26:25,  1.19s/lines]  Translating english_collection.tsv: 193732lines [14:27:09,  1.25s/lines]  Translating english_collection.tsv: 193764lines [14:28:07,  1.41s/lines]  Translating english_collection.tsv: 193796lines [14:28:43,  1.33s/lines]  Translating english_collection.tsv: 193828lines [14:29:19,  1.26s/lines]  Translating english_collection.tsv: 193860lines [14:30:08,  1.35s/lines]  Translating english_collection.tsv: 193892lines [14:30:50,  1.34s/lines]  Translating english_collection.tsv: 193924lines [14:31:33,  1.34s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  90%|█████████ | 63.9MB / 70.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  90%|█████████ | 63.9MB / 70.7MB            [A[AProcessing Files (0 / 1)      :  90%|█████████ | 63.9MB / 70.7MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 70.3MB / 70.7MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 70.3MB / 70.7MB, 32.1MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 70.3MB / 70.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 70.3MB / 70.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 70.3MB / 70.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.7MB / 70.7MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 70.7MB / 70.7MB, 6.85MB/s  
+New Data Upload               : 100%|██████████|  432kB /  432kB,  432kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.7MB / 70.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.7MB / 70.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.7MB / 70.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.7MB / 70.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.7MB / 70.7MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 70.7MB / 70.7MB, 3.80MB/s  
+New Data Upload               : 100%|██████████|  432kB /  432kB,  240kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 70.7MB / 70.7MB            
+  Translating english_collection.tsv: 193956lines [14:32:22,  1.40s/lines]  Translating english_collection.tsv: 193988lines [14:33:00,  1.33s/lines]  Translating english_collection.tsv: 194020lines [14:33:33,  1.25s/lines]  Translating english_collection.tsv: 194052lines [14:34:19,  1.30s/lines]  Translating english_collection.tsv: 194084lines [14:35:04,  1.33s/lines]  Translating english_collection.tsv: 194116lines [14:35:59,  1.45s/lines]  Translating english_collection.tsv: 194148lines [14:36:37,  1.37s/lines]  Translating english_collection.tsv: 194180lines [14:37:35,  1.50s/lines]  Translating english_collection.tsv: 194212lines [14:38:30,  1.57s/lines]  Translating english_collection.tsv: 194244lines [14:39:01,  1.39s/lines]  Translating english_collection.tsv: 194276lines [14:39:43,  1.37s/lines]  Translating english_collection.tsv: 194308lines [14:40:43,  1.52s/lines]  Translating english_collection.tsv: 194340lines [14:41:45,  1.64s/lines]  Translating english_collection.tsv: 194372lines [14:42:39,  1.65s/lines]  Translating english_collection.tsv: 194404lines [14:43:15,  1.50s/lines]  Translating english_collection.tsv: 194436lines [14:44:10,  1.57s/lines]  Translating english_collection.tsv: 194468lines [14:44:37,  1.35s/lines]  Translating english_collection.tsv: 194500lines [14:45:19,  1.34s/lines]  Translating english_collection.tsv: 194532lines [14:45:52,  1.25s/lines]  Translating english_collection.tsv: 194564lines [14:46:29,  1.22s/lines]  Translating english_collection.tsv: 194596lines [14:47:04,  1.18s/lines]  Translating english_collection.tsv: 194628lines [14:47:36,  1.12s/lines]  Translating english_collection.tsv: 194660lines [14:48:33,  1.33s/lines]  Translating english_collection.tsv: 194692lines [14:49:09,  1.26s/lines]  Translating english_collection.tsv: 194724lines [14:49:50,  1.26s/lines]  Translating english_collection.tsv: 194756lines [14:50:19,  1.16s/lines]  Translating english_collection.tsv: 194788lines [14:51:05,  1.24s/lines]  Translating english_collection.tsv: 194820lines [14:51:56,  1.35s/lines]  Translating english_collection.tsv: 194852lines [14:52:44,  1.39s/lines]  Translating english_collection.tsv: 194884lines [14:53:16,  1.27s/lines]  Translating english_collection.tsv: 194916lines [14:53:45,  1.16s/lines]  Translating english_collection.tsv: 194948lines [14:54:18,  1.13s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  79%|███████▊  | 56.0MB / 71.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  79%|███████▊  | 56.0MB / 71.1MB            [A[AProcessing Files (0 / 1)      :  79%|███████▊  | 56.0MB / 71.1MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 70.7MB / 71.1MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 70.7MB / 71.1MB, 73.6MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 70.7MB / 71.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 70.7MB / 71.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 70.7MB / 71.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 70.7MB / 71.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 71.1MB / 71.1MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 71.1MB / 71.1MB, 12.6MB/s  
+New Data Upload               : 100%|██████████|  410kB /  410kB,  342kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 71.1MB / 71.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 71.1MB / 71.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 71.1MB / 71.1MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 71.1MB / 71.1MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 71.1MB / 71.1MB, 8.40MB/s  
+New Data Upload               : 100%|██████████|  410kB /  410kB,  228kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 71.1MB / 71.1MB            
+  Translating english_collection.tsv: 194980lines [14:54:54,  1.13s/lines]  Translating english_collection.tsv: 195012lines [14:55:44,  1.26s/lines]  Translating english_collection.tsv: 195044lines [14:56:48,  1.48s/lines]  Translating english_collection.tsv: 195076lines [14:57:21,  1.34s/lines]  Translating english_collection.tsv: 195108lines [14:57:59,  1.29s/lines]  Translating english_collection.tsv: 195140lines [14:58:36,  1.25s/lines]  Translating english_collection.tsv: 195172lines [14:59:07,  1.17s/lines]  Translating english_collection.tsv: 195204lines [14:59:42,  1.14s/lines]  Translating english_collection.tsv: 195236lines [15:00:04,  1.01s/lines]  Translating english_collection.tsv: 195268lines [15:00:48,  1.12s/lines]  Translating english_collection.tsv: 195300lines [15:01:21,  1.09s/lines]  Translating english_collection.tsv: 195332lines [15:01:53,  1.07s/lines]  Translating english_collection.tsv: 195364lines [15:02:33,  1.12s/lines]  Translating english_collection.tsv: 195396lines [15:03:32,  1.34s/lines]  Translating english_collection.tsv: 195428lines [15:04:09,  1.28s/lines]  Translating english_collection.tsv: 195460lines [15:04:46,  1.25s/lines]  Translating english_collection.tsv: 195492lines [15:05:47,  1.44s/lines]  Translating english_collection.tsv: 195524lines [15:06:22,  1.34s/lines]  Translating english_collection.tsv: 195556lines [15:07:03,  1.31s/lines]  Translating english_collection.tsv: 195588lines [15:07:41,  1.28s/lines]  Translating english_collection.tsv: 195620lines [15:08:26,  1.31s/lines]  Translating english_collection.tsv: 195652lines [15:09:00,  1.24s/lines]  Translating english_collection.tsv: 195684lines [15:09:31,  1.16s/lines]  Translating english_collection.tsv: 195716lines [15:10:04,  1.13s/lines]  Translating english_collection.tsv: 195748lines [15:11:02,  1.33s/lines]  Translating english_collection.tsv: 195780lines [15:11:52,  1.40s/lines]  Translating english_collection.tsv: 195812lines [15:12:54,  1.56s/lines]  Translating english_collection.tsv: 195844lines [15:13:48,  1.60s/lines]  Translating english_collection.tsv: 195876lines [15:15:00,  1.79s/lines]  Translating english_collection.tsv: 195908lines [15:16:13,  1.94s/lines]  Translating english_collection.tsv: 195940lines [15:16:57,  1.77s/lines]  Translating english_collection.tsv: 195972lines [15:17:43,  1.67s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  89%|████████▉ | 63.9MB / 71.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  89%|████████▉ | 63.9MB / 71.5MB            [A[AProcessing Files (0 / 1)      :  89%|████████▉ | 63.9MB / 71.5MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 71.1MB / 71.5MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 71.1MB / 71.5MB, 36.2MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 71.1MB / 71.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 71.1MB / 71.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 71.1MB / 71.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 71.1MB / 71.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 71.5MB / 71.5MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 71.5MB / 71.5MB, 6.36MB/s  
+New Data Upload               : 100%|██████████|  427kB /  427kB,  356kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 71.5MB / 71.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 71.5MB / 71.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 71.5MB / 71.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 71.5MB / 71.5MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 71.5MB / 71.5MB, 4.24MB/s  
+New Data Upload               : 100%|██████████|  427kB /  427kB,  237kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 71.5MB / 71.5MB            
+  Translating english_collection.tsv: 196004lines [15:18:28,  1.59s/lines]  Translating english_collection.tsv: 196036lines [15:19:16,  1.56s/lines]  Translating english_collection.tsv: 196068lines [15:20:19,  1.68s/lines]  Translating english_collection.tsv: 196100lines [15:21:05,  1.61s/lines]  Translating english_collection.tsv: 196132lines [15:21:44,  1.50s/lines]  Translating english_collection.tsv: 196164lines [15:22:34,  1.51s/lines]  Translating english_collection.tsv: 196196lines [15:23:26,  1.55s/lines]  Translating english_collection.tsv: 196228lines [15:23:57,  1.38s/lines]  Translating english_collection.tsv: 196260lines [15:24:26,  1.23s/lines]  Translating english_collection.tsv: 196292lines [15:25:20,  1.37s/lines]  Translating english_collection.tsv: 196324lines [15:26:12,  1.45s/lines]  Translating english_collection.tsv: 196356lines [15:26:58,  1.45s/lines]  Translating english_collection.tsv: 196388lines [15:27:44,  1.44s/lines]  Translating english_collection.tsv: 196420lines [15:28:24,  1.38s/lines]  Translating english_collection.tsv: 196452lines [15:29:52,  1.80s/lines]  Translating english_collection.tsv: 196484lines [15:30:30,  1.61s/lines]  Translating english_collection.tsv: 196516lines [15:31:12,  1.52s/lines]  Translating english_collection.tsv: 196548lines [15:31:55,  1.47s/lines]  Translating english_collection.tsv: 196580lines [15:32:35,  1.41s/lines]  Translating english_collection.tsv: 196612lines [15:33:28,  1.48s/lines]  Translating english_collection.tsv: 196644lines [15:34:15,  1.47s/lines]  Translating english_collection.tsv: 196676lines [15:34:57,  1.43s/lines]  Translating english_collection.tsv: 196708lines [15:35:38,  1.38s/lines]  Translating english_collection.tsv: 196740lines [15:36:24,  1.40s/lines]  Translating english_collection.tsv: 196772lines [15:37:02,  1.33s/lines]  Translating english_collection.tsv: 196804lines [15:38:34,  1.80s/lines]  Translating english_collection.tsv: 196836lines [15:39:27,  1.76s/lines]  Translating english_collection.tsv: 196868lines [15:40:12,  1.65s/lines]  Translating english_collection.tsv: 196900lines [15:40:56,  1.57s/lines]  Translating english_collection.tsv: 196932lines [15:41:39,  1.50s/lines]  Translating english_collection.tsv: 196964lines [15:42:41,  1.64s/lines]  Translating english_collection.tsv: 196996lines [15:43:49,  1.78s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  78%|███████▊  | 56.0MB / 72.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  78%|███████▊  | 56.0MB / 72.0MB            [A[AProcessing Files (0 / 1)      :  78%|███████▊  | 56.0MB / 72.0MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 71.5MB / 72.0MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 71.5MB / 72.0MB, 77.2MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 71.5MB / 72.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 71.5MB / 72.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 71.5MB / 72.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.0MB / 72.0MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 72.0MB / 72.0MB, 16.0MB/s  
+New Data Upload               : 100%|██████████|  492kB /  492kB,  492kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.0MB / 72.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.0MB / 72.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.0MB / 72.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.0MB / 72.0MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.0MB / 72.0MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 72.0MB / 72.0MB, 8.88MB/s  
+New Data Upload               : 100%|██████████|  492kB /  492kB,  273kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.0MB / 72.0MB            
+  Translating english_collection.tsv: 197028lines [15:44:33,  1.66s/lines]  Translating english_collection.tsv: 197060lines [15:45:38,  1.76s/lines]  Translating english_collection.tsv: 197092lines [15:46:41,  1.83s/lines]  Translating english_collection.tsv: 197124lines [15:47:43,  1.86s/lines]  Translating english_collection.tsv: 197156lines [15:48:41,  1.85s/lines]  Translating english_collection.tsv: 197188lines [15:49:29,  1.74s/lines]  Translating english_collection.tsv: 197220lines [15:50:38,  1.87s/lines]  Translating english_collection.tsv: 197252lines [15:51:19,  1.69s/lines]  Translating english_collection.tsv: 197284lines [15:51:59,  1.56s/lines]  Translating english_collection.tsv: 197316lines [15:52:35,  1.43s/lines]  Translating english_collection.tsv: 197348lines [15:53:17,  1.40s/lines]  Translating english_collection.tsv: 197380lines [15:53:55,  1.33s/lines]  Translating english_collection.tsv: 197412lines [15:55:05,  1.58s/lines]  Translating english_collection.tsv: 197444lines [15:55:42,  1.46s/lines]  Translating english_collection.tsv: 197476lines [15:56:22,  1.40s/lines]  Translating english_collection.tsv: 197508lines [15:57:04,  1.37s/lines]  Translating english_collection.tsv: 197540lines [15:57:53,  1.42s/lines]  Translating english_collection.tsv: 197572lines [15:58:45,  1.48s/lines]  Translating english_collection.tsv: 197604lines [16:00:57,  2.27s/lines]  Translating english_collection.tsv: 197636lines [16:01:44,  2.03s/lines]  Translating english_collection.tsv: 197668lines [16:02:36,  1.91s/lines]  Translating english_collection.tsv: 197700lines [16:03:13,  1.68s/lines]  Translating english_collection.tsv: 197732lines [16:03:58,  1.60s/lines]  Translating english_collection.tsv: 197764lines [16:04:59,  1.69s/lines]  Translating english_collection.tsv: 197796lines [16:05:44,  1.61s/lines]  Translating english_collection.tsv: 197828lines [16:06:37,  1.62s/lines]  Translating english_collection.tsv: 197860lines [16:07:47,  1.79s/lines]  Translating english_collection.tsv: 197892lines [16:08:41,  1.76s/lines]  Translating english_collection.tsv: 197924lines [16:09:27,  1.66s/lines]  Translating english_collection.tsv: 197956lines [16:10:21,  1.67s/lines]  Translating english_collection.tsv: 197988lines [16:10:59,  1.52s/lines]  Translating english_collection.tsv: 198020lines [16:11:41,  1.46s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  88%|████████▊ | 63.9MB / 72.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  88%|████████▊ | 63.9MB / 72.5MB            [A[AProcessing Files (0 / 1)      :  88%|████████▊ | 63.9MB / 72.5MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 72.0MB / 72.5MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 72.0MB / 72.5MB, 40.4MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 72.0MB / 72.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 72.0MB / 72.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 72.0MB / 72.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.5MB / 72.5MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 72.5MB / 72.5MB, 8.57MB/s  
+New Data Upload               : 100%|██████████|  490kB /  490kB,  489kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.5MB / 72.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.5MB / 72.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.5MB / 72.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.5MB / 72.5MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.5MB / 72.5MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 72.5MB / 72.5MB, 4.77MB/s  
+New Data Upload               : 100%|██████████|  490kB /  490kB,  272kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.5MB / 72.5MB            
+  Translating english_collection.tsv: 198052lines [16:12:29,  1.48s/lines]  Translating english_collection.tsv: 198084lines [16:13:18,  1.49s/lines]  Translating english_collection.tsv: 198116lines [16:14:04,  1.48s/lines]  Translating english_collection.tsv: 198148lines [16:14:48,  1.44s/lines]  Translating english_collection.tsv: 198180lines [16:15:28,  1.38s/lines]  Translating english_collection.tsv: 198212lines [16:16:11,  1.37s/lines]  Translating english_collection.tsv: 198244lines [16:16:59,  1.41s/lines]  Translating english_collection.tsv: 198276lines [16:17:32,  1.30s/lines]  Translating english_collection.tsv: 198308lines [16:18:33,  1.49s/lines]  Translating english_collection.tsv: 198340lines [16:19:43,  1.70s/lines]  Translating english_collection.tsv: 198372lines [16:20:25,  1.57s/lines]  Translating english_collection.tsv: 198404lines [16:21:19,  1.61s/lines]  Translating english_collection.tsv: 198436lines [16:22:05,  1.56s/lines]  Translating english_collection.tsv: 198468lines [16:22:41,  1.43s/lines]  Translating english_collection.tsv: 198500lines [16:23:25,  1.41s/lines]  Translating english_collection.tsv: 198532lines [16:24:05,  1.36s/lines]  Translating english_collection.tsv: 198564lines [16:24:48,  1.36s/lines]  Translating english_collection.tsv: 198596lines [16:25:36,  1.40s/lines]  Translating english_collection.tsv: 198628lines [16:26:17,  1.36s/lines]  Translating english_collection.tsv: 198660lines [16:27:03,  1.39s/lines]  Translating english_collection.tsv: 198692lines [16:27:51,  1.42s/lines]  Translating english_collection.tsv: 198724lines [16:29:01,  1.65s/lines]  Translating english_collection.tsv: 198756lines [16:29:40,  1.53s/lines]  Translating english_collection.tsv: 198788lines [16:30:12,  1.37s/lines]  Translating english_collection.tsv: 198820lines [16:31:25,  1.64s/lines]  Translating english_collection.tsv: 198852lines [16:31:56,  1.44s/lines]  Translating english_collection.tsv: 198884lines [16:32:43,  1.45s/lines]  Translating english_collection.tsv: 198916lines [16:33:21,  1.37s/lines]  Translating english_collection.tsv: 198948lines [16:34:08,  1.40s/lines]  Translating english_collection.tsv: 198980lines [16:35:08,  1.54s/lines]  Translating english_collection.tsv: 199012lines [16:35:50,  1.47s/lines]  Translating english_collection.tsv: 199044lines [16:36:41,  1.51s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  66%|██████▌   | 48.0MB / 72.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  66%|██████▌   | 48.0MB / 72.9MB            [A[AProcessing Files (0 / 1)      :  66%|██████▌   | 48.0MB / 72.9MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 72.5MB / 72.9MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 72.5MB / 72.9MB,  123MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 72.5MB / 72.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 72.5MB / 72.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 72.5MB / 72.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 72.5MB / 72.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.9MB / 72.9MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 72.9MB / 72.9MB, 20.8MB/s  
+New Data Upload               : 100%|██████████|  420kB /  420kB,  350kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.9MB / 72.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.9MB / 72.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.9MB / 72.9MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.9MB / 72.9MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 72.9MB / 72.9MB, 13.8MB/s  
+New Data Upload               : 100%|██████████|  420kB /  420kB,  233kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 72.9MB / 72.9MB            
+  Translating english_collection.tsv: 199076lines [16:37:15,  1.38s/lines]  Translating english_collection.tsv: 199108lines [16:37:57,  1.36s/lines]  Translating english_collection.tsv: 199140lines [16:38:42,  1.37s/lines]  Translating english_collection.tsv: 199172lines [16:39:15,  1.27s/lines]  Translating english_collection.tsv: 199204lines [16:40:16,  1.46s/lines]  Translating english_collection.tsv: 199236lines [16:40:53,  1.37s/lines]  Translating english_collection.tsv: 199268lines [16:41:54,  1.53s/lines]  Translating english_collection.tsv: 199300lines [16:42:23,  1.34s/lines]  Translating english_collection.tsv: 199332lines [16:43:03,  1.31s/lines]  Translating english_collection.tsv: 199364lines [16:43:59,  1.45s/lines]  Translating english_collection.tsv: 199396lines [16:44:39,  1.39s/lines]  Translating english_collection.tsv: 199428lines [16:45:12,  1.28s/lines]  Translating english_collection.tsv: 199460lines [16:45:46,  1.22s/lines]  Translating english_collection.tsv: 199492lines [16:46:41,  1.36s/lines]  Translating english_collection.tsv: 199524lines [16:47:25,  1.37s/lines]  Translating english_collection.tsv: 199556lines [16:48:08,  1.36s/lines]  Translating english_collection.tsv: 199588lines [16:48:43,  1.28s/lines]  Translating english_collection.tsv: 199620lines [16:49:33,  1.37s/lines]  Translating english_collection.tsv: 199652lines [16:50:32,  1.50s/lines]  Translating english_collection.tsv: 199684lines [16:51:21,  1.52s/lines]  Translating english_collection.tsv: 199716lines [16:52:20,  1.62s/lines]  Translating english_collection.tsv: 199748lines [16:52:50,  1.41s/lines]  Translating english_collection.tsv: 199780lines [16:53:22,  1.29s/lines]  Translating english_collection.tsv: 199812lines [16:54:09,  1.34s/lines]  Translating english_collection.tsv: 199844lines [16:55:12,  1.53s/lines]  Translating english_collection.tsv: 199876lines [16:55:48,  1.41s/lines]  Translating english_collection.tsv: 199908lines [16:56:45,  1.52s/lines]  Translating english_collection.tsv: 199940lines [16:57:40,  1.58s/lines]  Translating english_collection.tsv: 199972lines [16:58:07,  1.36s/lines]  Translating english_collection.tsv: 200004lines [16:59:23,  1.66s/lines]  Translating english_collection.tsv: 200036lines [17:00:17,  1.67s/lines]  Translating english_collection.tsv: 200068lines [17:01:13,  1.70s/lines]  Translating english_collection.tsv: 200100lines [17:17:40, 10.44s/lines]  Translating english_collection.tsv: 200132lines [17:18:33,  7.80s/lines]  Translating english_collection.tsv: 200164lines [17:19:08,  5.79s/lines]  Translating english_collection.tsv: 200196lines [17:19:44,  4.39s/lines]  Translating english_collection.tsv: 200228lines [17:20:20,  3.41s/lines]  Translating english_collection.tsv: 200260lines [17:20:56,  2.72s/lines]  Translating english_collection.tsv: 200292lines [17:21:37,  2.29s/lines]  Translating english_collection.tsv: 200324lines [17:22:11,  1.92s/lines]  Translating english_collection.tsv: 200356lines [17:22:47,  1.69s/lines]  Translating english_collection.tsv: 200388lines [17:23:50,  1.77s/lines]  Translating english_collection.tsv: 200420lines [17:24:39,  1.70s/lines]  Translating english_collection.tsv: 200452lines [17:25:21,  1.58s/lines]  Translating english_collection.tsv: 200484lines [17:25:55,  1.43s/lines]  Translating english_collection.tsv: 200516lines [17:26:43,  1.45s/lines]  Translating english_collection.tsv: 200548lines [17:27:40,  1.55s/lines]  Translating english_collection.tsv: 200580lines [17:28:19,  1.45s/lines]  Translating english_collection.tsv: 200612lines [17:29:02,  1.42s/lines]  Translating english_collection.tsv: 200644lines [17:29:29,  1.25s/lines]  Translating english_collection.tsv: 200676lines [17:30:07,  1.23s/lines]  Translating english_collection.tsv: 200708lines [17:31:27,  1.61s/lines]  Translating english_collection.tsv: 200740lines [17:32:48,  1.88s/lines]  Translating english_collection.tsv: 200772lines [17:33:25,  1.67s/lines]  Translating english_collection.tsv: 200804lines [17:34:10,  1.59s/lines]  Translating english_collection.tsv: 200836lines [17:34:58,  1.56s/lines]  Translating english_collection.tsv: 200868lines [17:36:15,  1.82s/lines]  Translating english_collection.tsv: 200900lines [17:36:53,  1.63s/lines]  Translating english_collection.tsv: 200932lines [17:38:02,  1.79s/lines]  Translating english_collection.tsv: 200964lines [17:38:26,  1.48s/lines]  Translating english_collection.tsv: 200996lines [17:39:26,  1.60s/lines]  Translating english_collection.tsv: 201028lines [17:39:56,  1.39s/lines]  Translating english_collection.tsv: 201060lines [17:40:46,  1.45s/lines]  Translating english_collection.tsv: 201092lines [17:41:17,  1.30s/lines]  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+  [HF] Push failed (will retry next interval): (ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')), '(Request ID: 3442004c-2fde-4109-a73a-cd854d58e38b)')
+Processing Files (0 / 0)      : |          |  0.00B /  0.00B            
+New Data Upload               : |          |  0.00B /  0.00B            [A
+
+  ..._madlad_7b_collection.tsv:  76%|███████▌  | 56.0MB / 73.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv:  76%|███████▌  | 56.0MB / 73.7MB            [A[AProcessing Files (0 / 1)      :  76%|███████▌  | 56.0MB / 73.7MB,   ???B/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 72.9MB / 73.7MB            [A[AProcessing Files (0 / 1)      :  99%|█████████▉| 72.9MB / 73.7MB, 84.1MB/s  
+
+  ..._madlad_7b_collection.tsv:  99%|█████████▉| 72.9MB / 73.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|█████████▉| 73.7MB / 73.7MB            [A[AProcessing Files (0 / 1)      : 100%|█████████▉| 73.7MB / 73.7MB, 29.4MB/s  
+New Data Upload               : 100%|█████████▉|  794kB /  795kB, 1.32MB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|█████████▉| 73.7MB / 73.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|█████████▉| 73.7MB / 73.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 73.7MB / 73.7MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 73.7MB / 73.7MB, 14.7MB/s  
+New Data Upload               : 100%|██████████|  795kB /  795kB,  662kB/s  [A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 73.7MB / 73.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 73.7MB / 73.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 73.7MB / 73.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 73.7MB / 73.7MB            [A[A
+
+  ..._madlad_7b_collection.tsv: 100%|██████████| 73.7MB / 73.7MB            [A[AProcessing Files (1 / 1)      : 100%|██████████| 73.7MB / 73.7MB, 8.82MB/s  
+New Data Upload               : 100%|██████████|  795kB /  795kB,  397kB/s  
+  ..._madlad_7b_collection.tsv: 100%|██████████| 73.7MB / 73.7MB            
+  Translating english_collection.tsv: 201124lines [17:42:01,  1.32s/lines]  Translating english_collection.tsv: 201156lines [17:42:34,  1.24s/lines]  Translating english_collection.tsv: 201188lines [17:42:59,  1.10s/lines]  Translating english_collection.tsv: 201220lines [17:43:43,  1.18s/lines]  Translating english_collection.tsv: 201252lines [17:44:16,  1.14s/lines]  Translating english_collection.tsv: 201284lines [17:44:54,  1.15s/lines]  Translating english_collection.tsv: 201316lines [17:45:28,  1.13s/lines]  Translating english_collection.tsv: 201348lines [17:47:28,  1.91s/lines]  Translating english_collection.tsv: 201380lines [17:48:00,  1.64s/lines]  Translating english_collection.tsv: 201412lines [17:48:43,  1.55s/lines]  Translating english_collection.tsv: 201444lines [17:49:14,  1.37s/lines]  Translating english_collection.tsv: 201476lines [17:50:17,  1.55s/lines]  Translating english_collection.tsv: 201508lines [17:50:46,  1.36s/lines]  Translating english_collection.tsv: 201540lines [17:51:22,  1.29s/lines]  Translating english_collection.tsv: 201572lines [17:51:52,  1.18s/lines]  Translating english_collection.tsv: 201604lines [17:52:48,  1.36s/lines]  Translating english_collection.tsv: 201636lines [17:53:20,  1.25s/lines]  Translating english_collection.tsv: 201642lines [17:53:34,  1.33s/lines]  Translating english_collection.tsv: 201642lines [17:53:34,  1.41s/lines]
+  [HF] Pushed subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv to kammartina/MA_Query_Expansion_MLT26
+  Done → data/subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv
+
+============================================================
+ english_queries.train.tsv  →  slovak_madlad_7b_queries.train.tsv
+============================================================
+  Resuming: 45,887 IDs already translated.
+  Translating english_queries.train.tsv: 45887lines [00:00, ?lines/s]  Translating english_queries.train.tsv: 45887lines [00:00, ?lines/s]
+  Done → data/subsampled/sk_madlad_7b/slovak_madlad_7b_queries.train.tsv
+
+============================================================
+ english_queries.dev.tsv  →  slovak_madlad_7b_queries.dev.tsv
+============================================================
+  Resuming: 6,969 IDs already translated.
+  Translating english_queries.dev.tsv: 6969lines [00:00, ?lines/s]  Translating english_queries.dev.tsv: 6969lines [00:00, ?lines/s]
+  Done → data/subsampled/sk_madlad_7b/slovak_madlad_7b_queries.dev.tsv
+
+Translation complete. Slovak TSV files are in: /mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/data/subsampled/sk_madlad_7b/
+Remember to upload them to Hugging Face before continuing.
+
+Building SK JSONL files ...
+
+Reading triples ...
+Reading triples: 0rows [00:00, ?rows/s]Reading triples: 34012rows [00:00, 340101.67rows/s]Reading triples: 50000rows [00:00, 384090.96rows/s]
+  50,000 triples | 45,887 unique queries | 94,842 unique passages
+
+Reading dev qrels ...
+  6,969 dev queries with relevance labels.
+
+============================================================
+ Language: SK  (madlad-7b)
+============================================================
+
+  [Train SK_MADLAD_7B]
+  Streaming slovak_madlad_7b_collection.tsv: 0lines [00:00, ?lines/s]  Streaming slovak_madlad_7b_collection.tsv: 35212lines [00:00, 352075.85lines/s]  Streaming slovak_madlad_7b_collection.tsv: 70420lines [00:00, 348358.78lines/s]  Streaming slovak_madlad_7b_collection.tsv: 105259lines [00:00, 347649.14lines/s]  Streaming slovak_madlad_7b_collection.tsv: 140151lines [00:00, 348126.42lines/s]  Streaming slovak_madlad_7b_collection.tsv: 174965lines [00:00, 341412.53lines/s]  Streaming slovak_madlad_7b_collection.tsv: 190006lines [00:00, 339517.77lines/s]
+  Writing: 0records [00:00, ?records/s]  Writing: 5539records [00:00, 55388.07records/s]  Writing: 11078records [00:00, 48484.21records/s]  Writing: 17301records [00:00, 54308.26records/s]  Writing: 23660records [00:00, 57805.31records/s]  Writing: 29951records [00:00, 59589.57records/s]  Writing: 36220records [00:00, 60619.33records/s]  Writing: 42666records [00:00, 61856.08records/s]  Writing: 48875records [00:00, 61746.31records/s]  Writing: 50000records [00:00, 59249.48records/s]
+  Wrote 50,000 records → data/processed/train_sk_madlad_7b.jsonl
+
+  [Dev SK_MADLAD_7B]
+  Streaming slovak_madlad_7b_collection.tsv: 0lines [00:00, ?lines/s]  Streaming slovak_madlad_7b_collection.tsv: 34813lines [00:00, 348077.22lines/s]  Streaming slovak_madlad_7b_collection.tsv: 78096lines [00:00, 397925.00lines/s]  Streaming slovak_madlad_7b_collection.tsv: 121864lines [00:00, 416067.48lines/s]  Streaming slovak_madlad_7b_collection.tsv: 165341lines [00:00, 423434.56lines/s]  Streaming slovak_madlad_7b_collection.tsv: 189974lines [00:00, 414993.30lines/s]
+  Wrote 6,969 records → data/processed/dev_sk_madlad_7b.jsonl
+
+Done.

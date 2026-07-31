@@ -1,0 +1,64 @@
+Traceback (most recent call last):
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 52, in <module>
+    import torch
+ModuleNotFoundError: No module named 'torch'
+Traceback (most recent call last):
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 52, in <module>
+    import torch
+ModuleNotFoundError: No module named 'torch'
+/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Traceback (most recent call last):
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 403, in <module>
+    from codecarbon import EmissionsTracker
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/__init__.py", line 6, in <module>
+    from .emissions_tracker import (
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/emissions_tracker.py", line 18, in <module>
+    from codecarbon.core import cpu, gpu, powermetrics
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/core/cpu.py", line 20, in <module>
+    from codecarbon.input import DataSource
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/input.py", line 9, in <module>
+    import pkg_resources
+ModuleNotFoundError: No module named 'pkg_resources'
+/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Traceback (most recent call last):
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 403, in <module>
+    from codecarbon import EmissionsTracker
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/__init__.py", line 6, in <module>
+    from .emissions_tracker import (
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/emissions_tracker.py", line 18, in <module>
+    from codecarbon.core import cpu, gpu, powermetrics
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/core/cpu.py", line 20, in <module>
+    from codecarbon.input import DataSource
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/input.py", line 9, in <module>
+    import pkg_resources
+ModuleNotFoundError: No module named 'pkg_resources'
+/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Traceback (most recent call last):
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 403, in <module>
+    from codecarbon import EmissionsTracker
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/__init__.py", line 6, in <module>
+    from .emissions_tracker import (
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/emissions_tracker.py", line 18, in <module>
+    from codecarbon.core import cpu, gpu, powermetrics
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/core/cpu.py", line 20, in <module>
+    from codecarbon.input import DataSource
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/input.py", line 9, in <module>
+    import pkg_resources
+ModuleNotFoundError: No module named 'pkg_resources'
+/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Traceback (most recent call last):
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/scripts/03_translate_slovak.py", line 403, in <module>
+    from codecarbon import EmissionsTracker
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/__init__.py", line 6, in <module>
+    from .emissions_tracker import (
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/emissions_tracker.py", line 18, in <module>
+    from codecarbon.core import cpu, gpu, powermetrics
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/core/cpu.py", line 20, in <module>
+    from codecarbon.input import DataSource
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/codecarbon/input.py", line 9, in <module>
+    import pkg_resources
+ModuleNotFoundError: No module named 'pkg_resources'
