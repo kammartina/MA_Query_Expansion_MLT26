@@ -52,6 +52,10 @@ Output:
     <HF_REPO>/models/student_{variant}/checkpoint-epochN/   pushed after each
                                                epoch, then deleted locally
     <HF_REPO>/models/student_{variant}/       final model, pushed once done
+    results/dev/student_training_losses.csv  one row per (variant, epoch), APPENDED
+                                               across separate runs -- so all four
+                                               variants land in one comparable file
+                                               instead of scattered across log files
 
 Usage:
     python scripts/12_train_student.py --variant v2_cont_only
@@ -60,10 +64,12 @@ Usage:
 """
 
 import argparse
+import csv
 import json
 import os
 import random
 import shutil
+from datetime import datetime, timezone
 
 import torch
 import torch.nn.functional as F
@@ -79,6 +85,9 @@ PROCESSED_DIR = os.path.join(ROOT, "data", "processed")
 CACHE_DIR     = os.path.join(ROOT, "cache")
 TEACHER_DIR   = os.path.join(ROOT, "models", "teacher")
 MODELS_DIR    = os.path.join(ROOT, "models")
+RESULTS_DIR   = os.path.join(ROOT, "results", "dev")
+RESULTS_CSV   = os.path.join(RESULTS_DIR, "student_training_losses.csv")
+RESULTS_FIELDS = ["timestamp", "variant", "epoch", "total_epochs", "alpha", "L_dist", "L_cont", "L_total"]
 
 TRAIN_PROCESSED_FILES = {
     "en": "train_en.jsonl",
@@ -132,7 +141,10 @@ def encode_with_grad(model: SentenceTransformer, texts: list, device: str) -> to
     cannot be used for training. This mirrors how built-in sentence-transformers
     losses (e.g. MultipleNegativesRankingLoss) call the model internally."""
     features = model.preprocess(texts)
-    features = {k: v.to(device) for k, v in features.items()}
+    # gte-multilingual-base's custom preprocess() adds non-tensor metadata
+    # (e.g. "modality": "text") alongside input_ids/attention_mask -- only
+    # tensors can be moved to device, everything else passes through as-is.
+    features = {k: (v.to(device) if isinstance(v, torch.Tensor) else v) for k, v in features.items()}
     output = model(features)
     return output["sentence_embedding"]
 
@@ -147,6 +159,28 @@ def contrastive_loss(student_embs: torch.Tensor, pos_embs: torch.Tensor,
     sims = student_n @ candidates_n.T / temperature              # (B, 2B)
     labels = torch.arange(student_embs.size(0), device=student_embs.device)  # row i's positive is candidates[i]
     return F.cross_entropy(sims, labels)
+
+
+def log_epoch_result(variant: str, epoch: int, total_epochs: int, alpha: float,
+                      l_dist: float, l_cont: float, l_total: float) -> None:
+    """Append one row to results/dev/student_training_losses.csv, shared across
+    all four variant runs, so they end up comparable in one place."""
+    os.makedirs(RESULTS_DIR, exist_ok=True)
+    write_header = not os.path.exists(RESULTS_CSV)
+    with open(RESULTS_CSV, "a", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=RESULTS_FIELDS)
+        if write_header:
+            writer.writeheader()
+        writer.writerow({
+            "timestamp":     datetime.now(timezone.utc).isoformat(),
+            "variant":       variant,
+            "epoch":         epoch,
+            "total_epochs":  total_epochs,
+            "alpha":         alpha,
+            "L_dist":        l_dist,
+            "L_cont":        l_cont,
+            "L_total":       l_total,
+        })
 
 
 def push_dir_to_hf(local_dir: str, path_in_repo: str, hf_repo: str, ignore_patterns=None) -> bool:
@@ -223,9 +257,15 @@ def main():
             running_total += loss.item()
             n_steps += 1
 
+        avg_dist = running_dist / n_steps
+        avg_cont = running_cont / n_steps
+        avg_total = running_total / n_steps
+
         print(f"Epoch {epoch + 1}/{args.epochs} | alpha={alpha:.2f} | "
-              f"L_dist={running_dist / n_steps:.4f} | L_cont={running_cont / n_steps:.4f} | "
-              f"L_total={running_total / n_steps:.4f}")
+              f"L_dist={avg_dist:.4f} | L_cont={avg_cont:.4f} | "
+              f"L_total={avg_total:.4f}")
+
+        log_epoch_result(args.variant, epoch + 1, args.epochs, alpha, avg_dist, avg_cont, avg_total)
 
         if push_enabled:
             ckpt_dir = os.path.join(output_dir, f"_epoch{epoch + 1}_tmp")
