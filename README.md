@@ -71,25 +71,33 @@ MA_Query_Expansion_MLT26/
 │   ├── 06_generate_keywords.py                  # Generate per-query topic keywords via LLM
 │   ├── 07_prepare_keywords_for_annotation.py    # Build annotation templates for keyword quality
 │   ├── 08_keyword_quality_analysis.py           # Score/analyze completed keyword-quality annotations
+│   ├── 09_build_enriched_dataset.py             # Build enriched_query = raw query + [SEP] + keywords (§6.3)
+│   ├── 10_train_teacher.py                      # Phase 1: fine-tune teacher on enriched queries; pushed to HF
+│   ├── 11_cache_embeddings.py                   # Cache frozen teacher query/passage embeddings for Phase 2
+│   ├── 12_train_student.py                      # Phase 2: distill student query encoder, 4 variants
+│   ├── 13_split_dev_test.py                     # Split dev 50/50 into dev+test (mMARCO test qrels not public)
+│   ├── 14_build_faiss_index.py                  # Build one FAISS index per language over the eval corpus
 │   └── utils/
 │       └── data_utils.py                        # Shared loaders and JSONL writers
 ├── data/                                        # Content DVC-tracked (*.dvc files in git; data itself is not)
 │   ├── raw/                                     # Original downloaded mMARCO TSVs
 │   ├── subsampled/                              # Main subsample: filtered TSVs + Slovak translations - IN USE
 │   ├── subsampled_100K/                         # Larger pilot subsample (100K training rows) - NOT IN USE
-│   ├── processed/                                # Final JSONL files for training (main subsample) - IN USE
+│   ├── processed/                                # train/dev/test JSONL per language (main subsample) - IN USE
 │   ├── processed_100K/                          # Final JSONL files for training (100K pilot subsample) - NOT IN USE
-│   └── keywords/                                # LLM-generated topic keywords (output of 06_*)
-├── annotation/                                  # Human annotation templates, completed scores, and results
+│   ├── keywords/                                # LLM-generated topic keywords (output of 06_*)
+│   └── enriched/                                # enriched_query JSONL for teacher training (output of 09_*)
+├── annotation/                                  # Human annotation templates, completed scores, and results (git-tracked)
 │   ├── translation_quality/                     # DA annotation for SK translation systems
 │   └── keyword_quality/                         # Annotation for keyword quality dimensions
-├── logs/                                        # Training run logs
+├── models/                                      # Frozen teacher + 4 student variants (gitignored; pushed to HF)
+├── cache/                                       # Cached teacher query/passage embeddings (gitignored; *.pt)
+├── indexes/                                     # FAISS indexes, one per language (gitignored; pushed to HF)
+├── logs/                                        # Run logs, git-tracked (not DVC, not HF)
 ├── PROJECT_PIPELINE.md                          # Full technical specification and pipeline design
 ├── requirements.txt
 └── pyrightconfig.json
 ```
-
-Further scripts are coming...
 
 ---
 
@@ -100,13 +108,18 @@ Further scripts are coming...
 | Dataset subsampling | `01_subsample_dataset.py` | Done |
 | EN/DE JSONL preparation | `02_prepare_dataset.py` | Done |
 | Slovak translation & JSONL | `03_translate_slovak.py` | Done |
-| LLM keyword generation | `04_*` | Not started |
-| Enriched input construction | `05_*` | Not started |
-| Teacher training | `06_*` | Not started |
-| Passage embedding cache | `07_*` | Not started |
-| Student distillation variants | `08_*` | Not started |
-| FAISS indexing | `09_*` | Not started |
-| Baselines & evaluation | `10_*` | Not started |
+| Translation-quality annotation templates | `04_prepare_translation_for_annotation.py` | Done |
+| Translation-quality scoring/analysis | `05_direct_assessment_analysis.py` | Done |
+| LLM keyword generation | `06_generate_keywords.py` | Done |
+| Keyword-quality annotation templates | `07_prepare_keywords_for_annotation.py` | Done |
+| Keyword-quality scoring/analysis | `08_keyword_quality_analysis.py` | Done |
+| Enriched input construction | `09_build_enriched_dataset.py` | Done |
+| Teacher training (Phase 1) | `10_train_teacher.py` | Done |
+| Teacher embedding cache | `11_cache_embeddings.py` | Done |
+| Student distillation, 4 variants (Phase 2) | `12_train_student.py` | Done |
+| Dev/test split | `13_split_dev_test.py` | Done |
+| FAISS indexing | `14_build_faiss_index.py` | Done |
+| Baselines & evaluation | — | Not started |
 
 ---
 
@@ -142,7 +155,8 @@ Key packages: `torch`, `transformers`, `sentence-transformers`, `datasets`, `fai
 
 ## Tooling
 
-- **DVC** — data versioning for the `data/`, `annotation/`, and `logs/` folders (content tracked via `.dvc` files in git; actual data stored outside the repo).
+- **DVC** — data versioning for the `data/` folder only (content tracked via `.dvc` files in git; actual data stored outside the repo). `annotation/` and `logs/` are plain git-tracked, not DVC.
+- **Hugging Face Hub** (`kammartina/MA_Query_Expansion_MLT26` dataset repo) — hosts large binary artifacts that don't fit git: `models/` checkpoints and `indexes/` FAISS files.
 - **CodeCarbon** — being explored to track and report the estimated carbon emissions of training runs.
 
 ---

@@ -777,6 +777,8 @@ This represents the **quality upper bound** of LLM expansion at **full inference
 
 **Critical:** The test sets are used exactly once. No decisions are made based on test set results. All hyperparameter and variant selection happens on dev sets.
 
+**Where the test set comes from:** mMARCO's real test-set relevance judgments were never publicly released — only dev has public qrels. `scripts/13_split_dev_test.py` therefore splits the original dev set 50/50 into a new dev + test pair (~3,485 / ~3,484 rows each). The split is computed once on the shared `query_id` list (identical across EN/DE/SK, since SK is a translation of the same queries) and applied identically to all three languages, so a given query lands in the same half regardless of language — keeping cross-lingual comparisons aligned. This overwrites `dev_{lang}.jsonl` and creates `test_{lang}.jsonl` in `data/processed/`.
+
 ### 11.2 Metrics
 
 #### MRR@10 — Mean Reciprocal Rank
