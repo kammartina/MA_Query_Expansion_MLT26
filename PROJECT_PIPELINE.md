@@ -34,6 +34,17 @@
 
 A user submits a query in English, German, or Slovak. The fine-tuned retriever encodes the raw query into a 768-dimensional dense vector using a single transformer forward pass. This vector is compared via cosine similarity against pre-indexed passage vectors in a FAISS index. The top-k most similar passages are returned and passed to an LLM for answer generation. No LLM is called during this retrieval step.
 
+### Research questions
+
+Dense retrieval systems often struggle with vague queries and cross-lingual alignment. Slovak, unlike English and German, is a lower-resource language with lower pre-training data coverage (European Language Equality, 2022), so gains from any technique need not be uniform across the three languages.
+
+**Main RQ:** To what extent can synthetic contextual enrichment mitigate cross-lingual performance disparities in information retrieval across languages with varying resource levels?
+
+- **Sub-question 1 (technical):** To what extent can a SoftQE-style, distillation-based representation learning framework effectively leverage synthetically keyword-level enriched queries to support multilingual information retrieval? — answered by the four-variant comparison on the **dev sets** (§8.3), then confirmed by the best variant vs. Baseline 1 (no fine-tuning) on the **test sets** (§10, §11.6).
+- **Sub-question 2 (linguistic):** To what extent do the retrieval performance gains from synthetic contextual enrichment differ between high-resource (EN, DE) and low-resource (SK) languages? — answered by comparing the size of the (best variant − Baseline 1) delta across languages on the **test sets** (§11.6).
+
+Together, Sub-Q1 and Sub-Q2 address the Main RQ: if the best variant improves over Baseline 1 (Sub-Q1) and that improvement is comparable — not systematically smaller — for Slovak relative to English/German (Sub-Q2), that supports synthetic enrichment as a disparity-mitigating technique rather than one that only helps already-high-resource languages.
+
 ### Why it is novel
 
 - **SoftQE** (the paper this thesis builds on) demonstrated this distillation approach for English only, using full pseudo-documents as the expansion signal.
@@ -538,7 +549,7 @@ def combined_loss(student_query_emb, teacher_query_emb, pos_passage_emb, neg_pas
 
 ### 8.3 The four training variants
 
-All four variants are trained and evaluated. Results across variants on the **dev sets** answer Sub-question 1 (which training objective is most effective). Results of the best variant on the **test sets** answer Research Questions 1 and 2.
+All four variants are trained and evaluated. Results across variants on the **dev sets** answer Sub-question 1 (which training objective is most effective). Results of the best variant against Baseline 1 on the **test sets**, compared across languages, answer Sub-question 2 and, together with Sub-question 1, the Main Research Question (see "Research questions" in §1).
 
 #### Variant 1 — Distillation Only (alpha = 1.0 throughout)
 
@@ -559,9 +570,9 @@ ALPHA = 1.0
 # alpha = 0.0 always: only L_cont is active, no distillation loss.
 # This is standard multilingual bi-encoder fine-tuning on mMARCO.
 # No keyword knowledge is distilled.
-# This variant serves as the PRIMARY COMPARISON BASELINE and is
-# also used as the encoder for Baseline 2 (runtime LLM expansion).
-# Everything above this in performance = contribution of keywords.
+# This variant serves as the PRIMARY COMPARISON POINT within the
+# four-variant ablation: everything above this in performance =
+# the contribution of keyword distillation.
 VARIANT = "v2_cont_only"
 ALPHA_SCHEDULE = "constant"
 ALPHA = 0.0
@@ -717,7 +728,7 @@ def retrieve(query: str, model: SentenceTransformer, index, id_map: list, top_k:
 
 ## 10. Step 7 — Baselines
 
-Three baselines are evaluated alongside the four student variants.
+One baseline is evaluated alongside the four student variants.
 
 ### Baseline 1 — Naive Dense Retriever (no fine-tuning)
 
@@ -728,41 +739,7 @@ baseline1 = SentenceTransformer("Alibaba-NLP/gte-multilingual-base", trust_remot
 # A separate FAISS index must be built for Baseline 1
 ```
 
-This is the **absolute performance floor**. Any improvement over this demonstrates that fine-tuning on mMARCO is beneficial.
-
-### Baseline 2 — Fine-tuned Without Distillation (Variant 2 encoder)
-
-```python
-# Load Variant 2 (contrastive-only fine-tuned model)
-baseline2 = SentenceTransformer("models/student_v2_cont_only/")
-# Uses the same FAISS index as all other student variants (teacher passage encoder)
-```
-
-This is the **key ablation baseline**. The delta between Variant 4 and Baseline 2 isolates exactly the contribution of keyword distillation, stripping out any improvement from mMARCO fine-tuning alone.
-
-### Baseline 3 — Runtime LLM Query Expansion
-
-```python
-# At inference time:
-# 1. Call the LLM to generate keywords for the test query
-# 2. Build enriched query = raw query + SEP + keywords
-# 3. Encode enriched query using Variant 2's encoder
-# 4. Retrieve against the shared FAISS index
-
-def retrieve_with_runtime_expansion(query: str, llm, model, index, id_map, top_k=100):
-    # Step 1: LLM call (THIS IS THE COST WE WANT TO ELIMINATE)
-    keywords = llm.generate_keywords(query)
-    
-    # Step 2: Enriched query
-    enriched = build_enriched_query(query, keywords)
-    
-    # Step 3-4: Encode and retrieve (same as other baselines)
-    return retrieve(enriched, model, index, id_map, top_k)
-```
-
-This represents the **quality upper bound** of LLM expansion at **full inference-time cost**. Comparing Variant 4 against Baseline 3 directly answers Research Question 2: how much quality does the offline approach preserve, and at what efficiency gain?
-
-**For efficiency measurement:** Record the average per-query latency for both Variant 4 and Baseline 3. The LLM call time must be explicitly included in Baseline 3's latency and reported separately.
+This is the **absolute performance floor**. Any improvement over this demonstrates that fine-tuning on mMARCO — and, per the Main RQ, synthetic contextual enrichment specifically — is beneficial. The ablation between training objectives (which isolates the contribution of keyword distillation specifically) is already covered by comparing Variant 4 against Variant 2 within the four-variant comparison in §8.3, so no separate baseline is needed for that.
 
 ---
 
@@ -773,7 +750,7 @@ This represents the **quality upper bound** of LLM expansion at **full inference
 | Set | Purpose | When used |
 |---|---|---|
 | Dev sets (EN, DE, SK) | Ablation study — selecting best variant | During training, after each epoch |
-| Test sets (EN, DE, SK) | Final evaluation — answering research questions | Once, at the very end |
+| Test sets (EN, DE, SK) | Final evaluation — answering the research questions (§1) | Once, at the very end |
 
 **Critical:** The test sets are used exactly once. No decisions are made based on test set results. All hyperparameter and variant selection happens on dev sets.
 
@@ -877,23 +854,20 @@ The central empirical result is a table with this structure, produced separately
 | Configuration | EN nDCG@10 | DE nDCG@10 | SK nDCG@10 |
 |---|---|---|---|
 | Baseline 1 (naive, no fine-tuning) | | | |
-| Baseline 2 (contrastive-only / Variant 2) | | | |
-| Baseline 3 (runtime LLM expansion) | | | |
 | Variant 1 (distillation-only) | | | |
+| Variant 2 (contrastive-only) | | | |
 | Variant 3 (combined fixed) | | | |
 | **Variant 4 (warm-up — proposed)** | | | |
 
 Repeat for MRR@10 and Recall@100.
 
-### 11.6 Delta computation for research questions
+### 11.6 Delta computation for the research questions
 
-**Research Question 1:** delta = Variant 4 metrics − Baseline 1 metrics (per language, per metric)
+**Sub-question 1 (technical):** the four-variant dev-set comparison (§8.3) identifies the best variant; delta = best variant metrics − Baseline 1 metrics (per language, per metric) on the test sets confirms the framework improves over no fine-tuning at all.
 
-**Research Question 2 (quality):** delta = Variant 4 metrics − Baseline 3 metrics (per language, per metric)
+**Sub-question 2 (linguistic):** compare the (best variant − Baseline 1) delta across EN, DE, SK. If the SK delta is comparable to (not systematically smaller than) the EN/DE deltas, that indicates the enrichment benefit is not resource-level-dependent.
 
-**Research Question 2 (efficiency):** avg_latency(Baseline 3) − avg_latency(Variant 4), with LLM call time broken out
-
-**Sub-question 2 (multilingual consistency):** compare (Variant 4 − Variant 2) delta across EN, DE, SK
+**Main RQ:** answered jointly by Sub-Q1 and Sub-Q2 — see "Research questions" in §1.
 
 ---
 
@@ -936,22 +910,11 @@ Using the test set to compare variants would contaminate it — it would no long
 
 ### Test set results (final reported results)
 
-**Research Question 1 answer:** Variant 4 > Baseline 1 across all three languages, statistically significant difference expected for EN and DE; may be smaller or borderline for SK due to machine-translated training data.
+**Sub-question 1 answer:** Variant 4 > Baseline 1 across all three languages, statistically significant difference expected for EN and DE; may be smaller or borderline for SK due to machine-translated training data.
 
-**Research Question 2 answer:** Variant 4 performance close to Baseline 3 on retrieval metrics; Variant 4 has substantially lower per-query latency than Baseline 3.
+**Sub-question 2 answer:** (Variant 4 − Baseline 1) deltas for EN and DE expected to be larger than for SK, reflecting lower pre-training coverage and machine-translated training data for Slovak — i.e. only partial disparity mitigation would be the likely finding, not full parity.
 
-**Sub-question 2 answer:** Deltas for EN and DE expected to be larger than for SK, reflecting lower pre-training coverage and machine-translated training data for Slovak.
-
-### Latency measurements (expected)
-
-| Configuration | Avg latency per query |
-|---|---|
-| Baseline 1 (naive) | ~X ms (encoder only) |
-| Baseline 2 / Variant 2 (cont-only) | ~X ms (encoder only) |
-| Variant 4 (proposed) | ~X ms (encoder only) |
-| Baseline 3 (runtime LLM) | ~X ms + LLM call time |
-
-LLM call time is expected to dominate Baseline 3's total latency.
+**Main RQ answer:** synthesised from Sub-Q1 and Sub-Q2 above — whether enrichment helps at all (Sub-Q1) and whether that help is resource-level-dependent (Sub-Q2).
 
 ---
 
