@@ -3,16 +3,7 @@
 Split the existing dev set 50/50 into dev + test (§11.1).
 
 MS MARCO/mMARCO's real test-set relevance judgments were never publicly
-released -- only dev has public qrels. An earlier attempt to build a
-genuinely independent test set from ~48,609 previously-unused official dev
-queries was abandoned: their gold passages fall almost entirely outside the
-ID range covered by the raw passage collections available locally
-(data/raw/{en,de}/*_collection.tsv cover only ~6.5M and ~5.8M of the
-official 8.84M passage IDs respectively). Checked directly across all
-48,609 unused queries: zero were resolvable in both EN and DE from local
-data. Fetching the missing passages was judged too large a scope increase,
-so this simpler approach was used instead: split the existing 6,969-query
-dev set in half.
+released -- only dev has public qrels.
 
 The split happens ONCE on the shared query_id list (query_id is identical
 across EN/DE/SK -- verified earlier: same queries, translated), then
