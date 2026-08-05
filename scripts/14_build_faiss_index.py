@@ -90,7 +90,7 @@ def build_index(lang: str, model: SentenceTransformer, batch_size: int, limit: i
     print(f"  Embedded {all_embeddings.shape[0]:,} passages, dim={d}")
 
     index = faiss.IndexFlatIP(d)
-    index.add(all_embeddings)
+    index.add(all_embeddings) # type: ignore
 
     os.makedirs(INDEXES_DIR, exist_ok=True)
     index_path = os.path.join(INDEXES_DIR, f"faiss_{lang}.index")
