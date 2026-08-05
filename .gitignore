@@ -11,7 +11,7 @@ models/
 *.pt
 *.bin
 *.safetensors
-faiss_index/
+indexes/
 
 # ── Notebook outputs (keep .ipynb source, strip outputs via nbstripout) ───────
 .ipynb_checkpoints/
