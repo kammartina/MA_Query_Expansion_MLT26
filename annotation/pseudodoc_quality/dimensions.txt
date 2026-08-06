@@ -1,0 +1,39 @@
+Dimension 1 — Semantic Relevance
+Does the pseudo-document actually address the query's topic?
+
+Score	Anchor
+1	The passage is entirely off-topic or generic filler, unrelated to the query.
+2	The passage is tangentially related but misses the core information need.
+3	The passage addresses the topic but strays into partially irrelevant detail.
+4	The passage addresses the query well; minor room for improvement.
+5	The passage precisely and completely addresses the query's information need.
+
+Dimension 2 — Expansion Quality
+Does the passage add substantive, relevant detail beyond a trivial restatement of the query -- the way a real answer passage would?
+
+Score	Anchor
+1	The passage is a near-verbatim restatement of the query with no new information.
+2	Mostly restates the query with a little added detail.
+3	Adds some genuine detail or context beyond the query, though thin.
+4	Adds clear, relevant detail and context, resembling a real answer passage.
+5	Rich, specific, well-developed detail an expert answer would contain.
+
+Dimension 3 — Linguistic Appropriateness
+Is the passage grammatically and lexically natural in the target language (EN / DE / SK)?
+
+Score	Anchor
+1	Clearly machine-generated: wrong inflections, unnatural word order, or garbled/corrupted text (e.g. stray line breaks mid-word).
+2	Multiple unnatural expressions; a native speaker would find them odd.
+3	Mostly natural; one or two awkward forms a native speaker might not use.
+4	Natural language throughout; minor stylistic preference issues only.
+5	Indistinguishable from what a native speaker would write.
+
+Dimension 4 — Factual Accuracy
+Does the passage contain claims that are verifiably false, fabricated, or contradicted by common knowledge? (This dimension has no equivalent for keyword lists -- a free-form generated passage can hallucinate in a way a term list structurally cannot.)
+
+Score	Anchor
+1	Contains one or more clearly false or fabricated claims central to the answer.
+2	Contains a false or dubious claim, but it is peripheral to the main answer.
+3	Mostly accurate; one minor unverifiable or borderline claim.
+4	Accurate as far as can be checked; no fabricated details noticed.
+5	Fully accurate and verifiable throughout.
