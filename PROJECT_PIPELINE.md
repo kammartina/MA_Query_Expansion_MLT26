@@ -25,6 +25,7 @@
 12. [Key Design Decisions](#12-key-design-decisions)
 13. [Expected Results Structure](#13-expected-results-structure)
 14. [Glossary](#14-glossary)
+15. [Extension — Pseudo-Document Expansion (SoftQE-style)](#15-extension--pseudo-document-expansion-softqe-style)
 
 ---
 
@@ -44,6 +45,8 @@ Dense retrieval systems often struggle with vague queries and cross-lingual alig
 - **Sub-question 2 (linguistic):** To what extent do the retrieval performance gains from synthetic contextual enrichment differ between high-resource (EN, DE) and low-resource (SK) languages? — answered by comparing the size of the (best variant − Baseline 1) delta across languages on the **test sets** (§11.6).
 
 Together, Sub-Q1 and Sub-Q2 address the Main RQ: if the best variant improves over Baseline 1 (Sub-Q1) and that improvement is comparable — not systematically smaller — for Slovak relative to English/German (Sub-Q2), that supports synthetic enrichment as a disparity-mitigating technique rather than one that only helps already-high-resource languages.
+
+**Extension question:** SoftQE (Pimpalkhute et al., 2024) never tested keyword lists against its own pseudo-document expansion signal — it only ever used pseudo-documents. §15 adds that comparison, in the same multilingual, low-resource-inclusive setting as the Main RQ: to what extent does the choice of enrichment representation (keyword list vs. LLM-generated pseudo-document) affect retrieval quality, and does that choice interact with resource level (e.g. an LLM asked to freely generate a passage may hallucinate more in lower-resource Slovak than one constrained to a keyword list)? This deepens Sub-Q1 (is keyword-based distillation as effective as the field's default pseudo-document approach) and Sub-Q2 (does representation choice itself carry a resource-level disparity) rather than replacing them.
 
 ### Why it is novel
 
@@ -66,119 +69,69 @@ The student encoder learns to produce, from the raw query alone, a vector that a
 ## 2. Repository Structure
 
 ```
-project/
-│
-├── annotation/
-│   ├── translation_quality/
-│   │   ├── guidelines.txt                      # DA scoring instructions for annotators (Graham et al., 2017)
-│   │   ├── templates/                          # Blank CSVs distributed to annotators
-│   │   │   ├── queries_helsinki.csv            # columns: order, query_id, query_en, translation_sk_helsinki, da_score
-│   │   │   ├── queries_nllb.csv                # columns: order, query_id, query_en, translation_sk_nllb, da_score
-│   │   │   ├── docs_helsinki.csv               # columns: order, doc_id, doc_en, translation_sk_helsinki, da_score
-│   │   │   └── docs_nllb.csv                   # columns: order, doc_id, doc_en, translation_sk_nllb, da_score
-│   │   └── completed/                          # Filled CSVs returned by annotators
-│   │       ├── annotator1_queries_helsinki.csv
-│   │       ├── annotator1_queries_nllb.csv
-│   │       ├── annotator1_docs_helsinki.csv
-│   │       ├── annotator1_docs_nllb.csv
-│   │       ├── annotator2_queries_helsinki.csv
-│   │       ├── annotator2_queries_nllb.csv
-│   │       ├── annotator2_docs_helsinki.csv
-│   │       ├── annotator2_docs_nllb.csv
-│   │       ├── annotator3_queries_helsinki.csv
-│   │       ├── annotator3_queries_nllb.csv
-│   │       ├── annotator3_docs_helsinki.csv
-│   │       └── annotator3_docs_nllb.csv
-│   └── keyword_quality/
-│       ├── dimensions.txt                      # 4-dimension Likert rubric for annotators
-│       ├── templates/                          # Blank CSVs distributed to annotators (both models shuffled in, model name hidden)
-│       │   ├── en_keywords.csv                 # columns: order, query_id, query, keywords, semantic_relevance, expansion_quality, linguistic_appropriateness
-│       │   ├── de_keywords.csv
-│       │   └── sk_keywords.csv
-│       └── completed/                          # Filled CSVs returned by annotators
-│           ├── annotator1_en.csv
-│           ├── annotator1_de.csv
-│           ├── annotator1_sk.csv
-│           ├── annotator2_en.csv
-│           ├── annotator2_de.csv
-│           ├── annotator2_sk.csv
-│           ├── annotator3_en.csv
-│           ├── annotator3_de.csv
-│           └── annotator3_sk.csv
-│
-├── data/
-│   ├── raw/                        # Downloaded mMARCO files
-│   │   ├── en/
-│   │   ├── de/
-│   │   └── sk/                     # Machine-translated
-│   ├── processed/
-│   │   ├── train_en.jsonl          # query, pos_passage, neg_passages[]
-│   │   ├── train_de.jsonl
-│   │   ├── train_sk.jsonl
-│   │   ├── dev_en.jsonl
-│   │   ├── dev_de.jsonl
-│   │   ├── dev_sk.jsonl
-│   │   ├── test_en.jsonl
-│   │   ├── test_de.jsonl
-│   │   └── test_sk.jsonl
-│   ├── keywords/
-│   │   ├── keywords_en.jsonl       # {query_id, query, keywords}
-│   │   ├── keywords_de.jsonl
-│   │   └── keywords_sk.jsonl
-│   └── enriched/                   # built by scripts/09_build_enriched_dataset.py (§6.3)
-│       ├── train_enriched_en.jsonl # {query_id, enriched_query, language, positive_passage, negative_passages}
-│       ├── train_enriched_de.jsonl
-│       └── train_enriched_sk.jsonl
-│
-├── models/
-│   ├── teacher/                    # Saved after Phase 1
-│   ├── student_v1_dist_only/       # Variant 1: alpha=1.0
-│   ├── student_v2_cont_only/       # Variant 2: alpha=0.0
-│   ├── student_v3_combined/        # Variant 3: alpha=0.2 fixed
-│   └── student_v4_warmup/          # Variant 4: warmup -> combined (proposed)
-│
-├── cache/
-│   ├── teacher_query_embeddings.pt     # {query_id: 768-dim vector}
-│   └── teacher_passage_embeddings.pt   # {passage_id: 768-dim vector}
-│
-├── indexes/
-│   ├── faiss_en.index
-│   ├── faiss_de.index
-│   └── faiss_sk.index
-│
-├── results/
-│   ├── dev/                        # Ablation results on dev sets
-│   │   └── ablation_results.json
-│   └── test/                       # Final results on test sets
-│       └── final_results.json
-│
+MA_Query_Expansion_MLT26/
 ├── scripts/
-│   ├── 01_subsample_dataset.py
-│   ├── 02_prepare_dataset.py
-│   ├── 03_translate_slovak.py
-│   ├── 03a_direct_assessment_analysis.py      # Reads annotation/translation_quality/completed/; computes DA scores and inter-annotator agreement
-│   ├── 04_generate_keywords.py
-│   ├── 05_keyword_quality_analysis.py          # Reads annotation/keyword_quality/completed/; computes Krippendorff's α and model comparison
-│   ├── 09_build_enriched_dataset.py            # writes data/enriched/train_enriched_{lang}.jsonl
-│   ├── 10_train_teacher.py
-│   ├── 11_cache_embeddings.py
-│   ├── 12_train_student.py                     # Accepts --variant argument
-│   ├── 13_build_faiss_index.py
-│   ├── 14_evaluate.py
+│   ├── 01_subsample_dataset.py                  # Reservoir-sample mMARCO training triples
+│   ├── 02_prepare_dataset.py                    # Build EN/DE JSONL from subsampled TSVs
+│   ├── 03_translate_slovak.py                   # Translate EN→SK (Helsinki/NLLB/MADLAD) and build Slovak JSONL
+│   ├── 04_prepare_translation_for_annotation.py # Build DA annotation templates for SK translation quality
+│   ├── 05_direct_assessment_analysis.py         # Score/analyze completed translation-quality annotations
+│   ├── 06_generate_keywords.py                  # Generate per-query topic keywords via LLM (keyword pipeline)
+│   ├── 07_prepare_keywords_for_annotation.py    # Build annotation templates for keyword quality
+│   ├── 08_keyword_quality_analysis.py           # Score/analyze completed keyword-quality annotations
+│   ├── 09_build_enriched_dataset.py             # enriched_query = raw query + [SEP] + keywords (§6.3)
+│   ├── 10_train_teacher.py                      # Phase 1: fine-tune teacher on keyword-enriched queries
+│   ├── 11_cache_embeddings.py                   # Cache frozen teacher query/passage embeddings (keyword pipeline)
+│   ├── 12_train_student.py                      # Phase 2: distill student, 4 variants (keyword pipeline)
+│   ├── 13_split_dev_test.py                     # Split dev 50/50 into dev+test (shared by both pipelines)
+│   ├── 14_build_faiss_index.py                  # FAISS index per language, keyword-teacher passage encoder
+│   ├── 15_build_baseline1_index.py              # FAISS index per language, off-the-shelf encoder (Baseline 1, shared by both pipelines)
+│   ├── 16_evaluate_dev.py                       # Dev-set ablation -- extended in §15.7 to cover both pipelines
+│   ├── 17_generate_pseudodocs.py                # (§15.2) pseudo-doc pipeline's analog of script 06
+│   ├── 18_prepare_pseudodocs_for_annotation.py  # (§15.2) analog of script 07 -- single-annotator quality review
+│   ├── 19_pseudodoc_quality_analysis.py         # (planned, §15.2) analog of script 08 -- descriptive stats, no cross-model tests
+│   ├── 20_build_enriched_pseudodoc_dataset.py   # (planned, §15.3) analog of script 09
+│   ├── 21_train_teacher_pseudodoc.py            # (planned, §15.4) analog of script 10
+│   ├── 22_cache_embeddings_pseudodoc.py         # (planned, §15.5) analog of script 11
+│   ├── 23_train_student_pseudodoc.py            # (planned, §15.6) analog of script 12, 4 variants
+│   ├── 24_build_faiss_index_pseudodoc.py        # (planned, §15.7) analog of script 14
+│   ├── 25_evaluate_test.py                      # (planned, §11) final test-set eval, BOTH pipelines, run once
 │   └── utils/
-│       ├── metrics.py              # MRR@10, nDCG@10, Recall@100
-│       ├── data_utils.py
-│       └── model_utils.py
-│
-├── config/
-│   ├── training_config.yaml        # Hyperparameters
-│   └── eval_config.yaml
-│
-├── notebooks/
-│   ├── keyword_quality_inspection.ipynb
-│   └── results_analysis.ipynb
-│
-└── PROJECT_PIPELINE.md             # This file
+│       └── data_utils.py                        # Shared loaders and JSONL writers
+├── data/                                        # Content DVC-tracked (*.dvc files in git; data itself is not)
+│   ├── raw/                                     # Original downloaded mMARCO TSVs
+│   ├── subsampled/                              # Main subsample: filtered TSVs + Slovak translations - IN USE
+│   ├── subsampled_100K/                         # Larger pilot subsample (100K training rows) - NOT IN USE
+│   ├── processed/                                # train/dev/test JSONL per language -- shared by both pipelines
+│   ├── processed_100K/                          # Final JSONL files for training (100K pilot subsample) - NOT IN USE
+│   ├── keywords/                                # LLM-generated topic keywords (script 06, keyword pipeline)
+│   ├── enriched/                                # keyword-enriched training queries (script 09, keyword pipeline)
+│   ├── pseudodocs/                              # LLM-generated pseudo-documents (script 17)
+│   └── enriched_pseudodoc/                      # (planned) pseudo-doc-enriched training queries (script 20)
+├── annotation/                                  # Human annotation templates, completed scores, and results (git-tracked)
+│   ├── translation_quality/                     # DA annotation for SK translation systems
+│   ├── keyword_quality/                         # 3-annotator study for keyword quality (scripts 07/08)
+│   └── pseudodoc_quality/                       # Single-annotator self-review for pseudo-doc quality (§15.2, scripts 18/19)
+├── models/                                      # Gitignored; pushed to HF
+│   ├── teacher/                                 # Keyword pipeline's frozen teacher (Phase 1)
+│   ├── student_v1_dist_only/ .. student_v4_warmup/          # Keyword pipeline's 4 variants (Phase 2)
+│   ├── teacher_pseudodoc/                       # (planned) Pseudo-doc pipeline's frozen teacher
+│   └── student_pseudodoc_v1_dist_only/ .. student_pseudodoc_v4_warmup/   # (planned) Pseudo-doc pipeline's 4 variants
+├── cache/                                       # Gitignored (*.pt)
+│   ├── teacher_query_embeddings.pt / teacher_passage_embeddings.pt                    # keyword pipeline
+│   └── teacher_pseudodoc_query_embeddings.pt / teacher_pseudodoc_passage_embeddings.pt # (planned) pseudo-doc pipeline
+├── indexes/                                     # Gitignored; pushed to HF
+│   ├── faiss_{en,de,sk}.index / _ids.json                # shared by the 4 keyword variants (script 14)
+│   ├── faiss_baseline1_{en,de,sk}.index / _ids.json      # Baseline 1 only, shared by both pipelines (script 15)
+│   └── faiss_pseudodoc_{en,de,sk}.index / _ids.json      # (planned) shared by the 4 pseudo-doc variants (script 24)
+├── results/
+│   ├── dev/                                     # ablation_results.json + ablation_report.md (script 16, both pipelines once extended)
+│   └── test/                                    # (planned, script 25) final_results.json -- touched once, at the very end
+├── logs/                                        # Run logs, git-tracked (not DVC, not HF)
+├── PROJECT_PIPELINE.md                          # This file
+├── README.md
+├── requirements.txt
+└── pyrightconfig.json
 ```
 
 ---
@@ -854,12 +807,16 @@ The central empirical result is a table with this structure, produced separately
 | Configuration | EN nDCG@10 | DE nDCG@10 | SK nDCG@10 |
 |---|---|---|---|
 | Baseline 1 (naive, no fine-tuning) | | | |
-| Variant 1 (distillation-only) | | | |
-| Variant 2 (contrastive-only) | | | |
-| Variant 3 (combined fixed) | | | |
-| **Variant 4 (warm-up — proposed)** | | | |
+| Variant 1 (distillation-only, keywords) | | | |
+| Variant 2 (contrastive-only, keywords) | | | |
+| Variant 3 (combined fixed, keywords) | | | |
+| **Variant 4 (warm-up, keywords — proposed)** | | | |
+| Variant 1 (distillation-only, pseudo-docs) | | | |
+| Variant 2 (contrastive-only, pseudo-docs) | | | |
+| Variant 3 (combined fixed, pseudo-docs) | | | |
+| Variant 4 (warm-up, pseudo-docs) | | | |
 
-Repeat for MRR@10 and Recall@100.
+Repeat for MRR@10 and Recall@100. The four pseudo-doc rows only apply once §15 is implemented; until then this table has the original five rows.
 
 ### 11.6 Delta computation for the research questions
 
@@ -869,17 +826,21 @@ Repeat for MRR@10 and Recall@100.
 
 **Main RQ:** answered jointly by Sub-Q1 and Sub-Q2 — see "Research questions" in §1.
 
+**Extension question (§15, planned):** delta = pseudo-doc-pipeline winner metrics − keyword-pipeline winner metrics (per language, per metric), computed once on the test sets alongside the Main RQ deltas above (§15.8).
+
 ---
 
 ## 12. Key Design Decisions
 
 ### Why keyword lists, not pseudo-documents?
 
-SoftQE (Pimpalkhute et al., 2024) uses full pseudo-documents (~100–300 tokens) generated by GPT-3.5. This thesis uses compact keyword lists (5–10 terms, ~20–40 tokens) for three reasons:
+SoftQE (Pimpalkhute et al., 2024) uses full pseudo-documents (up to 128 tokens, per Query2doc/Wang et al., 2023 §3.1, whose pre-generated pseudo-documents SoftQE reused directly) generated by `text-davinci-003`. This thesis uses compact keyword lists (5–10 terms, ~20–40 tokens) for three reasons:
 
 1. Keywords keep the enriched input compact and predictable in length, regardless of the base model's sequence length limit (the current base model, gte-multilingual-base, supports up to 8192 tokens — this was a binding constraint under the earlier 128-token base model, where a raw query + separator + pseudo-document could exceed the limit and force truncation of the query itself).
 2. Keyword lists are **less susceptible to hallucination** — a list of relevant terms is easier for an LLM to generate accurately than a coherent paragraph.
 3. Keywords are **more language-neutral** — shorter, denser representations carry across languages more cleanly than full sentences with syntactic structure.
+
+These three points were, until now, asserted rather than tested. §15 (planned) runs the pseudo-document pipeline this thesis originally chose not to pursue, so this design decision becomes an empirically answered comparison (the Extension question, §1) rather than a stated preference.
 
 ### Why same language for keywords?
 
@@ -942,7 +903,89 @@ Using the test set to compare variants would contaminate it — it would no long
 | out-of-domain | Different distribution from training data (other benchmarks) — optional supplementary evaluation |
 | hard negatives | Non-relevant passages that are retrieved by a strong system but annotated as non-relevant; more challenging than random negatives |
 | SoftQE | Pimpalkhute et al. (2024) — the paper this thesis directly builds on; demonstrated LLM expansion distillation for English |
+| Query2doc (Q2D) | Wang et al. (2023) — the paper that originated pseudo-document query expansion; SoftQE reused Q2D's released English pseudo-documents rather than generating its own. §15's generation methodology (script 17) reproduces Q2D's own reported settings directly (k=4 few-shot, temperature=1, ≤128 tokens) |
+| pseudo-document | Q2D-style expansion signal: a full LLM-generated passage-length answer to the query, appended as enrichment. The original SoftQE's expansion representation; contrasted in §15 with this thesis's keyword lists |
+| expansion pipeline | One complete enrichment pipeline (generation → enriched dataset → teacher → student variants → index) for a given expansion representation. "Keyword pipeline" = §5–§9; "pseudo-doc pipeline" = §15 |
 
 ---
 
-*This document provides full context for implementation. All design decisions are final unless explicitly marked as to be determined during practical work. The base model, dataset, evaluation protocol, and distillation objective are fixed. The specific LLM for keyword generation is determined at the start of practical work.*
+## 15. Extension — Pseudo-Document Expansion (SoftQE-style)
+
+**Status: planned, not yet implemented.** Scripts 17–23 below do not exist yet; this section is the design spec to implement against.
+
+### 15.1 Motivation
+
+SoftQE (Pimpalkhute et al., 2024) never compared keyword lists against its own pseudo-document expansion signal — it only ever used Q2D-style pseudo-documents (a full LLM-generated passage answering the query). This thesis's choice of keyword lists over pseudo-documents (§12) has so far been justified only by *a priori* reasoning (token footprint, hallucination risk, language-neutrality), never tested against the alternative. This extension runs the pseudo-document pipeline as a full parallel pipeline — mirroring the keyword pipeline variant-for-variant — so the comparison is symmetric and answers the Extension question in §1: does representation choice (keywords vs. pseudo-documents) affect retrieval quality, and does it interact with resource level across EN/DE/SK?
+
+Everything **shared** with the keyword pipeline and reused as-is:
+- The base encoder, `Alibaba-NLP/gte-multilingual-base` (unchanged architecture/hyperparameters — only the enrichment content differs)
+- The dev/test split (script 13) — query-level and language-level, not expansion-type-specific
+- Baseline 1 and its FAISS index (script 15) — off-the-shelf, no fine-tuning, expansion-type-agnostic
+- The generation LLM, `utter-project/EuroLLM-9B-Instruct-2512` — the same model already validated for keyword quality (§5.5) is reused here rather than a different candidate, so that any quality difference observed between the two pipelines is attributable to expansion *type*, not to using a different generator
+
+Everything the pseudo-doc pipeline needs **of its own**, and why: because the teacher is a single shared encoder used for both queries and passages (§1, "The core asymmetry"), fine-tuning it on pseudo-doc-enriched queries changes the same weights that encode passages. A pseudo-doc teacher's passage embeddings therefore differ from the keyword teacher's, even though the underlying passages are identical — so this pipeline needs its own teacher, its own cached embeddings, its own 4 student variants, and its own FAISS index. Only the generation LLM, the base architecture, and the evaluation data are shared.
+
+### 15.2 Step 1 — Pseudo-Document Generation (script 17, analog of script 06)
+
+For every training query in EN, DE, SK (the same queries already used for keyword generation), prompt EuroLLM-9B-Instruct-2512 to generate a pseudo-document that answers the query — reproducing Query2doc's own methodology (Wang et al., 2023, §2 "Method") directly, not a paraphrase of the summary given in SoftQE: the instruction is literally *"Write a passage that answers the given query"* (no genre specified — the few-shot examples alone carry the style), with **k=4** few-shot (query, positive_passage) pairs **randomly sampled** from the training data (seeded, for reproducibility — not hand-picked, and not simply the first N in file order), generated with **temperature=1 sampling** (also seeded) for **at most 128 tokens** — matching the paper's own reported settings exactly rather than an approximation of them. Unlike the original Q2D dataset (English-only, pre-generated by `text-davinci-003`, released as `intfloat/query2doc_msmarco`, which SoftQE reused directly rather than regenerating), this requires new generation for all three languages — there is no existing multilingual pseudo-doc dataset to reuse.
+
+Output format, mirroring `keywords_{lang}_{model}.jsonl`:
+```json
+{"query_id": "123456", "query": "...", "language": "en", "pseudo_document": "..."}
+```
+Stored as `data/pseudodocs/pseudodocs_{lang}_eurollm-9b-instruct-2512.jsonl`.
+
+**Quality check — lighter-weight than §5.5, deliberately:** the keyword pipeline ran a full 3-annotator human study (scripts 07/08) because it was choosing *which LLM* to use. Here the LLM choice is already fixed (reused from that study), so a full second annotation study isn't testing anything new. Instead: a **single annotator** manually inspects the **first 20** generated pseudo-documents in **each** of EN, DE, SK before scaling up to the full ~45,887-query generation run.
+
+These are the *same* 20 underlying queries in all three languages, not 20 independently-chosen rows per language — the translation pipeline preserves row order, so the first 20 unique `query_id`s in `train_en.jsonl`, `train_de.jsonl`, and `train_sk_madlad_7b.jsonl` are identical (verified empirically, not assumed). This lets the single annotator compare the same 20 queries' pseudo-documents across languages directly, and script 18 checks the alignment defensively rather than assuming it silently.
+
+Scored against `annotation/pseudodoc_quality/dimensions.txt` — the same 3 dimensions as the keyword rubric (`annotation/keyword_quality/dimensions.txt`: semantic relevance, expansion quality, linguistic appropriateness) plus a 4th, **factual accuracy**, since a free-form generated passage can hallucinate in a way a keyword list structurally cannot (e.g. the Cincinnati/Kentucky and Guillermo Guerrero/Joanne Germanotta hallucinations already observed in smoke-test output).
+
+- **Script 18** (`18_prepare_pseudodocs_for_annotation.py`) writes the blank scoring template per language to `annotation/pseudodoc_quality/templates/`.
+- **Script 19** (`19_pseudodoc_quality_analysis.py`, planned) reads the completed CSVs from `annotation/pseudodoc_quality/completed/` and reports descriptive statistics (mean/std/median per dimension) plus every flagged example (any dimension scored ≤ 2) as citable evidence — e.g. "X/20 inspected pseudo-documents were flagged for a factual-accuracy score ≤ 2" — rather than an unquantified "looked fine". Unlike script 08, there is no inter-annotator agreement or cross-model significance testing: one annotator, one model, nothing to compare against.
+
+This is a deliberate scope reduction, not an oversight — flag it in the thesis write-up as an asymmetry between the two pipelines' quality-control rigor (3 annotators × 100 queries × model comparison, vs. 1 annotator × 20 queries × no comparison).
+
+### 15.3 Step 2 — Enriched Input Construction (script 20, analog of script 09)
+
+Identical to §6.1–6.3, substituting the pseudo-document for the keyword string:
+
+```python
+def build_enriched_query(query: str, pseudo_document: str) -> str:
+    return f"{query} {SEP_TOKEN} {pseudo_document}"
+```
+
+Pseudo-documents are capped at 128 tokens at generation time (§15.2, matching Query2doc's own setting), longer than keywords but still well within `gte-multilingual-base`'s 8192-token limit — the sequence-length safety net (§6.2) is not a binding constraint here either, but worth re-confirming empirically (log what fraction of enriched queries approach the limit) rather than assuming it's negligible as in §6.2.
+
+Output: `data/enriched_pseudodoc/train_enriched_{lang}.jsonl`, same schema as `data/enriched/train_enriched_{lang}.jsonl` (§6.3).
+
+### 15.4 Step 3 — Phase 1: Teacher Training (script 21, analog of script 10)
+
+Identical training procedure to §7, reading from `data/enriched_pseudodoc/` instead of `data/enriched/`. Same hyperparameters, same contrastive objective, same language-mixing strategy. Output: `models/teacher_pseudodoc/`.
+
+### 15.5 Step 4 — Cache Embeddings (script 22, analog of script 11)
+
+Identical to §7.5, using the pseudo-doc teacher. Output: `cache/teacher_pseudodoc_query_embeddings.pt`, `cache/teacher_pseudodoc_passage_embeddings.pt`.
+
+### 15.6 Step 5 — Phase 2: Student Distillation, 4 Variants (script 23, analog of script 12)
+
+Identical to §8 — same four alpha schedules (dist-only, cont-only, combined-fixed, warmup), same combined loss, distilling from the pseudo-doc teacher instead of the keyword teacher. Output: `models/student_pseudodoc_v1_dist_only/` .. `models/student_pseudodoc_v4_warmup/`.
+
+Running the full 4-variant ablation a second time (rather than only the keyword pipeline's winning recipe) means the pseudo-doc pipeline's own dev-set comparison can independently confirm — or contradict — whether the same alpha schedule wins under a different expansion representation. If the same variant wins in both pipelines, that strengthens confidence the warmup schedule (§8.3, Variant 4) is a genuinely robust training strategy, not an artifact of keyword-specific dynamics.
+
+### 15.7 Step 6 — FAISS Indexing and Evaluation Integration (script 24, analog of script 14; edits to script 16)
+
+Script 24 builds `indexes/faiss_pseudodoc_{en,de,sk}.index` / `_ids.json` from the pseudo-doc teacher's passage encoder, exactly as script 14 did for the keyword teacher.
+
+Script 16 is then **edited, not duplicated**, so both pipelines are evaluated by identical code:
+- Add 4 new `CONFIGS` entries (`pseudodoc_variant1_dist_only` .. `pseudodoc_variant4_warmup`), each pointing at its `models/student_pseudodoc_v*` path and `index_prefix="faiss_pseudodoc"`.
+- Split `build_best_variant_section` so it reports **two** best-of-4 selections (keyword-pipeline winner, pseudo-doc-pipeline winner) rather than one ranking blending both pipelines' entries together.
+- Add a third summary line: the head-to-head delta between the two pipelines' winners (and, if useful, between same-alpha-recipe pairs across pipelines) on the dev sets — a preview of the Extension-question comparison, finalised on the test sets in §15.8.
+
+### 15.8 Final Test-Set Evaluation (script 25) and the Extension delta
+
+Per §11.1's rule that test sets are touched exactly once, **script 25 runs after both pipelines' dev-set ablations are complete** — this is why the keyword pipeline's own test-set evaluation was deferred rather than run immediately after script 16 (§1, sequencing note). Script 25 evaluates, once: Baseline 1, the keyword-pipeline winner, and the pseudo-doc-pipeline winner, on the test sets, computing MRR@10/nDCG@10/Recall@100 and paired significance tests (§11.4) for every pair.
+
+**Extension delta:** delta = pseudo-doc-pipeline winner metrics − keyword-pipeline winner metrics (per language, per metric). Compare the size and direction of this delta between EN/DE and SK: if pseudo-docs underperform keywords disproportionately for SK, that's evidence the free-form generation in pseudo-documents hallucinates more in lower-resource Slovak — directly informing Sub-Q2 with a second, independent signal beyond the Main RQ's own (best variant − Baseline 1) comparison.
+
+---
