@@ -246,6 +246,7 @@ def paired_significance(per_query_a: dict, per_query_b: dict, metric: str, alpha
     scores_a = [per_query_a[qid][metric] for qid in common_qids]
     scores_b = [per_query_b[qid][metric] for qid in common_qids]
     t_stat, p_value = stats.ttest_rel(scores_a, scores_b)
+    t_stat, p_value = float(t_stat), float(p_value)
     mean_a = sum(scores_a) / len(scores_a)
     mean_b = sum(scores_b) / len(scores_b)
     return {
@@ -253,8 +254,8 @@ def paired_significance(per_query_a: dict, per_query_b: dict, metric: str, alpha
         "mean_a": mean_a,
         "mean_b": mean_b,
         "delta_b_minus_a": mean_b - mean_a,
-        "t_stat": float(t_stat),
-        "p_value": float(p_value),
+        "t_stat": t_stat,
+        "p_value": p_value,
         "significant_at_0.05": bool(p_value < alpha),
     }
 
