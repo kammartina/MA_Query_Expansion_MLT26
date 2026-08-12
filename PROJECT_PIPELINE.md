@@ -71,63 +71,64 @@ The student encoder learns to produce, from the raw query alone, a vector that a
 ```
 MA_Query_Expansion_MLT26/
 ├── scripts/
+│   ├── 00_data_raw_eda.ipynb                    # Exploratory analysis of raw mMARCO data
 │   ├── 01_subsample_dataset.py                  # Reservoir-sample mMARCO training triples
 │   ├── 02_prepare_dataset.py                    # Build EN/DE JSONL from subsampled TSVs
-│   ├── 03_translate_slovak.py                   # Translate EN→SK (Helsinki/NLLB/MADLAD) and build Slovak JSONL
+│   ├── 03_translate_slovak.py                   # Translate EN→SK -- candidates Helsinki-NLP/opus-mt-en-sk, NLLB-200-distilled-1.3B, NLLB-200-3.3B, MADLAD-400-7B; MADLAD-400-7B selected and build Slovak JSONL
 │   ├── 04_prepare_translation_for_annotation.py # Build DA annotation templates for SK translation quality
 │   ├── 05_direct_assessment_analysis.py         # Score/analyze completed translation-quality annotations
-│   ├── 06_generate_keywords.py                  # Generate per-query topic keywords via LLM (keyword pipeline)
+│   ├── 06_generate_keywords.py                  # Generate per-query topic keywords via LLM -- candidates EuroLLM-9B-Instruct(-2512), Qwen3-8B/14B, Qwen3.6-35B-A3B-FP8; EuroLLM-9B-Instruct-2512 selected (keyword pipeline)
 │   ├── 07_prepare_keywords_for_annotation.py    # Build annotation templates for keyword quality
 │   ├── 08_keyword_quality_analysis.py           # Score/analyze completed keyword-quality annotations
 │   ├── 09_build_enriched_dataset.py             # enriched_query = raw query + [SEP] + keywords (§6.3)
-│   ├── 10_train_teacher.py                      # Phase 1: fine-tune teacher on keyword-enriched queries
+│   ├── 10_train_teacher.py                      # Phase 1: fine-tune teacher on keyword-enriched queries (keyword pipeline)
 │   ├── 11_cache_embeddings.py                   # Cache frozen teacher query/passage embeddings (keyword pipeline)
 │   ├── 12_train_student.py                      # Phase 2: distill student, 4 variants (keyword pipeline)
 │   ├── 13_split_dev_test.py                     # Split dev 50/50 into dev+test (shared by both pipelines)
-│   ├── 14_build_faiss_index.py                  # FAISS index per language, keyword-teacher passage encoder
+│   ├── 14_build_faiss_index.py                  # FAISS index per language, keyword-teacher passage encoder (keyword pipeline)
 │   ├── 15_build_baseline1_index.py              # FAISS index per language, off-the-shelf encoder (Baseline 1, shared by both pipelines)
-│   ├── 16_evaluate_dev.py                       # Dev-set ablation -- extended in §15.7 to cover both pipelines
-│   ├── 17_generate_pseudodocs.py                # (§15.2) pseudo-doc pipeline's analog of script 06
-│   ├── 18_prepare_pseudodocs_for_annotation.py  # (§15.2) analog of script 07 -- single-annotator quality review
-│   ├── 19_pseudodoc_quality_analysis.py         # (planned, §15.2) analog of script 08 -- descriptive stats, no cross-model tests
-│   ├── 20_build_enriched_pseudodoc_dataset.py   # (planned, §15.3) analog of script 09
-│   ├── 21_train_teacher_pseudodoc.py            # (planned, §15.4) analog of script 10
-│   ├── 22_cache_embeddings_pseudodoc.py         # (planned, §15.5) analog of script 11
-│   ├── 23_train_student_pseudodoc.py            # (planned, §15.6) analog of script 12, 4 variants
-│   ├── 24_build_faiss_index_pseudodoc.py        # (planned, §15.7) analog of script 14
-│   ├── 25_evaluate_test.py                      # (planned, §11) final test-set eval, BOTH pipelines, run once
+│   ├── 16_evaluate_dev.py                       # Dev-set ablation for BOTH pipelines (extended per §15.7, already run)
+│   ├── 17_generate_pseudodocs.py                # (§15.2) pseudo-doc pipeline's analog of script 06 (pseudo-docs pipeline)
+│   ├── 18_prepare_pseudodocs_for_annotation.py  # (§15.2) analog of script 07 - single-annotator quality review (pseudo-docs pipeline)
+│   ├── 19_pseudodoc_quality_analysis.py         # (§15.2) analog of script 08 - descriptive stats, no cross-model tests (pseudo-docs pipeline)
+│   ├── 20_build_enriched_pseudodoc_dataset.py   # (§15.3) analog of script 09 (pseudo-docs pipeline)
+│   ├── 21_train_teacher_pseudodoc.py            # (§15.4) analog of script 10 (pseudo-docs pipeline)
+│   ├── 22_cache_embeddings_pseudodoc.py         # (§15.5) analog of script 11 (pseudo-docs pipeline)
+│   ├── 23_train_student_pseudodoc.py            # (§15.6) analog of script 12, 4 variants (pseudo-docs pipeline)
+│   ├── 24_build_faiss_index_pseudodoc.py        # (§15.7) analog of script 14 (pseudo-docs pipeline)
+│   ├── 25_evaluate_test.py                      # (§11) final test-set eval, BOTH pipelines - written, not yet run (touches the test set once, at the very end)
 │   └── utils/
 │       └── data_utils.py                        # Shared loaders and JSONL writers
-├── data/                                        # Content DVC-tracked (*.dvc files in git; data itself is not)
+├── data/                                        # Content DVC-tracked (*.dvc files in git; data itself is not); all data pushed to HF
 │   ├── raw/                                     # Original downloaded mMARCO TSVs
 │   ├── subsampled/                              # Main subsample: filtered TSVs + Slovak translations - IN USE
 │   ├── subsampled_100K/                         # Larger pilot subsample (100K training rows) - NOT IN USE
-│   ├── processed/                                # train/dev/test JSONL per language -- shared by both pipelines
+│   ├── processed/                               # train/dev/test JSONL per language -- shared by both pipelines
 │   ├── processed_100K/                          # Final JSONL files for training (100K pilot subsample) - NOT IN USE
 │   ├── keywords/                                # LLM-generated topic keywords (script 06, keyword pipeline)
 │   ├── enriched/                                # keyword-enriched training queries (script 09, keyword pipeline)
 │   ├── pseudodocs/                              # LLM-generated pseudo-documents (script 17)
-│   └── enriched_pseudodoc/                      # (planned) pseudo-doc-enriched training queries (script 20)
+│   └── enriched_pseudodoc/                      # pseudo-doc-enriched training queries (script 20)
 ├── annotation/                                  # Human annotation templates, completed scores, and results (git-tracked)
-│   ├── translation_quality/                     # DA annotation for SK translation systems
-│   ├── keyword_quality/                         # 3-annotator study for keyword quality (scripts 07/08)
-│   └── pseudodoc_quality/                       # Single-annotator self-review for pseudo-doc quality (§15.2, scripts 18/19)
+│   ├── translation_quality/                     # 3 human annotators (annotator1, annotator2, annotator3), DA annotation for SK translation systems
+│   ├── keyword_quality/                         # 2 human annotators (annotator1, annotator2) + 1 LLM judge, for keyword quality (scripts 07/08)
+│   └── pseudodoc_quality/                       # 1 annotator (self-review) for pseudo-doc quality -- templates only, not yet completed (§15.2, scripts 18/19)
 ├── models/                                      # Gitignored; pushed to HF
 │   ├── teacher/                                 # Keyword pipeline's frozen teacher (Phase 1)
 │   ├── student_v1_dist_only/ .. student_v4_warmup/          # Keyword pipeline's 4 variants (Phase 2)
-│   ├── teacher_pseudodoc/                       # (planned) Pseudo-doc pipeline's frozen teacher
-│   └── student_pseudodoc_v1_dist_only/ .. student_pseudodoc_v4_warmup/   # (planned) Pseudo-doc pipeline's 4 variants
-├── cache/                                       # Gitignored (*.pt)
+│   ├── teacher_pseudodoc/                       # Pseudo-doc pipeline's frozen teacher
+│   └── student_pseudodoc_v1_dist_only/ .. student_pseudodoc_v4_warmup/   # Pseudo-doc pipeline's 4 variants
+├── cache/                                       # Gitignored (*.pt); pushed to HF
 │   ├── teacher_query_embeddings.pt / teacher_passage_embeddings.pt                    # keyword pipeline
-│   └── teacher_pseudodoc_query_embeddings.pt / teacher_pseudodoc_passage_embeddings.pt # (planned) pseudo-doc pipeline
+│   └── teacher_pseudodoc_query_embeddings.pt / teacher_pseudodoc_passage_embeddings.pt # pseudo-doc pipeline
 ├── indexes/                                     # Gitignored; pushed to HF
 │   ├── faiss_{en,de,sk}.index / _ids.json                # shared by the 4 keyword variants (script 14)
 │   ├── faiss_baseline1_{en,de,sk}.index / _ids.json      # Baseline 1 only, shared by both pipelines (script 15)
-│   └── faiss_pseudodoc_{en,de,sk}.index / _ids.json      # (planned) shared by the 4 pseudo-doc variants (script 24)
+│   └── faiss_pseudodoc_{en,de,sk}.index / _ids.json      # shared by the 4 pseudo-doc variants (script 24)
 ├── results/
-│   ├── dev/                                     # ablation_results.json + ablation_report.md (script 16, both pipelines once extended)
-│   └── test/                                    # (planned, script 25) final_results.json -- touched once, at the very end
-├── logs/                                        # Run logs, git-tracked (not DVC, not HF)
+│   ├── dev/                                     # ablation_results.json, ablation_report.md, ablation_results_interpretation.txt, student_training_losses.csv, student_pseudodoc_training_losses.csv (script 16, both pipelines)
+│   └── test/                                    # (not yet created, script 25) final_results.json - touched once, at the very end, after the so-far progress discussed with the supervisor
+├── logs/                                        # Run logs, git-tracked (not DVC)
 ├── PROJECT_PIPELINE.md                          # This file
 ├── README.md
 ├── requirements.txt
