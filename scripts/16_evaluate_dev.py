@@ -1,41 +1,57 @@
 
 """
-Dev-set ablation: retrieval + IR metrics for the four student variants and
-Baseline 1 (PROJECT_PIPELINE.md §8.3, §10, §11).
+Dev-set ablation: retrieval + IR metrics for the keyword pipeline's four
+student variants, the pseudo-doc pipeline's four student variants, and
+Baseline 1 (PROJECT_PIPELINE.md §8.3, §10, §11, §15.7).
 
-Answers Sub-question 1 (technical, §1 "Research questions"): which training
-objective is most effective? Each of the 4 variants' query encoders is run
-against the shared FAISS index (script 14, frozen teacher passage encoder);
-Baseline 1's query encoder (off-the-shelf, no fine-tuning) is run against
-its own separate index (script 15, off-the-shelf passage encoder) -- the
-two encoder families embed into different spaces, so they cannot share an
-index. All five configurations are evaluated on the same dev sets (script
-13). Test sets are NOT touched by this script.
+Answers Sub-question 1 (technical, §1 "Research questions") for each
+pipeline independently: which training objective is most effective? Each
+variant's query encoder is run against its pipeline's shared FAISS index
+(keyword variants -> script 14's index; pseudo-doc variants -> script 24's
+index, frozen pseudo-doc teacher passage encoder). Baseline 1's query
+encoder (off-the-shelf, no fine-tuning) is run against its own separate
+index (script 15, off-the-shelf passage encoder) -- the three encoder
+families embed into different spaces, so they cannot share an index. All
+configurations are evaluated on the same dev sets (script 13). Test sets
+are NOT touched by this script.
 
 Metrics (§11.2): MRR@10, nDCG@10, Recall@100, computed per language.
 qrels are built directly from each dev_{lang}.jsonl row's positive_passage
 -- mMARCO dev has exactly one labelled-relevant passage per query.
 
 This script only performs variant SELECTION (which of the 4 variants is
-best, per the dev sets). Confirming the winner against Baseline 1 on the
-held-out test sets, and the paired significance testing (§11.4), happens
-once in script 17 -- not here, to keep the test sets untouched until the
-very end (§11.1).
+best, per the dev sets) within each pipeline, plus a preview of the
+head-to-head delta between the two pipelines' winners. Confirming the
+winner(s) against Baseline 1 on the held-out test sets, and the paired
+significance testing (§11.4), happens once in script 25 -- not here, to
+keep the test sets untouched until the very end (§11.1).
+
+Since evaluation is a frozen-weights forward pass (no training), re-running
+a config that's already in ablation_results.json is deterministic and
+reproduces the same numbers -- it does not "contaminate" the dev set the
+way touching the test set would. --configs exists purely to skip redundant
+compute, not because re-running would be unsafe: when adding new configs,
+results are merged into the existing ablation_results.json (per config,
+per language) rather than recomputing everything from scratch.
 
 Input:
-    indexes/faiss_{lang}.index / faiss_{lang}_ids.json           (script 14, shared across the 4 variants)
-    indexes/faiss_baseline1_{lang}.index / _ids.json              (script 15, Baseline 1 only)
-    models/student_v1_dist_only/ .. student_v4_warmup/            (script 12)
-    data/processed/dev_{lang}.jsonl                                (script 13)
+    indexes/faiss_{lang}.index / faiss_{lang}_ids.json                     (script 14, shared across the 4 keyword variants)
+    indexes/faiss_baseline1_{lang}.index / _ids.json                        (script 15, Baseline 1 only)
+    indexes/faiss_pseudodoc_{lang}.index / _ids.json                        (script 24, shared across the 4 pseudo-doc variants)
+    models/student_v1_dist_only/ .. student_v4_warmup/                      (script 12)
+    models/student_pseudodoc_v1_dist_only/ .. student_pseudodoc_v4_warmup/  (script 23)
+    data/processed/dev_{lang}.jsonl                                         (script 13)
 
 Output:
     results/dev/ablation_results.json    -- {config: {lang: {metric: value}}}, machine-readable
-    results/dev/ablation_report.md       -- human-readable: summary tables + best-variant selection
+    results/dev/ablation_report.md       -- human-readable: summary table + per-pipeline best-variant
+                                             selection + head-to-head pipeline delta
     Both are also printed to stdout (per-config/per-language metrics as they
-    run, then the summary tables and dev-set-selected best variant).
+    run, then the summary tables and dev-set-selected best variants).
 
 Usage:
     python scripts/16_evaluate_dev.py
+    python scripts/16_evaluate_dev.py --configs pseudodoc_variant1_dist_only pseudodoc_variant2_cont_only pseudodoc_variant3_combined_fixed pseudodoc_variant4_warmup
     python scripts/16_evaluate_dev.py --lang en --limit 100   # smoke test
     CUDA_VISIBLE_DEVICES=0 python scripts/16_evaluate_dev.py --batch-size 256
 """
@@ -65,15 +81,21 @@ DEV_FILES = {
 LANGUAGES = list(DEV_FILES)
 
 # Order matters for the printed summary table: Baseline 1 first, then the
-# four variants in numeric order.
+# four keyword-pipeline variants, then the four pseudo-doc-pipeline variants,
+# each in numeric order.
 CONFIGS = {
     "baseline1_naive":         {"model_path": BASE_MODEL, "index_prefix": "faiss_baseline1"},
     "variant1_dist_only":      {"model_path": os.path.join(MODELS_DIR, "student_v1_dist_only"),      "index_prefix": "faiss"},
     "variant2_cont_only":      {"model_path": os.path.join(MODELS_DIR, "student_v2_cont_only"),      "index_prefix": "faiss"},
     "variant3_combined_fixed": {"model_path": os.path.join(MODELS_DIR, "student_v3_combined_fixed"), "index_prefix": "faiss"},
     "variant4_warmup":         {"model_path": os.path.join(MODELS_DIR, "student_v4_warmup"),         "index_prefix": "faiss"},
+    "pseudodoc_variant1_dist_only":      {"model_path": os.path.join(MODELS_DIR, "student_pseudodoc_v1_dist_only"),      "index_prefix": "faiss_pseudodoc"},
+    "pseudodoc_variant2_cont_only":      {"model_path": os.path.join(MODELS_DIR, "student_pseudodoc_v2_cont_only"),      "index_prefix": "faiss_pseudodoc"},
+    "pseudodoc_variant3_combined_fixed": {"model_path": os.path.join(MODELS_DIR, "student_pseudodoc_v3_combined_fixed"), "index_prefix": "faiss_pseudodoc"},
+    "pseudodoc_variant4_warmup":         {"model_path": os.path.join(MODELS_DIR, "student_pseudodoc_v4_warmup"),         "index_prefix": "faiss_pseudodoc"},
 }
-VARIANT_CONFIGS = [name for name in CONFIGS if name != "baseline1_naive"]
+KEYWORD_VARIANT_CONFIGS   = [name for name in CONFIGS if name.startswith("variant")]
+PSEUDODOC_VARIANT_CONFIGS = [name for name in CONFIGS if name.startswith("pseudodoc_variant")]
 
 
 def load_dev_data(lang: str, limit: int | None = None) -> tuple[dict, dict]:
@@ -165,53 +187,96 @@ def compute_metrics(results: dict, qrels: dict, k_mrr: int = 10, k_ndcg: int = 1
 
 
 def build_summary_table(all_results: dict, langs: list, top_k: int) -> str:
+    """Rows are limited to configs that have data for every requested language --
+    e.g. after a --configs run that only added some of a pipeline's 4 variants,
+    the not-yet-run ones are simply omitted rather than crashing the report."""
     recall_key = f"Recall@{top_k}"
+    ready_configs = [name for name in CONFIGS if all(lang in all_results.get(name, {}) for lang in langs)]
+    skipped = [name for name in CONFIGS if name not in ready_configs]
+
     lines = []
     for metric in ["MRR@10", "nDCG@10", recall_key]:
         lines.append(f"\n{metric}")
-        header = "| Configuration".ljust(28) + "".join(f"| {lang.upper()}".ljust(10) for lang in langs) + "|"
+        header = "| Configuration".ljust(38) + "".join(f"| {lang.upper()}".ljust(10) for lang in langs) + "|"
         lines.append(header)
         lines.append("|" + "-" * (len(header) - 2) + "|")
-        for config_name in CONFIGS:
-            row = f"| {config_name}".ljust(28)
+        for config_name in ready_configs:
+            row = f"| {config_name}".ljust(38)
             for lang in langs:
                 row += f"| {all_results[config_name][lang][metric]:.4f}".ljust(10)
             lines.append(row + "|")
+    if skipped:
+        lines.append(f"\n(Not yet evaluated for {', '.join(l.upper() for l in langs)}, omitted above: {', '.join(skipped)})")
     return "\n".join(lines)
 
 
-def build_best_variant_section(all_results: dict, langs: list) -> str:
+def select_best_variant(all_results: dict, langs: list, variant_configs: list, title: str) -> tuple[str | None, str]:
+    """Return (best_config_name, report_section) for one pipeline's 4 variants,
+    selected by mean nDCG@10 across languages. best_config_name is None -- with
+    an explanatory section -- if not all 4 variants have data for every requested
+    language yet (e.g. mid-way through an incremental --configs run)."""
+    ready = [name for name in variant_configs if all(lang in all_results.get(name, {}) for lang in langs)]
+    if len(ready) < len(variant_configs):
+        missing = [name for name in variant_configs if name not in ready]
+        return None, f"\n{title}: skipped -- not yet evaluated for all languages: {', '.join(missing)}"
+
     means = {
         name: sum(all_results[name][lang]["nDCG@10"] for lang in langs) / len(langs)
-        for name in VARIANT_CONFIGS
+        for name in variant_configs
     }
     best = max(means, key=lambda name: means[name])
-    lines = ["\nDev-set variant selection (by mean nDCG@10 across languages):"]
+    lines = [f"\n{title} (by mean nDCG@10 across languages):"]
     for name, mean in sorted(means.items(), key=lambda kv: -kv[1]):
         marker = "  <-- best" if name == best else ""
-        lines.append(f"  {name:<26} mean nDCG@10 = {mean:.4f}{marker}")
+        lines.append(f"  {name:<34} mean nDCG@10 = {mean:.4f}{marker}")
+    return best, "\n".join(lines)
+
+
+def build_pipeline_delta_section(all_results: dict, langs: list, keyword_best: str, pseudodoc_best: str,
+                                  recall_key: str) -> str:
+    """Head-to-head delta between the two pipelines' dev-set winners, per
+    language and metric. Preview of the Extension-question comparison
+    (§15.8), finalised on the test sets in script 25."""
+    lines = [f"\nHead-to-head delta: {pseudodoc_best} (pseudo-doc) - {keyword_best} (keyword), per language:"]
+    for lang in langs:
+        parts = []
+        for metric in ["MRR@10", "nDCG@10", recall_key]:
+            delta = all_results[pseudodoc_best][lang][metric] - all_results[keyword_best][lang][metric]
+            parts.append(f"{metric} {delta:+.4f}")
+        lines.append(f"  {lang.upper()}: " + "  ".join(parts))
     return "\n".join(lines)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Dev-set ablation across Baseline 1 and the 4 student variants.")
+    parser = argparse.ArgumentParser(description="Dev-set ablation across Baseline 1, the 4 keyword-pipeline student variants, and the 4 pseudo-doc-pipeline student variants.")
     parser.add_argument("--lang", choices=LANGUAGES, default=None, help="Only evaluate this language (default: all three).")
     parser.add_argument("--limit", type=int, default=None, help="Only evaluate the first N dev queries per language -- for smoke-testing, not real use.")
     parser.add_argument("--batch-size", type=int, default=256, help="Query encoding batch size (default: 256).")
     parser.add_argument("--top-k", type=int, default=100, help="Retrieval depth / Recall@k cutoff (default: 100).")
+    parser.add_argument("--configs", nargs="+", choices=list(CONFIGS), default=None,
+                         help="Only run these configs (default: all). Results are merged into the existing "
+                              "ablation_results.json rather than overwriting it, so this skips recomputing "
+                              "configs that were already evaluated -- e.g. re-running only the pseudo-doc "
+                              "variants after the keyword pipeline was already evaluated.")
     args = parser.parse_args()
 
     langs = [args.lang] if args.lang else LANGUAGES
+    configs_to_run = {name: CONFIGS[name] for name in (args.configs or CONFIGS)}
     os.makedirs(RESULTS_DIR, exist_ok=True)
 
+    results_path = os.path.join(RESULTS_DIR, "ablation_results.json")
     all_results = {}
-    for config_name, cfg in CONFIGS.items():
+    if os.path.exists(results_path):
+        with open(results_path, encoding="utf-8") as f:
+            all_results = json.load(f)
+
+    for config_name, cfg in configs_to_run.items():
         print(f"\n=== {config_name} ===")
         print(f"Loading model: {cfg['model_path']}")
         model = SentenceTransformer(cfg["model_path"], trust_remote_code=True)
         model.eval()
 
-        all_results[config_name] = {}
+        all_results.setdefault(config_name, {})
         for lang in langs:
             queries, qrels = load_dev_data(lang, args.limit)
             index, id_map = load_index(cfg["index_prefix"], lang)
@@ -225,11 +290,11 @@ def main():
         del model
         torch.cuda.empty_cache()
 
-    results_path = os.path.join(RESULTS_DIR, "ablation_results.json")
     with open(results_path, "w", encoding="utf-8") as f:
         json.dump(all_results, f, indent=2)
     print(f"\nWrote {results_path}")
 
+    recall_key = f"Recall@{args.top_k}"
     header_lines = [
         "Dev-set ablation report",
         f"Generated: {datetime.datetime.now().isoformat(timespec='seconds')}",
@@ -238,10 +303,22 @@ def main():
     ]
     if args.limit is not None:
         header_lines.append(f"NOTE: --limit {args.limit} was set -- SMOKE TEST, not real results.")
+    if args.configs is not None:
+        header_lines.append(f"NOTE: --configs restricted this run to: {', '.join(args.configs)} "
+                             "(other entries below are merged in from a previous run).")
     report_sections = ["\n".join(header_lines), build_summary_table(all_results, langs, args.top_k)]
 
     if len(langs) == len(LANGUAGES):
-        report_sections.append(build_best_variant_section(all_results, langs))
+        keyword_best, keyword_section = select_best_variant(
+            all_results, langs, KEYWORD_VARIANT_CONFIGS, "Keyword-pipeline variant selection")
+        pseudodoc_best, pseudodoc_section = select_best_variant(
+            all_results, langs, PSEUDODOC_VARIANT_CONFIGS, "Pseudo-doc-pipeline variant selection")
+        report_sections.append(keyword_section)
+        report_sections.append(pseudodoc_section)
+        if keyword_best is not None and pseudodoc_best is not None:
+            report_sections.append(build_pipeline_delta_section(all_results, langs, keyword_best, pseudodoc_best, recall_key))
+        else:
+            report_sections.append("\n(Skipping head-to-head pipeline delta -- both pipelines' best variants must be resolved first.)")
     else:
         report_sections.append("\n(Skipping best-variant selection -- run all three languages for a real selection.)")
 
