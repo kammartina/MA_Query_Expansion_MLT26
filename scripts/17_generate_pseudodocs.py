@@ -17,13 +17,14 @@ expansion TYPE, not to using a different generator. This is deliberately
 NOT a multi-model comparison (unlike script 06's MODELS registry).
 
 Prompting follows Query2doc's own methodology (Wang et al., 2023, §2
-"Method"): the instruction is literally "Write a passage that answers the
-given query" (no genre specified -- the few-shot examples alone set the
-style), with k=4 few-shot (query, positive_passage) pairs randomly sampled
-(seeded, for reproducibility) from each language's own training file --
-not hand-written examples, so the style matches the real mMARCO training
-distribution. Generation uses the paper's own settings: temperature=1
-sampling (seeded), at most 128 tokens.
+"Method"): the real instruction (build_prompt()) is "Write a passage of 3-5
+sentences in {language} that directly and factually answers the following
+query, in the same style as the examples below" (no genre specified beyond
+that -- the few-shot examples carry most of the style), with k=4 few-shot
+(query, positive_passage) pairs randomly sampled (seeded, for reproducibility)
+from each language's own training file -- not hand-written examples, so the
+style matches the real mMARCO training distribution. Generation uses the
+paper's own settings: temperature=1 sampling (seeded), at most 128 tokens.
 
 Input:
     data/processed/train_en.jsonl             (EN)
@@ -39,13 +40,25 @@ file and skipped. The output file is written line-by-line so an interrupted
 run loses at most one batch.
 
 Quality check: per §15.2, this is a lighter-weight manual spot-check
-(~20-30 samples/language), not a repeat of the full annotator study --
+(20 samples/language), not a repeat of the full annotator study --
 the LLM choice itself isn't being re-decided here.
 
 Usage:
     python scripts/17_generate_pseudodocs.py --lang en
     python scripts/17_generate_pseudodocs.py --lang de --max-queries 100   # smoke test
     python scripts/17_generate_pseudodocs.py --lang sk --batch-size 4
+
+    All implemented arguments:
+        --lang            en|de|sk   required
+        --model           MODEL      generation LLM key, default and only option: eurollm-9b-instruct-2512
+        --device          cpu|cuda   default: cuda
+        --batch-size      N          queries per generation batch, default: 8
+        --fewshot-n       N          few-shot demonstrations sampled from training data, default: 4
+        --max-new-tokens  N          generation budget per pseudo-document, default: 128
+        --temperature     F          sampling temperature, default: 1.0
+        --seed            N          RNG seed for few-shot sampling and generation, default: 42
+        --max-queries     N          smoke-test: process at most N queries
+        --hf-push-every   N          push to HF every N generated queries, 0 to disable, default: 1000
 """
 
 import argparse

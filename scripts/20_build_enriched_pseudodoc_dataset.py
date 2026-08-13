@@ -14,12 +14,11 @@ This enriched query is the query-side input for the pseudo-doc pipeline's
 Phase 1 teacher training only (§15.4). Dev/test data and Phase 2/inference
 stay raw-query, exactly as in the keyword pipeline (§6-7).
 
-Also enforces the §6.2/§15.3 sequence-length safety net: a leftover from an
-earlier 128-token base model, non-binding now that gte-multilingual-base
-supports 8192 tokens (real EN run: 0/50,000 rows trimmed). Kept as defensive
-code -- if ever triggered, trims the pseudo-document word-by-word from the
-end (never the query), since unlike script 09's keyword list, a
-pseudo-document has no natural list structure to trim item-by-item.
+Also enforces the §6.1/§15.3 sequence-length safety net, even though non-binding because gte-multilingual-base
+supports 8192 tokens. Kept as defensive code -- if ever triggered, trims the
+pseudo-document word-by-word from the end (never the query), since unlike
+script 09's keyword list, a pseudo-document has no natural list structure to
+trim item-by-item.
 
 Input:
     data/processed/train_en.jsonl
@@ -33,11 +32,15 @@ Output:
                 negative_passages}
     (the plain "query" is intentionally omitted -- the student trains on
     data/processed/train_{lang}.jsonl directly, joinable by query_id,
-    exactly as in the keyword pipeline's §6.3)
+    exactly as in the keyword pipeline's §6.2)
 
 Usage:
     python scripts/20_build_enriched_pseudodoc_dataset.py
     python scripts/20_build_enriched_pseudodoc_dataset.py --lang en
+
+    All implemented arguments:
+        --lang   en|de|sk   default: all three
+        --model  MODEL      pseudo-document generation model to use, default: eurollm-9b-instruct-2512
 """
 
 import argparse

@@ -9,8 +9,8 @@ script 08, there is no inter-annotator agreement (Krippendorff's alpha
 needs >=2 raters) and no cross-model significance testing (Wilcoxon/FDR) --
 nothing to compare against. This is a quality check on a small,
 disclosed sample (the same first 20 queries in each of EN/DE/SK, per
-script 18) before scaling to the full ~45,887-query generation run, not a
-substitute for the keyword pipeline's 3-annotator study.
+script 18) before scaling to the full 45,887-query generation run, not a
+substitute for the keyword pipeline's 2-human-annotator + 1-LLM-judge study.
 
 Reports descriptive statistics per dimension and flags every row scoring
 <= 2 on any dimension as a citable example of a specific failure mode --
@@ -31,6 +31,9 @@ Output:
 Usage:
     python scripts/19_pseudodoc_quality_analysis.py
     python scripts/19_pseudodoc_quality_analysis.py --lang en
+
+    All implemented arguments:
+        --lang  en|de|sk   only analyze this language, default: all three
 """
 
 import argparse
@@ -120,10 +123,11 @@ def main() -> None:
     section("Pseudo-Document Quality: Single-Annotator Self-Review")
     tprint(
         "Goal: a go/no-go quality gate on EuroLLM-9B-Instruct-2512's pseudo-document\n"
-        "generation (script 17) before scaling to the full ~45,887-query run per\n"
+        "generation (script 17) before scaling to the full 45,887-query run per\n"
         "language -- NOT a model comparison (only one generation model is used,\n"
         "reused from the keyword pipeline; see script 17's docstring) and NOT a\n"
-        "substitute for the keyword pipeline's 3-annotator study (scripts 07/08).\n"
+        "substitute for the keyword pipeline's 2-human-annotator + 1-LLM-judge\n"
+        "study (scripts 07/08).\n"
         "This is a single-reviewer sanity check on a small, disclosed sample --\n"
         "that asymmetry is deliberate (PROJECT_PIPELINE.md §15.2) and should be\n"
         "stated as a limitation in the write-up, not presented as equivalent rigor."
@@ -201,7 +205,7 @@ def main() -> None:
         "  Use this as a go/no-go signal for scaling script 17 to the full run --\n"
         "  a high flag rate on factual_accuracy or linguistic_appropriateness\n"
         "  specifically may warrant revisiting the prompt (script 17) before\n"
-        "  committing to the full ~45,887-query generation per language."
+        "  committing to the full 45,887-query generation per language."
     )
 
     save_text_report(report_path)

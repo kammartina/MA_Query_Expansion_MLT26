@@ -40,6 +40,14 @@ Usage:
     python scripts/21_train_teacher_pseudodoc.py --epochs 3 --batch-size 32
     python scripts/21_train_teacher_pseudodoc.py --no-push
     CUDA_VISIBLE_DEVICES=2 python scripts/21_train_teacher_pseudodoc.py
+
+    All implemented arguments:
+        --epochs      N     max epochs, default: 5 (ceiling; early stopping via --patience usually stops sooner)
+        --batch-size  N     per-device batch size, default: 64
+        --lr          F     learning rate, default: 2e-5
+        --patience    N     early-stopping patience on dev loss, default: 2
+        --output-dir  PATH  where to save the teacher, default: models/teacher_pseudodoc/
+        --no-push           skip pushing checkpoints/final model to Hugging Face
 """
 
 import argparse

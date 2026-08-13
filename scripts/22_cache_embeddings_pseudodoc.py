@@ -26,6 +26,10 @@ Output:
 Usage:
     python scripts/22_cache_embeddings_pseudodoc.py
     CUDA_VISIBLE_DEVICES=2 python scripts/22_cache_embeddings_pseudodoc.py --batch-size 256
+
+    All implemented arguments:
+        --batch-size   N     encoding batch size, default: 256
+        --teacher-dir  PATH  frozen teacher checkpoint to load, default: models/teacher_pseudodoc/
 """
 
 import argparse

@@ -3,7 +3,7 @@
 Prepare annotation templates for pseudo-document quality review (PROJECT_PIPELINE.md §15.2).
 
 Analog of scripts/07_prepare_keywords_for_annotation.py, simplified for a
-single annotator (you) reviewing a single, already-fixed generation model
+single annotator reviewing a single, already-fixed generation model
 (EuroLLM-9B-Instruct-2512, per script 17 -- not a comparison, so unlike
 script 07 there is no cross-model blinding needed).
 
@@ -14,16 +14,15 @@ not a random sample). Because query_id order is identical across EN/DE/SK
 unique query_ids in train_en.jsonl, train_de.jsonl, and
 train_sk_madlad_7b.jsonl are the same list, same order), the first N rows
 in each language's pseudodocs file are the same N underlying queries,
-just in each language. This is checked defensively below rather than
-assumed silently.
+just in each language.
 
 Converts the sample into a CSV ready for self-annotation against
-annotation/pseudodoc_quality/dimensions.txt (1-5 Likert), which extends the
+annotation/pseudodoc_quality/dimensions.txt (1-5 Likert scale), which extends the
 keyword rubric (annotation/keyword_quality/dimensions.txt) with a 4th
 dimension -- Factual Accuracy -- since a free-form generated passage can
 hallucinate in a way a keyword list structurally cannot.
 
-Each CSV contains N rows with empty score columns for you to fill in:
+Each CSV contains N rows with empty score columns for the annotator to fill in:
     semantic_relevance, expansion_quality, linguistic_appropriateness, factual_accuracy
 plus a free-text "notes" column, for flagging specific issues.
 
@@ -132,7 +131,7 @@ def main() -> None:
             print(f"\n  Confirmed: same {len(reference_qids)} query_ids selected across all prepared languages.")
 
     print("\nDone. Fill in the score columns (1-5, see annotation/pseudodoc_quality/dimensions.txt),")
-    print("save to annotation/pseudodoc_quality/completed/{lang}_pseudodocs.csv, then run script 19 to analyze.")
+    print("save to annotation/pseudodoc_quality/completed/{lang}_pseudodocs_annotated.csv, then run script 19 to analyze.")
 
 
 if __name__ == "__main__":
