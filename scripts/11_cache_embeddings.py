@@ -9,15 +9,14 @@ frozen targets Phase 2 (student distillation) trains against -- never
 recomputed, since the teacher must stay frozen for the targets to stay
 stable (PROJECT_PIPELINE.md §7.5).
 
-Critical design point NOT reflected in the pipeline doc's pseudocode:
-query_id and passage_id are reused IDENTICALLY across EN/DE/SK -- translation
-preserves the original mMARCO IDs (§4.2), and this was verified directly:
-all three languages share the exact same 45,887 query_ids and 94,842
-passage_ids. A cache keyed by id alone, as the doc's pseudocode literally
-shows ({query_id: vector}), would silently collide across languages: each
-language's row would overwrite the previous language's embedding for the
-same ID, discarding 2 of every 3 languages' embeddings. Both caches here are
-therefore keyed by (language, id) tuples, not id alone.
+Critical design point: query_id and passage_id are reused IDENTICALLY across
+EN/DE/SK -- translation preserves the original mMARCO IDs (§4.2), and this
+was verified directly: all three languages share the exact same 45,887
+query_ids and 94,842 passage_ids. A cache keyed by id alone would silently
+collide across languages: each language's row would overwrite the previous
+language's embedding for the same ID, discarding 2 of every 3 languages'
+embeddings. Both caches here are therefore keyed by (language, id) tuples,
+not id alone.
 
 Queries and passages are deduplicated by (language, id) before encoding --
 train_{lang}.jsonl has 50,000 rows but only 45,887 unique query_ids per
@@ -26,7 +25,7 @@ enriched_query is only encoded once, not once per row.
 
 Input:
     models/teacher/                                  (frozen teacher, script 10)
-    data/enriched/train_enriched_{en,de,sk}.jsonl     (enriched_query, §6.3)
+    data/enriched/train_enriched_{en,de,sk}.jsonl     (enriched_query, §6.2)
     data/processed/train_{en,de,sk_madlad_7b}.jsonl   (positive/negative passage text)
 
 Output:
@@ -36,6 +35,10 @@ Output:
 Usage:
     python scripts/11_cache_embeddings.py
     CUDA_VISIBLE_DEVICES=2 python scripts/11_cache_embeddings.py --batch-size 256
+
+    All implemented arguments:
+        --batch-size   N     encoding batch size, default: 256
+        --teacher-dir  PATH  frozen teacher checkpoint to load, default: models/teacher/
 """
 
 import argparse

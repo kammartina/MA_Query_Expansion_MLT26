@@ -19,8 +19,7 @@ Hyperparameters follow PROJECT_PIPELINE.md §7.3: lr=2e-5, batch size=64,
 AdamW (weight_decay=0.01), 10% linear warmup then cosine decay, 3-5 epochs.
 
 Uses the sentence-transformers 5.x Trainer API (SentenceTransformerTrainer),
-not the legacy .fit() shown in the pipeline doc's pseudocode -- functionally
-equivalent, but this is the currently supported path.
+the currently supported training path.
 
 Dev monitoring caveat: keywords were only ever generated for TRAINING
 queries (§5.1), so there is no enriched dev set. Dev loss here is computed
@@ -32,7 +31,7 @@ indexes exist. Dev loss also drives early stopping within the 3-5 epoch
 range the doc allows.
 
 Input:
-    data/enriched/train_enriched_{en,de,sk}.jsonl   (§6.3)
+    data/enriched/train_enriched_{en,de,sk}.jsonl   (§6.2)
     data/processed/dev_{en,de,sk_madlad_7b}.jsonl    (loss monitoring only)
 
 Output:
@@ -48,6 +47,14 @@ Usage:
     python scripts/10_train_teacher.py --epochs 3 --batch-size 32
     python scripts/10_train_teacher.py --no-push
     CUDA_VISIBLE_DEVICES=2 python scripts/10_train_teacher.py
+
+    All implemented arguments:
+        --epochs      N     max epochs, default: 5 (ceiling; early stopping via --patience usually stops sooner)
+        --batch-size  N     per-device batch size, default: 64
+        --lr          F     learning rate, default: 2e-5
+        --patience    N     early-stopping patience on dev loss, default: 2
+        --output-dir  PATH  where to save the teacher, default: models/teacher/
+        --no-push           skip pushing checkpoints/final model to Hugging Face
 """
 
 import argparse

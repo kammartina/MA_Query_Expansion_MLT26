@@ -13,7 +13,7 @@ This enriched query is the query-side input for Phase 1 teacher training
 only (PROJECT_PIPELINE.md §6-7). Dev/test data and Phase 2/inference stay
 raw-query.
 
-Also enforces the sequence-length safety net from PROJECT_PIPELINE.md §6.2:
+Also enforces the sequence-length safety net from PROJECT_PIPELINE.md §6.1:
 if a fused input would exceed the model's 8192-token limit, keywords are
 trimmed from the end (never the query) until it fits. Reports how many rows
 needed trimming (expected ~0, given the 8192-token limit).
@@ -34,7 +34,10 @@ Output:
 Usage:
     python scripts/09_build_enriched_dataset.py
     python scripts/09_build_enriched_dataset.py --lang en
-    python scripts/09_build_enriched_dataset.py --model eurollm-9b-instruct-2512
+
+    All implemented arguments:
+        --lang   en|de|sk   default: all three
+        --model  MODEL      keyword-generation model to use, default: eurollm-9b-instruct-2512
 """
 
 import argparse
