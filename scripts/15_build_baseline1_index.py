@@ -3,8 +3,8 @@
 Build FAISS indexes for Baseline 1 -- naive dense retriever, no fine-tuning
 (PROJECT_PIPELINE.md §10).
 
-Encodes the same full evaluation corpus as script 14 (§01's ~201,642-passage
-collection per language: required passages + 100K distractors), but through
+Encodes the same full evaluation corpus as script 14 (script 01's 201,642-passage
+collection per language: required passages + 100,000 distractors), but through
 the off-the-shelf, un-fine-tuned base model instead of the frozen teacher.
 
 A separate index is required here (rather than reusing indexes/faiss_*.index
@@ -20,14 +20,16 @@ and, per the thesis's Main RQ, synthetic contextual enrichment specifically
 -- is beneficial.
 
 Uses IndexFlatIP (exact inner-product search), matching script 14.
-normalize_embeddings=True L2-normalizes output so inner product is
-equivalent to cosine similarity.
+gte-multilingual-base's pipeline already L2-normalizes its output, so inner
+product is equivalent to cosine similarity here -- no separate normalization
+step needed, though normalize_embeddings=True is passed anyway as a
+harmless safety net (same as script 14).
 
 Input:
     Alibaba-NLP/gte-multilingual-base                        (pretrained, downloaded from HF Hub)
-    data/subsampled/en/english_collection.tsv                 ~201,642 passages
-    data/subsampled/de/german_collection.tsv                  ~201,642 passages
-    data/subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv   ~201,642 passages
+    data/subsampled/en/english_collection.tsv                 201,642 passages
+    data/subsampled/de/german_collection.tsv                  201,642 passages
+    data/subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv   201,642 passages
 
 Output:
     indexes/faiss_baseline1_en.index / faiss_baseline1_en_ids.json
@@ -40,6 +42,12 @@ Usage:
     python scripts/15_build_baseline1_index.py
     python scripts/15_build_baseline1_index.py --lang en --limit 1000   # smoke test
     CUDA_VISIBLE_DEVICES=0 python scripts/15_build_baseline1_index.py --batch-size 256
+
+    All implemented arguments:
+        --lang        en|de|sk   only build this language's index, default: all three
+        --batch-size  N          encoding batch size, default: 256
+        --limit       N          only index the first N passages per language -- smoke-testing only
+        --model-name  NAME       off-the-shelf model to encode with, default: Alibaba-NLP/gte-multilingual-base
 """
 
 import argparse

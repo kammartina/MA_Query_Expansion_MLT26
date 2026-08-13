@@ -2,8 +2,8 @@
 """
 Build FAISS indexes over the evaluation corpus (PROJECT_PIPELINE.md §9).
 
-Encodes every passage in the full evaluation corpus (§01's ~201,642-passage
-collection per language: required passages + 100K distractors) through the
+Encodes every passage in the full evaluation corpus (script 01's 201,642-passage
+collection per language: required passages + 100,000 distractors) through the
 frozen teacher's passage encoder, and builds one FAISS index per language.
 
 Built ONCE, reused by every student variant: all four variants (§8.3) share
@@ -19,9 +19,9 @@ normalize_embeddings=True is passed anyway as a harmless safety net.
 
 Input:
     models/teacher/                                        (frozen teacher, script 10)
-    data/subsampled/en/english_collection.tsv               ~201,642 passages
-    data/subsampled/de/german_collection.tsv                ~201,642 passages
-    data/subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv   ~201,642 passages
+    data/subsampled/en/english_collection.tsv               201,642 passages
+    data/subsampled/de/german_collection.tsv                201,642 passages
+    data/subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv   201,642 passages
 
 Output:
     indexes/faiss_en.index / faiss_en_ids.json
@@ -34,6 +34,12 @@ Usage:
     python scripts/14_build_faiss_index.py
     python scripts/14_build_faiss_index.py --lang en --limit 1000   # smoke test
     CUDA_VISIBLE_DEVICES=0 python scripts/14_build_faiss_index.py --batch-size 256
+
+    All implemented arguments:
+        --lang         en|de|sk   only build this language's index, default: all three
+        --batch-size   N          encoding batch size, default: 256
+        --limit        N          only index the first N passages per language -- smoke-testing only
+        --teacher-dir  PATH       frozen teacher checkpoint, default: models/teacher/
 """
 
 import argparse

@@ -14,29 +14,25 @@ live, each step (PROJECT_PIPELINE.md §8.1).
 Combined loss (§8.2):
     L_total = alpha * L_dist + (1 - alpha) * L_cont
     L_dist = MSE(student_raw_query_emb, cached_teacher_enriched_query_emb)
-    L_cont = InfoNCE(student_raw_query_emb vs cached passage embeddings)
+    L_cont = InfoNCE(student_raw_query_emb vs cached passage embeddings), using
+             IN-BATCH negatives: every other anchor's cached positive/negative
+             in the batch also counts as a negative, not just each row's own
+             single explicit negative. This mirrors Phase 1's approach and is
+             a much stronger signal for negligible extra cost.
 
-Deviations from the doc worth knowing about:
+Uses a plain PyTorch training loop, not SentenceTransformerTrainer: the
+Trainer API (used in script 10) assumes every loss input is text the model
+encodes itself; here, target/positive/negative embeddings are pre-computed
+vectors looked up by (language, id), not text -- that breaks the Trainer's
+text-in assumption.
 
-  - Uses a plain PyTorch training loop, not SentenceTransformerTrainer. The
-    Trainer API (used in script 10) assumes every loss input is text the
-    model encodes itself; here, target/positive/negative embeddings are
-    pre-computed vectors looked up by (language, id), not text -- that
-    breaks the Trainer's text-in assumption.
-  - L_cont uses IN-BATCH negatives (every other anchor's cached positive/
-    negative in the batch also counts as a negative), not just each row's
-    own single explicit negative as §8.2's contrastive_loss() literally
-    shows. This mirrors Phase 1's approach and is a much stronger signal
-    for negligible extra cost, but it IS a deliberate enhancement beyond
-    the doc's literal pseudocode.
-  - No dev-set monitoring or early stopping. Real cross-variant comparison
-    (§8.3) needs actual MRR@10/nDCG@10 against a FAISS index (§9, §11),
-    which does not exist yet, and no proxy dev-loss is available either
-    (dev queries/passages were never cached -- script 11 covers training
-    data only). Each variant instead trains for its full fixed schedule
-    and saves the final epoch, which is arguably more appropriate anyway:
-    a fair ablation needs identical training budgets across variants, not
-    variable ones.
+No dev-set monitoring or early stopping. Real cross-variant comparison
+(§8.3) needs actual MRR@10/nDCG@10 against a FAISS index (§9, §11), which
+does not exist yet, and no proxy dev-loss is available either (dev
+queries/passages were never cached -- script 11 covers training data only).
+Each variant instead trains for its full fixed schedule and saves the final
+epoch, which is arguably more appropriate anyway: a fair ablation needs
+identical training budgets across variants, not variable ones.
 
 Input:
     models/teacher/                          (frozen teacher, script 10; also
@@ -61,6 +57,13 @@ Usage:
     python scripts/12_train_student.py --variant v2_cont_only
     python scripts/12_train_student.py --variant v4_warmup --epochs 6
     CUDA_VISIBLE_DEVICES=0 python scripts/12_train_student.py --variant v1_dist_only --no-push
+
+    All implemented arguments:
+        --variant     v1_dist_only|v2_cont_only|v3_combined_fixed|v4_warmup   required, §8.3
+        --epochs      N     total epochs, default: 6
+        --batch-size  N     batch size, default: 64
+        --lr          F     learning rate, default: 2e-5
+        --no-push           skip pushing checkpoints/final model to Hugging Face
 """
 
 import argparse

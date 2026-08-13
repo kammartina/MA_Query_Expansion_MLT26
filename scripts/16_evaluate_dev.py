@@ -54,6 +54,14 @@ Usage:
     python scripts/16_evaluate_dev.py --configs pseudodoc_variant1_dist_only pseudodoc_variant2_cont_only pseudodoc_variant3_combined_fixed pseudodoc_variant4_warmup
     python scripts/16_evaluate_dev.py --lang en --limit 100   # smoke test
     CUDA_VISIBLE_DEVICES=0 python scripts/16_evaluate_dev.py --batch-size 256
+
+    All implemented arguments:
+        --lang        en|de|sk   only evaluate this language, default: all three
+        --limit       N          only evaluate the first N dev queries per language -- smoke-testing only
+        --batch-size  N          query encoding batch size, default: 256
+        --top-k       N          retrieval depth / Recall@k cutoff, default: 100
+        --configs     NAME ...   only run these configs (default: all); merges into the existing
+                                  ablation_results.json rather than overwriting it
 """
 
 import argparse

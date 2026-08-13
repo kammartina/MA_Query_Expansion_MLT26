@@ -11,12 +11,12 @@ applied identically to all three languages, so a given query lands in the
 same half regardless of language -- keeping cross-lingual comparisons
 aligned.
 
-This OVERWRITES the existing dev_{lang}.jsonl files (shrinking them to
-~3,485 rows each) and creates new test_{lang}.jsonl files (~3,484 rows
-each). This is fully reproducible if ever needed: dev_{lang}.jsonl can
-always be rebuilt from scratch via build_dev_jsonl() in
-scripts/utils/data_utils.py (data/subsampled/qrels.dev.tsv + the existing
-collections), none of which this script touches.
+This OVERWRITES the existing dev_{lang}.jsonl files (shrinking them from
+6,969 to exactly 3,484 rows each) and creates new test_{lang}.jsonl files
+(exactly 3,485 rows each -- the larger half). This is fully reproducible if
+ever needed: dev_{lang}.jsonl can always be rebuilt from scratch via
+build_dev_jsonl() in scripts/utils/data_utils.py (data/subsampled/qrels.dev.tsv
++ the existing collections), none of which this script touches.
 
 Input:
     data/processed/dev_en.jsonl
@@ -24,11 +24,12 @@ Input:
     data/processed/dev_sk_madlad_7b.jsonl
 
 Output (all in data/processed/, overwriting/creating as noted above):
-    dev_en.jsonl, dev_de.jsonl, dev_sk_madlad_7b.jsonl     -- shrunk to ~3,485 rows
-    test_en.jsonl, test_de.jsonl, test_sk_madlad_7b.jsonl  -- new, ~3,484 rows
+    dev_en.jsonl, dev_de.jsonl, dev_sk_madlad_7b.jsonl     -- shrunk to exactly 3,484 rows
+    test_en.jsonl, test_de.jsonl, test_sk_madlad_7b.jsonl  -- new, exactly 3,485 rows
 
 Usage:
     python scripts/13_split_dev_test.py
+    (no CLI arguments implemented)
 """
 
 import json
