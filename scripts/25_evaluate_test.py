@@ -8,7 +8,7 @@ Answers, for the very last time, all three research questions from Sec 1:
   - Sub-question 1 (technical): does the winning training objective beat
     Baseline 1 (no fine-tuning)? delta = winner - Baseline 1, per pipeline.
   - Sub-question 2 (linguistic): is that delta comparable across EN/DE/SK,
-    or systematically smaller for SK?
+    or systematically smaller for lower-resource SK language?
   - Extension question: does the pseudo-doc-pipeline winner beat the
     keyword-pipeline winner, and does that differ by language (Sec 12,
     "Why keyword lists, not pseudo-documents?")?
@@ -65,6 +65,15 @@ Usage:
     python scripts/25_evaluate_test.py                  # dry run: prints the plan, touches nothing
     python scripts/25_evaluate_test.py --confirm         # the real, once-only run
     CUDA_VISIBLE_DEVICES=0 python scripts/25_evaluate_test.py --confirm --batch-size 256
+
+    All implemented arguments:
+        --confirm      actually run and write results/test/ outputs (default: dry run only)
+        --lang         en|de|sk   only evaluate this language, default: all three (should
+                                   normally be left at the default for the real, reported run)
+        --limit        N          only evaluate the first N test queries per language --
+                                   smoke-testing the script's plumbing only, still requires --confirm
+        --batch-size   N          query encoding batch size, default: 256
+        --top-k        N          retrieval depth / Recall@k cutoff, default: 100
 """
 
 import argparse

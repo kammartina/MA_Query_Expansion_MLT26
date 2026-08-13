@@ -46,6 +46,13 @@ Usage:
     python scripts/23_train_student_pseudodoc.py --variant v2_cont_only
     python scripts/23_train_student_pseudodoc.py --variant v4_warmup --epochs 6
     CUDA_VISIBLE_DEVICES=0 python scripts/23_train_student_pseudodoc.py --variant v1_dist_only --no-push
+
+    All implemented arguments:
+        --variant     v1_dist_only|v2_cont_only|v3_combined_fixed|v4_warmup   required, §8.3
+        --epochs      N     total epochs, default: 6
+        --batch-size  N     batch size, default: 64
+        --lr          F     learning rate, default: 2e-5
+        --no-push           skip pushing checkpoints/final model to Hugging Face
 """
 
 import argparse

@@ -18,14 +18,16 @@ change across variants. Only the query side differs per variant at
 evaluation time.
 
 Uses IndexFlatIP (exact inner-product search), matching script 14.
-normalize_embeddings=True L2-normalizes output so inner product is
-equivalent to cosine similarity.
+gte-multilingual-base's pipeline already L2-normalizes its output, so inner
+product is equivalent to cosine similarity here -- no separate normalization
+step needed, though normalize_embeddings=True is passed anyway as a
+harmless safety net (same as script 14).
 
 Input:
     models/teacher_pseudodoc/                                (frozen pseudo-doc teacher, script 21)
-    data/subsampled/en/english_collection.tsv                 ~201,642 passages
-    data/subsampled/de/german_collection.tsv                  ~201,642 passages
-    data/subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv   ~201,642 passages
+    data/subsampled/en/english_collection.tsv                 201,642 passages
+    data/subsampled/de/german_collection.tsv                  201,642 passages
+    data/subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv   201,642 passages
 
 Output:
     indexes/faiss_pseudodoc_en.index / faiss_pseudodoc_en_ids.json
@@ -38,6 +40,12 @@ Usage:
     python scripts/24_build_faiss_index_pseudodoc.py
     python scripts/24_build_faiss_index_pseudodoc.py --lang en --limit 1000   # smoke test
     CUDA_VISIBLE_DEVICES=0 python scripts/24_build_faiss_index_pseudodoc.py --batch-size 256
+
+    All implemented arguments:
+        --lang         en|de|sk   only build this language's index, default: all three
+        --batch-size   N          encoding batch size, default: 256
+        --limit        N          only index the first N passages per language -- smoke-testing only
+        --teacher-dir  PATH       frozen pseudo-doc teacher checkpoint, default: models/teacher_pseudodoc/
 """
 
 import argparse
