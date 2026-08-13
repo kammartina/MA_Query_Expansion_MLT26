@@ -19,7 +19,8 @@ score <= 2" -- rather than an unquantified "looked fine" (see the §15.2
 discussion on defending a small-sample manual check).
 
 Expected input files (annotation/pseudodoc_quality/completed/):
-    {en,de,sk}_pseudodocs.csv
+    {en,de,sk}_pseudodocs_annotated.csv
+Semicolon-delimited (not comma) -- matches the Excel export used for annotation.
 Each file must have columns:
     query_id, query, pseudo_document,
     semantic_relevance, expansion_quality, linguistic_appropriateness, factual_accuracy
@@ -81,7 +82,7 @@ def save_text_report(path: str) -> None:
 # ---------------------------------------------------------------------------
 
 def get_completed_path(lang: str) -> str:
-    return os.path.join(COMPLETED, f"{lang}_pseudodocs.csv")
+    return os.path.join(COMPLETED, f"{lang}_pseudodocs_annotated.csv")
 
 
 def load_completed(lang: str) -> "pd.DataFrame | None":
@@ -89,7 +90,7 @@ def load_completed(lang: str) -> "pd.DataFrame | None":
     if not os.path.exists(path):
         tprint(f"  [!] {lang}: no completed file at {os.path.relpath(path, ROOT)} -- skipping.")
         return None
-    df = pd.read_csv(path)
+    df = pd.read_csv(path, sep=";")
     missing = [c for c in ["query_id", "query", "pseudo_document"] + DIMENSIONS if c not in df.columns]
     if missing:
         tprint(f"  [!] {lang}: missing columns {missing} -- skipping.")
