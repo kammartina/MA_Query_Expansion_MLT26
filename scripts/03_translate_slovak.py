@@ -2,31 +2,33 @@
 Translate the pooled English mMARCO passages and all queries into Slovak,
 then build SK JSONL training and evaluation files.
 
-Requires data/processed/passage_pool.json produced by 01_subsample_dataset.py.
-
 Step 1 — Translation (this script):
     Translates the pooled collection subset and all query files, writing
-    Slovak TSV equivalents to data/raw/sk_<model>/.  Original IDs are
+    Slovak TSV equivalents to data/subsampled/sk_<model>/.  Original IDs are
     preserved so that the existing triples and qrels files remain valid
     for Slovak without any changes.
 
     Input:
-        data/subsampled/en/english_collection.tsv     ~500 K–600 K passages (already filtered)
-        data/subsampled/en/english_queries.train.tsv  queries used in subsampled triples
-        data/subsampled/en/english_queries.dev.tsv    all dev queries (~101 K)
+        data/subsampled/en/english_collection.tsv     already filtered/subsampled by script 01;
+                                                        exact size depends on script 01's parameters
+                                                        (see data/subsampled/metadata.json)
+        data/subsampled/en/english_queries.train.tsv  queries used in the subsampled triples
+        data/subsampled/en/english_queries.dev.tsv    dev queries present in the subsampled qrels
 
-    Output (per model):
-        data/subsampled/sk_helsinki/   — Helsinki-NLP/opus-mt-en-sk
-        data/subsampled/sk_nllb_1_3b/       — facebook/nllb-200-distilled-1.3B
-        data/subsampled/sk_nllb_3_3b/  — facebook/nllb-200-3.3B
+    Output (per model, directory derived as f"sk_{model.replace('-', '_')}" --
+    note periods in version numbers are NOT replaced, only hyphens):
+        data/subsampled/sk_helsinki/     — Helsinki-NLP/opus-mt-en-sk
+        data/subsampled/sk_nllb_1.3b/    — facebook/nllb-200-distilled-1.3B
+        data/subsampled/sk_nllb_3.3b/    — facebook/nllb-200-3.3B
+        data/subsampled/sk_madlad_7b/    — google/madlad400-7b-mt
 
 Step 2 — JSONL construction (reuses functions from utils/data_utils.py):
     After translation, builds the SK training and evaluation JSONL files
     using the same logic as 02_prepare_dataset.py did for EN and DE.
 
     Output:
-        data/processed/train_sk_<model>.jsonl
-        data/processed/dev_sk_<model>.jsonl
+        data/processed/train_sk_<model_tag>.jsonl
+        data/processed/dev_sk_<model_tag>.jsonl
 
 Resumable: each TSV output file is written line-by-line.  If the script is
 interrupted, re-running it reads already-translated IDs from the output file
@@ -34,12 +36,17 @@ and continues from where it left off — no translation work is lost.
 Because passages are filtered (not every input line is translated), resume
 is ID-based rather than line-number-based.
 
-After this script completes, upload the SK TSV files to Hugging Face.
+Progress is pushed to the Hugging Face dataset repo automatically during the
+run (every --hf-push-every translated lines, if HF_REPO is set in .env) --
+no separate manual upload step is needed afterward.
 
 Usage:
-    python scripts/03_translate_slovak.py [--model helsinki|nllb-1.3b|nllb-3.3b|madlad-7b]
-                                          [--batch-size 32] [--device cpu|cuda]
-                                          [--max-lines N]
+    python scripts/03_translate_slovak.py [--model helsinki|nllb-1.3b|nllb-3.3b|madlad-7b]  (default: helsinki)
+                                          [--batch-size N]      (default: 32)
+                                          [--device cpu|cuda]   (default: cpu)
+                                          [--max-lines N]        smoke-test: translate at most N lines per file
+                                          [--max-train-rows N]   limit training triples when building the SK JSONL (default: all)
+                                          [--hf-push-every N]    push to HF every N translated lines, 0 to disable (default: 1000)
 
     CUDA_VISIBLE_DEVICES=2 python scripts/03_translate_slovak.py --model nllb-1.3b --batch-size 64 --device cuda 2>&1 | tee -a logs/nllb.1.3b_translation.log
     CUDA_VISIBLE_DEVICES=2 python scripts/03_translate_slovak.py --model nllb-3.3b --batch-size 32 --device cuda 2>&1 | tee -a logs/nllb.3.3b_translation.log

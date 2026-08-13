@@ -1,13 +1,23 @@
 """
 Prepare annotation templates for translation quality evaluation.
 
-Takes the first N queries (from the Slovak dev split) and the first N docs
-(from the Slovak collection) for Helsinki-NLP, NLLB-1.3B, and NLLB-3.3B
-translations, joins each with the corresponding English source text, and
-writes six CSVs ready for human DA (Direct Assessment) annotation.
+Takes the first N query IDs and N doc IDs from the **English** source files
+(data/subsampled/en/), then looks those same IDs up in each of the 4 Slovak
+translation systems' output (Helsinki-NLP, NLLB-1.3B, NLLB-3.3B, MADLAD-400-7B),
+joining each with the corresponding English source text. Writes eight CSVs
+ready for human DA (Direct Assessment) annotation.
 
-The same N query IDs and N doc IDs are used across all three models so that
-scores are directly comparable.
+The reference IDs are fixed from the English source specifically so the same
+N query IDs and N doc IDs are used across all four models, keeping scores
+directly comparable.
+
+Input:
+    data/subsampled/en/english_queries.dev.tsv
+    data/subsampled/en/english_collection.tsv
+    data/subsampled/sk_helsinki/slovak_helsinki_queries.dev.tsv / _collection.tsv
+    data/subsampled/sk_nllb_1.3b/slovak_nllb_1.3b_queries.dev.tsv / _collection.tsv
+    data/subsampled/sk_nllb_3.3b/slovak_nllb_3.3b_queries.dev.tsv / _collection.tsv
+    data/subsampled/sk_madlad_7b/slovak_madlad_7b_queries.dev.tsv / _collection.tsv
 
 Output files (annotation/translation_quality/templates/):
     queries_helsinki.csv
@@ -20,7 +30,7 @@ Output files (annotation/translation_quality/templates/):
     docs_madlad-7b.csv
 
 Usage:
-    python scripts/04_prepare_translation_for_annotation.py [--n 100]
+    python scripts/04_prepare_translation_for_annotation.py [--n N]   (default: 100)
 """
 
 import argparse

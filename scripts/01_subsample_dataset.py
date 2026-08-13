@@ -5,15 +5,25 @@ Creates smaller versions of all raw data files so that every downstream
 script works on a manageable slice of the data.  After running this script
 once, nothing else in the pipeline touches data/raw/.
 
+Input
+-----
+    data/raw/triples.train.ids.small.tsv          (query_id, pos_id, neg_id) triples
+    data/raw/qrels.dev.tsv                         full official dev qrels
+    data/raw/qrels.dev.small.tsv                   small dev qrels variant
+    data/raw/en/english_queries.{train,dev}.tsv
+    data/raw/en/english_collection.tsv
+    data/raw/de/german_queries.{train,dev}.tsv
+    data/raw/de/german_collection.tsv
+
 Output structure
 ----------------
     data/subsampled/
     ├── triples.train.ids.small.tsv     random sample of --max-train-rows rows
-    ├── qrels.dev.tsv                   copied as-is (needed for full eval)
-    ├── qrels.dev.small.tsv             copied as-is
+    ├── qrels.dev.tsv                   filtered to passages present in valid_pids
+    ├── qrels.dev.small.tsv             filtered the same way (NOT copied as-is)
     ├── en/
     │   ├── english_queries.train.tsv   only queries used in subsampled triples
-    │   ├── english_queries.dev.tsv     only queries used in qrels
+    │   ├── english_queries.dev.tsv     only queries whose relevant passage survived the qrels filter above
     │   └── english_collection.tsv     passages from triples + qrels + distractors
     └── de/
         ├── german_queries.train.tsv
@@ -26,15 +36,15 @@ parameters used, so the subset can be regenerated identically if needed.
 Why distractors in the collection?
 -----------------------------------
 Retrieval metrics (MRR@10, nDCG@10, Recall@100) require the model to search
-through a realistically large corpus.  Including ~500 K random passages that
-are not relevant to any query makes retrieval non-trivial, so evaluation
-scores are meaningful.
+through a realistically large corpus.  Including a large pool of random
+passages that are not relevant to any query makes retrieval non-trivial, so
+evaluation scores are meaningful.
 
 Usage
 -----
-    python scripts/01_subsample_dataset.py [--max-train-rows N]
-                                           [--n-distractors N]
-                                           [--seed N]
+    python scripts/01_subsample_dataset.py [--max-train-rows N]   (default: 2000000)
+                                           [--n-distractors N]     (default: 500000)
+                                           [--seed N]              (default: 42)
 """
 
 import argparse

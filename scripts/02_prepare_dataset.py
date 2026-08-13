@@ -1,9 +1,19 @@
 """
 Build EN and DE JSONL training and evaluation files from mMARCO TSV files.
 
-Reads the manually downloaded TSV files and writes one JSONL file per
-language / split using shared utilities from scripts/utils/data_utils.py.
+Reads the already-subsampled TSV files produced by 01_subsample_dataset.py
+and writes one JSONL file per language / split using shared utilities from
+scripts/utils/data_utils.py.
 
+Input:
+    data/subsampled/triples.train.ids.small.tsv
+    data/subsampled/qrels.dev.tsv
+    data/subsampled/en/english_queries.{train,dev}.tsv
+    data/subsampled/en/english_collection.tsv
+    data/subsampled/de/german_queries.{train,dev}.tsv
+    data/subsampled/de/german_collection.tsv
+
+Output:
     data/processed/train_en.jsonl    data/processed/dev_en.jsonl
     data/processed/train_de.jsonl    data/processed/dev_de.jsonl
 
@@ -11,7 +21,7 @@ Slovak JSONL files are produced at the end of 03_translate_slovak.py,
 which reuses the same functions from data_utils.
 
 Usage:
-    python scripts/02_prepare_dataset.py [--max-train-rows N]
+    python scripts/02_prepare_dataset.py [--max-train-rows N]   (default: no limit -- all rows in the subsampled triples file)
 """
 
 import argparse
@@ -41,7 +51,7 @@ def main():
         "--max-train-rows",
         type=int,
         default=None,
-        help="Limit number of training triples to process (default: all ~39.8 M).",
+        help="Limit number of training triples to process from the subsampled triples file (default: no limit -- all rows in that file).",
     )
     args = parser.parse_args()
 
