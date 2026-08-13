@@ -1,0 +1,137 @@
+
+=================================================================
+  Pseudo-Document Quality: Single-Annotator Self-Review
+=================================================================
+Goal: a go/no-go quality gate on EuroLLM-9B-Instruct-2512's pseudo-document
+generation (script 17) before scaling to the full ~45,887-query run per
+language -- NOT a model comparison (only one generation model is used,
+reused from the keyword pipeline; see script 17's docstring) and NOT a
+substitute for the keyword pipeline's 3-annotator study (scripts 07/08).
+This is a single-reviewer sanity check on a small, disclosed sample --
+that asymmetry is deliberate (PROJECT_PIPELINE.md §15.2) and should be
+stated as a limitation in the write-up, not presented as equivalent rigor.
+
+=================================================================
+  Descriptive Statistics
+=================================================================
+  Language    Dimension                        N    Mean     Std  Median
+  ------------------------------------------------------------------
+  EN          semantic_relevance              20   4.000   1.214     4.0
+  EN          expansion_quality               20   3.300   1.081     4.0
+  EN          linguistic_appropriateness      20   3.600   1.231     4.0
+  EN          factual_accuracy                20   3.050   1.356     3.0
+  EN          [composite]                     20   3.487   1.028     3.5
+  DE          semantic_relevance              20   3.800   1.322     4.0
+  DE          expansion_quality               20   3.150   1.040     3.0
+  DE          linguistic_appropriateness      20   3.650   0.988     4.0
+  DE          factual_accuracy                20   2.900   1.294     3.0
+  DE          [composite]                     20   3.375   0.912     3.2
+  SK          semantic_relevance              20   3.500   1.395     4.0
+  SK          expansion_quality               20   3.050   1.146     3.0
+  SK          linguistic_appropriateness      20   3.500   1.000     4.0
+  SK          factual_accuracy                20   2.700   1.455     2.5
+  SK          [composite]                     20   3.188   1.029     3.1
+
+  Composite mean by language (mean of the 4 dimensions):
+    EN      n= 20  composite mean = 3.487
+    DE      n= 20  composite mean = 3.375
+    SK      n= 20  composite mean = 3.188
+
+=================================================================
+  Flagged Examples (any dimension score <= 2)
+=================================================================
+Kept as citable evidence for the write-up -- e.g. 'X/N inspected
+pseudo-documents were flagged for a factual-accuracy score <= 2'
+rather than an unquantified 'looked fine'.
+
+  [EN] 11/20 flagged
+    query_id=1052334  factual_accuracy=2
+      note: Directly names France as seller and provides geographic context. Bold markdown artifacts produce 'U. **S.**' mid-sentence. Critical factual error: claims the deal was 'securing French influence in North America' — the opposite is true (the Purchase ended French presence). Napoleon is called 'French Emperor' in 1803; he was still First Consul at that time.
+    query_id=394200  factual_accuracy=2
+      note: Correctly identifies Cincinnati as being in Ohio, not Kentucky. Final sentence claims the city 'extends to the Ohio boundary with Michigan' — factually wrong; Cincinnati is in southwest Ohio, far from Michigan. Slight awkwardness in the last clause.
+    query_id=283000  expansion_quality=2, linguistic_appropriateness=2, factual_accuracy=2
+      note: Identifies 'MFS Global Inc.' without clarifying which MFS entity the query intends. Text is visibly truncated mid-sentence ("company'[line break]... website"). The 14,500-employee figure is unverifiable for the named entity.
+    query_id=788153  expansion_quality=2
+      note: First sentence correctly defines puberty, but the passage is severely truncated: 'between the ages of 9 and  puberty lasts about 4 years' is a broken sentence with a double space. Very little substantive content; the '4 years' claim is oversimplified.
+    query_id=39829  semantic_relevance=2, factual_accuracy=2
+      note: Query asks specifically about Double-A salaries; passage gives figures for Low-A and High-A instead, missing the target level. 'Minor leagued' is a minor grammatical slip. Salary range is plausible for the cited levels but does not answer the actual question.
+    query_id=1023940  factual_accuracy=2
+      note: Names (Rhett McLaughlin and Link Neal) are correct. 'The Lincoln Files' is a fabricated show title — their actual programme is 'Good Mythical Morning.' Description of content type ('improvisational comedy, interviews') is also inaccurate.
+    query_id=122623  semantic_relevance=1, expansion_quality=1, factual_accuracy=1
+      note: Defines the wrong concept entirely. An inbound violation occurs during an inbound pass (e.g., baseline step, 5-second count). The passage instead describes a foul on a dribbler. 'Penalty is a rebound or timeout' is nonsensical for any basketball rule.
+    query_id=951915  factual_accuracy=2
+      note: 'Making is a popular annual tradition' is a typo for 'making it.' The St. Lucie County Fair is typically held in late March/early April, not September. '22 years of existence' appears unfounded.
+    query_id=1049080  linguistic_appropriateness=2
+      note: Publisher names (Bloomsbury UK; Scholastic USA) are correct. UK date (26 June 1997) is accurate. US date is garbled as 'June, 2,  12001' — obvious text corruption. Sales figure ('over 500 million copies') is plausible.
+    query_id=1035056  linguistic_appropriateness=2, factual_accuracy=2
+      note: Year fields corrupted: '(003)' for 2003, '(44)' presumably for 2004. 'The Devil Inside' is not a Shyamalan film (dir. William Brent Bell, 2012). Shyamalan is not primarily associated with the found-footage genre; he is known for psychological thrillers with twist endings.
+    query_id=213950  semantic_relevance=2, expansion_quality=1, linguistic_appropriateness=1, factual_accuracy=1
+      note: Severely garbled with mid-word line breaks (Gaga'\ns, Lady Gag\n\na). Introduces 'Guillermo Guerrero struck by a train' — confabulated figure. States Joanne Germanotta was Lady Gaga's mother when she was her aunt. The only partially correct fact (lupus, age 19) is buried in surrounding errors.
+
+  [DE] 12/20 flagged
+    query_id=1052334  factual_accuracy=2
+      note: Correctly identifies France as seller. 'April 1903' is an obvious century error (should be 1803). 'Der Louisiana Deal' is non-standard German terminology. The reference to a Treaty of Paris is directionally correct (signed in Paris, April 1803) but the wrong date makes the claim unreliable.
+    query_id=834624  semantic_relevance=1, factual_accuracy=2
+      note: Describes O'ahu instead of the Big Island (the island of Hawai'i). The 'grosse Insel' in the query unambiguously refers to Hawai'i Island, not O'ahu. O'ahu is also the third-largest island by area, not the fourth.
+    query_id=394200  factual_accuracy=2
+      note: First sentence correctly places Cincinnati in Ohio. Final sentence ('eines der groessten Ballungsgebiete im Nordwesten Kentuckys') contradicts this by locating the city in northwestern Kentucky — Cincinnati is in southwestern Ohio. Internally contradictory and factually wrong on the final claim.
+    query_id=283000  factual_accuracy=2
+      note: 'MFS Global Inc.' is described as a supply-chain company; the best-known MFS (Massachusetts Financial Services) is an investment management firm. The 3,600-employee figure is unverifiable for the named entity. Passage hedges appropriately but identifies the wrong company.
+    query_id=1155194  linguistic_appropriateness=2
+      note: 'Einkuenfter' is grammatically wrong (correct: 'Einkuenfte'). 'Des steuerbaren Bruttoeinnahme' has wrong case/number (should be 'der steuerbaren Bruttoeinnahmen'). 'Einkommensverdienst' is an unusual compound. Three distinct morphological errors in a short passage.
+    query_id=1023940  expansion_quality=2, factual_accuracy=1
+      note: Describes entirely fictional German persons from Munich. Rhett and Link are American (Rhett McLaughlin and Link Neal from North Carolina, known for 'Good Mythical Morning'). Names 'Thomas Rhettler' and 'Christian Lechner' and show 'Rettet Retro' are all fabricated.
+    query_id=122623  semantic_relevance=2, expansion_quality=2, factual_accuracy=1
+      note: Describes the general procedure for an inbound pass, not an inbound violation. States the referee throws the ball in — in basketball, the team in possession performs throw-ins, not the referee. Does not define what constitutes a violation. Factually wrong on basic procedure.
+    query_id=409362  expansion_quality=2, linguistic_appropriateness=2
+      note: 'Endometriosen' is wrong — singular disease term should be 'Endometriose.' 'Gebaermutte' is missing the final letter ('r'). 'angesiedelt' needs an auxiliary verb ('angesiedelt hat'). Very thin expansion; just a single truncated sentence. Three morphological/syntactic errors.
+    query_id=951915  linguistic_appropriateness=2, factual_accuracy=2
+      note: States the fair is held in August; it is typically in March/April. 'Luc ie' has a stray space artifact. 'Seit 1923' needs verification. The month given is clearly wrong for this Florida county fair.
+    query_id=1049080  expansion_quality=2
+      note: Answers about the author (J.K. Rowling) rather than the publisher (Bloomsbury). 'Veroeffentlicht' conflates author and publisher. Text is truncated ('bis 2 ...'). 1997 publication date is correct. '6 weitere Baende' (6 more volumes after the first) correctly implies 7 total.
+    query_id=1035056  semantic_relevance=1, expansion_quality=1, factual_accuracy=2
+      note: Passage describes James Wan (director of Saw and Insidious), not M. Night Shyamalan. The query is about Shyamalan; the response answers about a completely different filmmaker. Information about James Wan is internally accurate but wholly irrelevant.
+    query_id=213950  expansion_quality=2, factual_accuracy=1
+      note: States Joanne died of ovarian cancer ('Eierstockkrebs') at age 28 — Joanne Germanotta died of lupus at age 19. Both the cause of death and the age are wrong. Album title misspelled as 'Joanies' (correct: 'Joanne').
+
+  [SK] 13/20 flagged
+    query_id=1052334  factual_accuracy=1
+      note: Multiple serious factual errors. The Louisiana Purchase was in 1803, not '10. maja 1810.' The passage states Spain sold to France in 1762 — the actual direction was France ceded Louisiana to Spain (Treaty of Fontainebleau, 1762). The claim that France sold after 'defeat in the Napoleonic Wars' is not correct; Napoleon sold voluntarily in 1803, well before those wars concluded.
+    query_id=834624  semantic_relevance=1, factual_accuracy=1
+      note: Identifies O'ahu as the 'velky ostrov' (Big Island) — the Big Island is the island of Hawai'i, not O'ahu. O'ahu is the most populous but the third-largest by area; describing it as the largest is also factually wrong. The query's core is completely unanswered.
+    query_id=283000  expansion_quality=2, factual_accuracy=2
+      note: Very brief; just one sentence. '120 employees in Slovakia' is suspiciously specific and inaccurate — MFS Investment Management is primarily a US-based firm with no established Slovak office of that size. Seems to fabricate localized data.
+    query_id=1155194  linguistic_appropriateness=2
+      note: 'Hruboprijem' should be two words ('hruby prijem'). 'FRS' is a fabricated abbreviation; no such standard Slovak acronym exists for this concept. Several constructions that would not appear in standard Slovak tax or financial documentation.
+    query_id=39829  semantic_relevance=1, expansion_quality=1, linguistic_appropriateness=1, factual_accuracy=1
+      note: Severely corrupted: 'Passaz:' appears mid-text (prompt artifact); 'dvojnakonásobku' and 'dvojnavodn vyplatu' are meaningless Slovak; 'priemerny' has a wrong accent. Content mixes hockey with baseball and introduces an entirely separate second paragraph. Salary ($250,000/year) is far too high for true Double-A equivalents.
+    query_id=448457  expansion_quality=2
+      note: Very brief; only states origin and meaning without deeper etymological or cultural detail. The meaning given ('milovana'/'milostiva') does not match the standard etymology of Emily/Emely, which derives from the Latin 'Aemilia' (associated with 'rival' or 'industrious'), not 'beloved' or ‚gracious.‘; WRONG QUERY TRANSLATION
+    query_id=1023940  semantic_relevance=1, expansion_quality=2, factual_accuracy=1
+      note: Describes Rhett Butler and Scarlett O'Hara but attributes them to 'Pycha a predsudok' ('Pride and Prejudice') — they are from 'Pomijivy svet' ('Gone with the Wind'), written by Margaret Mitchell, not Jane Austen. The actual query is about the YouTube duo Rhett and Link. Triple mismatch: wrong characters, wrong book, wrong topic.; WRONG QUERY TRANSLATION
+    query_id=122623  semantic_relevance=2, expansion_quality=2, factual_accuracy=1
+      note: Describes physical fouls in general rather than the specific concept of an inbound violation. 'Vystrojom' (equipment) is an unusual term in a basketball context. Does not define what constitutes an inbound (throw-in) violation.
+    query_id=951915  expansion_quality=2, factual_accuracy=1
+      note: States the fair is in California — St. Lucie County is in Florida. Lists implausible historical dates (1775, 1897, 1948) without context. The negative statement ('typicky sa nekona cez vianocne sviatky') is uninformative. 'v St Lucine' is an awkward locative form.
+    query_id=1049080  factual_accuracy=2
+      note: Addresses the author rather than the publisher. Claims Rowling developed the concept 'pocas 70-tych rokov' (during the 1970s) — Rowling was born in 1965 and began writing Harry Potter in 1990. 1997 publication is correct. Publisher (Bloomsbury) is not mentioned.
+    query_id=1035056  factual_accuracy=2
+      note: 'Waiting for Superman' is a documentary by Davis Guggenheim, not Shyamalan. 'Watchmen' is a Damon Lindelof series, not Shyamalan. Calling Sixth Sense, Unbreakable, and Signs a 'trilogia Sepot' (Whisper trilogy) is incorrect — they are standalone films with no official collective title.
+    query_id=213950  expansion_quality=2, factual_accuracy=2
+      note: '16. oktobra 22' has a corrupted year. 'Joann Givensova' is an incorrect name (correct: Joanne Germanotta). 'Autoimunne ochorenie' (autoimmune disease) is broadly consistent with lupus but vague. 'Ktory trpel' uses a person-inflected verb for a health condition — grammatical mismatch in Slovak.
+    query_id=769761  expansion_quality=2, linguistic_appropriateness=2
+      note: 'Delegovane pravomoci su pravomociam' — 'su' (are) requires a nominative complement, not dative ('pravomociam'). 'Pravomocti' and 'pravomocii' are misspellings (correct: 'pravomoci'). Three morphological/case errors in a very short passage. Conceptually correct but too brief to add meaningful detail.
+
+=================================================================
+  Summary
+=================================================================
+  Inspected 60 pseudo-document(s) across 3 language(s); 36 flagged.
+  Use this as a go/no-go signal for scaling script 17 to the full run --
+  a high flag rate on factual_accuracy or linguistic_appropriateness
+  specifically may warrant revisiting the prompt (script 17) before
+  committing to the full ~45,887-query generation per language.
+
+Text report -> annotation/pseudodoc_quality/results/pseudodoc_quality_report.txt
+
+Done.
+
