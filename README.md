@@ -53,7 +53,7 @@ The project uses **mMARCO** (Multilingual MARCO), a multilingual extension of MS
 | German (DE) | Official mMARCO subset (Hugging Face) |
 | Slovak (SK) | Machine-translated from EN, comparing Helsinki-NLP OPUS-MT, NLLB-200 (1.3B / 3.3B), and MADLAD-400-7B |
 
-Due to the scale of mMARCO (~39.8M training triples), the dataset is subsampled to **50,000 training triples** (~45.9K unique queries) plus **100K distractor passages** to maintain realistic retrieval difficulty. Development sets cover ~7K queries per language.
+Due to the scale of mMARCO (~39.8M training triples), the dataset is subsampled to **50,000 training triples** (45,887 unique queries) plus **100,000 distractor passages** to maintain realistic retrieval difficulty. The official mMARCO dev set (6,969 queries per language, since mMARCO never released public test-set qrels) is split 50/50 into dev (3,484 queries) and test (3,485 queries), applied identically across languages.
 
 The processed data used in this project is hosted on the Hugging Face Hub: [`kammartina/MA_Query_Expansion_MLT26`](https://huggingface.co/datasets/kammartina/MA_Query_Expansion_MLT26).
 
@@ -67,30 +67,32 @@ MA_Query_Expansion_MLT26/
 │   ├── 00_data_raw_eda.ipynb                    # Exploratory data analysis of raw mMARCO
 │   ├── 01_subsample_dataset.py                  # Reservoir-sample mMARCO training triples
 │   ├── 02_prepare_dataset.py                    # Build EN/DE JSONL from subsampled TSVs
-│   ├── 03_translate_slovak.py                   # Translate EN→SK (Helsinki/NLLB/MADLAD) and build Slovak JSONL
+│   ├── 03_translate_slovak.py                   # Translate EN→SK (Helsinki/NLLB/MADLAD) and build Slovak JSONL; pushed to HF
 │   ├── 04_prepare_translation_for_annotation.py # Build DA annotation templates for SK translation quality
 │   ├── 05_direct_assessment_analysis.py         # Score/analyze completed translation-quality annotations
-│   ├── 06_generate_keywords.py                  # Generate per-query topic keywords via LLM (keyword pipeline)
+│   ├── 06_generate_keywords.py                  # Generate per-query topic keywords via LLM (keyword pipeline); pushed to HF
 │   ├── 07_prepare_keywords_for_annotation.py    # Build annotation templates for keyword quality
 │   ├── 08_keyword_quality_analysis.py           # Score/analyze completed keyword-quality annotations
-│   ├── 09_build_enriched_dataset.py             # Build enriched_query = raw query + [SEP] + keywords (§6.3)
+│   ├── 09_build_enriched_dataset.py             # Build enriched_query = raw query + [SEP] + keywords (§6.2); pushed to HF
 │   ├── 10_train_teacher.py                      # Phase 1: fine-tune teacher on enriched queries; pushed to HF
-│   ├── 11_cache_embeddings.py                   # Cache frozen teacher query/passage embeddings for Phase 2
-│   ├── 12_train_student.py                      # Phase 2: distill student query encoder, 4 variants
+│   ├── 11_cache_embeddings.py                   # Cache frozen teacher query/passage embeddings for Phase 2; pushed to HF
+│   ├── 12_train_student.py                      # Phase 2: distill student query encoder, 4 variants; pushed to HF
 │   ├── 13_split_dev_test.py                     # Split dev 50/50 into dev+test (mMARCO test qrels not public)
-│   ├── 14_build_faiss_index.py                  # Build one FAISS index per language over the eval corpus (keyword pipeline)
-│   ├── 15_build_baseline1_index.py              # FAISS index per language, off-the-shelf encoder (Baseline 1, shared by both pipelines)
-│   ├── 16_evaluate_dev.py                       # Dev-set ablation: Baseline 1 + 4 keyword variants
-│   ├── 17_generate_pseudodocs.py                # Generate Query2doc-style pseudo-documents (pseudo-doc pipeline, §15.2)
+│   ├── 14_build_faiss_index.py                  # Build one FAISS index per language over the eval corpus (keyword pipeline); pushed to HF
+│   ├── 15_build_baseline1_index.py              # FAISS index per language, off-the-shelf encoder (Baseline 1, shared by both pipelines); pushed to HF
+│   ├── 16_evaluate_dev.py                       # Dev-set ablation: Baseline 1 + 4 keyword variants + 4 pseudo-doc variants (9 configs)
+│   ├── 17_generate_pseudodocs.py                # Generate Query2doc-style pseudo-documents (pseudo-doc pipeline, §15.2); pushed to HF
 │   ├── 18_prepare_pseudodocs_for_annotation.py  # Build self-review annotation templates for pseudo-doc quality
 │   ├── 19_pseudodoc_quality_analysis.py         # Score/analyze completed pseudo-doc quality self-review
-│   ├── 20_build_enriched_pseudodoc_dataset.py   # Build enriched_query = raw query + [SEP] + pseudo-document (§15.3)
+│   ├── 20_build_enriched_pseudodoc_dataset.py   # Build enriched_query = raw query + [SEP] + pseudo-document (§15.3); pushed to HF
 │   ├── 21_train_teacher_pseudodoc.py            # Phase 1 (pseudo-doc pipeline): fine-tune teacher; pushed to HF
-│   ├── 22_cache_embeddings_pseudodoc.py         # Cache frozen pseudo-doc teacher embeddings for Phase 2
-│   ├── 23_train_student_pseudodoc.py            # Phase 2 (pseudo-doc pipeline): distill student, 4 variants
+│   ├── 22_cache_embeddings_pseudodoc.py         # Cache frozen pseudo-doc teacher embeddings for Phase 2; pushed to HF
+│   ├── 23_train_student_pseudodoc.py            # Phase 2 (pseudo-doc pipeline): distill student, 4 variants; pushed to HF
+│   ├── 24_build_faiss_index_pseudodoc.py        # Build one FAISS index per language over the eval corpus (pseudo-doc pipeline); pushed to HF
+│   ├── 25_evaluate_test.py                      # Final test-set evaluation, both pipelines vs. Baseline 1 (run once, --confirm)
 │   └── utils/
 │       └── data_utils.py                        # Shared loaders and JSONL writers
-├── data/                                        # Content DVC-tracked (*.dvc files in git; data itself is not)
+├── data/                                        # Content DVC-tracked (*.dvc files in git; data itself is not) - ALL DATA PUSHED TO HF
 │   ├── raw/                                     # Original downloaded mMARCO TSVs
 │   ├── subsampled/                              # Main subsample: filtered TSVs + Slovak translations - IN USE
 │   ├── subsampled_100K/                         # Larger pilot subsample (100K training rows) - NOT IN USE
@@ -100,15 +102,18 @@ MA_Query_Expansion_MLT26/
 │   ├── enriched/                                # enriched_query JSONL for keyword-pipeline teacher training (output of 09_*)
 │   ├── pseudodocs/                              # LLM-generated pseudo-documents (output of 17_*)
 │   └── enriched_pseudodoc/                      # enriched_query JSONL for pseudo-doc-pipeline teacher training (output of 20_*)
-├── annotation/                                  # Human annotation templates, completed scores, and results (git-tracked)
-│   ├── translation_quality/                     # DA annotation for SK translation systems
-│   ├── keyword_quality/                         # 3-annotator study for keyword quality (scripts 07/08)
+├── annotation/                                  # Human annotation templates, completed scores, and results (git-tracked) - PUSHED TO GITHUB
+│   ├── translation_quality/                     # 3 human annotators, DA annotation for SK translation systems
+│   ├── keyword_quality/                         # 2 human annotators + 1 LLM judge for keyword quality (scripts 07/08)
 │   └── pseudodoc_quality/                       # Single-annotator self-review for pseudo-doc quality (scripts 18/19)
-├── models/                                      # Frozen teachers + student variants, both pipelines (gitignored; pushed to HF)
-├── cache/                                       # Cached teacher query/passage embeddings, both pipelines (gitignored; *.pt)
-├── indexes/                                     # FAISS indexes, one per language per pipeline (gitignored; pushed to HF)
-├── logs/                                        # Run logs, git-tracked (not DVC, not HF)
-├── PROJECT_PIPELINE.md                          # Full technical specification and pipeline design
+├── models/                                      # Frozen teachers + student variants, both pipelines - gitignored; PUSHED TO HF
+├── cache/                                       # Cached teacher query/passage embeddings, both pipelines - gitignored; PUSHED TO HF
+├── indexes/                                     # FAISS indexes, one per language per pipeline - gitignored; PUSHED TO HF
+├── results/                                     # PUSHED TO GITHUB
+│   ├── dev/                                     # ablation_results.json + ablation_report.md -- all 9 configs, both pipelines
+│   └── test/                                    # (not yet created) final test-set results, script 25, run once
+├── logs/                                        # Run logs, git-tracked (not DVC, not HF) - PUSHED TO GITHUB
+├── PROJECT_PIPELINE.md                          # Full technical specification and pipeline design in very detail
 ├── requirements.txt
 └── pyrightconfig.json
 ```
@@ -138,14 +143,14 @@ MA_Query_Expansion_MLT26/
 | **Extension — pseudo-document pipeline (§15):** | | |
 | Pseudo-document generation | `17_generate_pseudodocs.py` | Done |
 | Pseudo-doc quality annotation templates | `18_prepare_pseudodocs_for_annotation.py` | Done |
-| Pseudo-doc quality scoring/analysis | `19_pseudodoc_quality_analysis.py` | Written — awaiting completed annotation |
+| Pseudo-doc quality scoring/analysis | `19_pseudodoc_quality_analysis.py` | Done — 36/60 inspected pseudo-documents flagged, resource-level gradient EN<DE<SK |
 | Enriched input construction (pseudo-doc pipeline) | `20_build_enriched_pseudodoc_dataset.py` | Done |
 | Teacher training, Phase 1 (pseudo-doc pipeline) | `21_train_teacher_pseudodoc.py` | Done |
 | Teacher embedding cache (pseudo-doc pipeline) | `22_cache_embeddings_pseudodoc.py` | Done |
-| Student distillation, 4 variants, Phase 2 (pseudo-doc pipeline) | `23_train_student_pseudodoc.py` | In progress |
-| FAISS indexing (pseudo-doc pipeline) | — | Not started |
-| Dev-set ablation extended to both pipelines | — (edits to `16_evaluate_dev.py`) | Not started |
-| Final test-set evaluation, both pipelines, run once | — | Not started |
+| Student distillation, 4 variants, Phase 2 (pseudo-doc pipeline) | `23_train_student_pseudodoc.py` | Done |
+| FAISS indexing (pseudo-doc pipeline) | `24_build_faiss_index_pseudodoc.py` | Done |
+| Dev-set ablation extended to both pipelines | `16_evaluate_dev.py` (edited) | Done — all 9 configs in `results/dev/ablation_results.json` |
+| Final test-set evaluation, both pipelines, run once | `25_evaluate_test.py` | Written — not yet run (`results/test/` does not exist; requires `--confirm`) |
 
 ---
 
@@ -183,11 +188,11 @@ Key packages: `torch`, `transformers`, `sentence-transformers`, `datasets`, `fai
 
 - **DVC** — data versioning for the `data/` folder only (content tracked via `.dvc` files in git; actual data stored outside the repo). `annotation/` and `logs/` are plain git-tracked, not DVC.
 - **Hugging Face Hub** (`kammartina/MA_Query_Expansion_MLT26` dataset repo) — hosts large binary artifacts that don't fit git: `models/` checkpoints and `indexes/` FAISS files.
-- **CodeCarbon** — being explored to track and report the estimated carbon emissions of training runs.
+- **CodeCarbon** — tracks estimated carbon emissions (`logs/emissions.csv`), but only in the early data-prep/generation scripts (01, 02, 03, 06); dropped from script 09 onward, including all teacher/student training and evaluation scripts.
 
 ---
 
 ## Reference
 
-> Pimpalkhute et al. (2024). **SoftQE: Learned Representations of Queries Expanded by LLMs.**
-> *arXiv preprint.* — The foundational paper this thesis extends to multilingual settings.
+> Pimpalkhute, V., Heyer, J., Yin, X., Gupta, S. (2024). **SoftQE: Learned Representations of Queries Expanded by LLMs.**
+> In: Goharian, N. et al. (eds) *Advances in Information Retrieval, ECIR 2024.* LNCS, vol 14611, pp. 68–77. Springer. https://doi.org/10.1007/978-3-031-56066-8_8 — The foundational paper this thesis extends to multilingual settings.
