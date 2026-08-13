@@ -24,7 +24,10 @@ Method:
      corrected jointly via Benjamini-Hochberg FDR; q (not raw p) is the
      significance verdict.
 
-Expected input files (annotation/keyword_quality/completed/):
+Input (annotation/keyword_quality/completed/), 2 human annotators only --
+the llm_judge_*.csv files present in the same directory are deliberately
+NOT read here (discover_models' glob pattern is annotator?_..., a single
+wildcard character that only matches "annotator1"/"annotator2"):
     annotator{1,2}_{en,de,sk}_{model}.csv
 Each file must have columns:
     query_id, semantic_relevance, expansion_quality, linguistic_appropriateness
@@ -34,6 +37,7 @@ Output:
 
 Usage:
     python scripts/08_keyword_quality_analysis.py
+    (no CLI arguments implemented)
 """
 
 import glob

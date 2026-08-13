@@ -1,6 +1,11 @@
 
 """
-Generate topic keywords for mMARCO training queries using an instruction-tuned LLM.
+Generate topic keywords for mMARCO training queries using an LLM.
+
+Nearly all registered models are instruction-tuned, but one, eurollm-9b-base,
+is a non-instruct base model with no chat template -- it is routed through a
+different prompt path (build_prompt falls back to a plain completion ending
+in "Keywords:" for it, via _BASE_MODELS) rather than a system/user chat prompt.
 
 Keywords are generated in the same language as the query (EN→EN, DE→DE, SK→SK).
 Each unique training query gets a list of 5–10 keywords that a relevant document
@@ -20,14 +25,17 @@ and skipped.  The output file is written line-by-line so an interrupted run lose
 at most one batch.
 
 Usage:
-    python scripts/06_generate_keywords.py --lang en --model mistral-7b
-    python scripts/06_generate_keywords.py --lang de --model eurollm-9b-instruct --device cuda
-    python scripts/06_generate_keywords.py --lang sk --model mistral-7b --max-queries 100
-    python scripts/06_generate_keywords.py --lang en --model eurollm-9b-base --max-queries 100
-    python scripts/06_generate_keywords.py --lang en --model qwen3-30b-a3b --max-queries 100
-    python scripts/06_generate_keywords.py --lang en --model qwen3-8b --max-queries 100
-    python scripts/06_generate_keywords.py --lang en --model qwen3.6-35b-a3b-fp8 --max-queries 100
-    python scripts/06_generate_keywords.py --lang en --model eurollm-9b-instruct-2512 --max-queries 100
+    python scripts/06_generate_keywords.py --lang en --model eurollm-9b-instruct-2512
+    python scripts/06_generate_keywords.py --lang de --model qwen3-14b --max-queries 100   # smoke test
+    python scripts/06_generate_keywords.py --lang sk --model qwen3-14b-sk --device cpu
+
+    All implemented arguments:
+        --lang           en|de|sk                          required
+        --model          see MODELS registry / --help       required
+        --device         cpu|cuda                           default: cuda
+        --batch-size     N                                  default: 8
+        --max-queries    N                                  smoke-test: process at most N queries
+        --hf-push-every  N                                  push to HF every N generated queries, 0 to disable (default: 1000)
 """
 
 import argparse
@@ -301,9 +309,10 @@ def generate_batch(
 def main():
     parser = argparse.ArgumentParser(
         description=(
-            "Generate topic keywords for mMARCO training queries using an "
-            "instruction-tuned LLM.  Keywords are produced in the same language "
-            "as each query and stored as a JSONL keyword map."
+            "Generate topic keywords for mMARCO training queries using an LLM "
+            "(instruction-tuned for nearly all registered models; eurollm-9b-base "
+            "is a non-instruct exception, see module docstring).  Keywords are "
+            "produced in the same language as each query and stored as a JSONL keyword map."
         )
     )
     parser.add_argument(

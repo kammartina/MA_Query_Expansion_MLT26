@@ -13,7 +13,12 @@ For each language, selects the first 100 query_ids that have non-empty
 keywords in ALL models for that language, so annotators compare the same
 queries across models.
 
-Each CSV contains 100 rows with empty score columns for annotators to fill:
+Input:
+    data/keywords/keywords_{lang}_{model}.jsonl   (one per language x model found)
+
+Each CSV contains up to 100 rows (fewer if fewer than 100 query_ids have
+valid keywords in every model for that language -- a [WARN] is printed in
+that case) with empty score columns for annotators to fill:
     semantic_relevance, expansion_quality, linguistic_appropriateness
 
 Output files (annotation/keyword_quality/templates/):
@@ -21,6 +26,7 @@ Output files (annotation/keyword_quality/templates/):
 
 Usage:
     python scripts/07_prepare_keywords_for_annotation.py
+    (no CLI arguments implemented)
 """
 
 import csv
