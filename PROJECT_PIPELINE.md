@@ -80,7 +80,7 @@ MA_Query_Expansion_MLT26/
 │   ├── 06_generate_keywords.py                  # Generate per-query topic keywords via LLM -- candidates EuroLLM-9B-Instruct(-2512), Qwen3-8B/14B, Qwen3.6-35B-A3B-FP8; EuroLLM-9B-Instruct-2512 selected (keyword pipeline)
 │   ├── 07_prepare_keywords_for_annotation.py    # Build annotation templates for keyword quality
 │   ├── 08_keyword_quality_analysis.py           # Score/analyze completed keyword-quality annotations
-│   ├── 09_build_enriched_dataset.py             # enriched_query = raw query + [SEP] + keywords (§6.3)
+│   ├── 09_build_enriched_dataset.py             # enriched_query = raw query + [SEP] + keywords (§6.2)
 │   ├── 10_train_teacher.py                      # Phase 1: fine-tune teacher on keyword-enriched queries (keyword pipeline)
 │   ├── 11_cache_embeddings.py                   # Cache frozen teacher query/passage embeddings (keyword pipeline)
 │   ├── 12_train_student.py                      # Phase 2: distill student, 4 variants (keyword pipeline)
@@ -100,7 +100,7 @@ MA_Query_Expansion_MLT26/
 │   └── utils/
 │       └── data_utils.py                        # Shared loaders and JSONL writers
 ├── data/                                        # Content DVC-tracked (*.dvc files in git; data itself is not); all data pushed to HF
-│   ├── raw/                                     # Original downloaded mMARCO TSVs
+│   ├── raw/                                     # Original downloaded mMARCO  from HF
 │   ├── subsampled/                              # Main subsample: filtered TSVs + Slovak translations - IN USE
 │   ├── subsampled_100K/                         # Larger pilot subsample (100K training rows) - NOT IN USE
 │   ├── processed/                               # train/dev/test JSONL per language -- shared by both pipelines
@@ -139,20 +139,25 @@ MA_Query_Expansion_MLT26/
 
 ## 3. Environment and Dependencies
 
+Python 3.10, managed with a local `pip`-based virtualenv (`.venv`). Install with:
+
 ```bash
-# Python 3.10+
-pip install torch torchvision
-pip install sentence-transformers>=3.0.0
-pip install transformers>=4.40.0
-pip install datasets
-pip install faiss-gpu   # or faiss-cpu if no GPU
-pip install numpy pandas
-pip install tqdm
-pip install scipy       # for statistical significance testing
-pip install evaluate    # Hugging Face evaluate library
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-**Hardware:** ...
+`requirements.txt` is the single source of truth for exact/minimum versions (pinned where reproducibility matters, e.g. `torch==2.6.0+cu126`, `faiss-cpu==1.9.0`). It also covers dependencies beyond core ML/retrieval: `dvc`, `codecarbon`, and tokenizer support for the translation and keyword-generation LLMs (`sentencepiece`, `sacremoses`, `protobuf`).
+
+- **`dvc`** — the project started out versioning all of `data/` with DVC. But this only stuck for the earlier stages and pushing into Hugging Face is in place for all the data, models, or bigger files, such as cache.
+- **`codecarbon`** — used to track training-run energy/CO₂eq (`logs/emissions.csv`), but only wired into the early scripts (01, 02, 03, 06); it was dropped from script 09 onward.
+
+**Hardware:**
+- CPU: AMD EPYC 7282, 16-core (64 logical CPUs reported)
+- GPU: 3× NVIDIA A100 80GB PCIe (shared university server; each job pinned to a single GPU via `CUDA_VISIBLE_DEVICES`)
+- RAM: ~252 GB
+- OS: Linux 6.8.0 (Ubuntu-based)
+- Location: Austria (Vienna)
 
 **Base model:** `Alibaba-NLP/gte-multilingual-base`
 - Backbone: encoder-only transformer (GTE architecture)
@@ -160,7 +165,7 @@ pip install evaluate    # Hugging Face evaluate library
 - Max sequence length: 8192 tokens
 - Pooling: CLS token pooling with final L2 normalisation
 - Parameters: ~305M
-- Languages: 70+, including EN, DE, SK
+- Languages: 75, including EN, DE, SK
 - Usable via `sentence-transformers` (`trust_remote_code=True`, requires `sentence-transformers>=3.0.0`)
 
 ---
@@ -192,11 +197,10 @@ No official Slovak mMARCO exists. Translate the English queries and passages.
 4. MADLAD-400, 7B (`google/madlad400-7b-mt`)
 
 **What to translate:**
-- All training queries (~45.9K unique queries from the 50,000-triple subsample)
-- The dev queries (~6,980)
-- The test queries (~6,980)
+- All training queries (45,887 unique queries from the 50,000-triple subsample)
+- The dev queries (6,969) — mMARCO has no public test-set qrels, so this is the full pre-split dev set; it is later divided into dev (3,484) and test (3,485) by `scripts/13_split_dev_test.py` (§11.1), after translation, not before
 - All passages referenced by translated queries (positive + hard negatives)
-- The 100K distractor passages (needed to maintain realistic retrieval difficulty)
+- The 100,000 distractor passages (needed to maintain realistic retrieval difficulty)
 
 **Important:** Preserve the original `query_id` and `passage_id` mappings throughout translation so that relevance labels remain valid.
 
@@ -206,7 +210,7 @@ Hard negatives are the pre-mined `(query_id, positive_id, negative_id)` triples 
 
 ### 4.4 Output Format
 
-Each processed file is a JSONL file where each line is:
+Each processed file is a JSONL file where each line is one (query, positive, negative) triple:
 
 ```json
 {
@@ -218,11 +222,14 @@ Each processed file is a JSONL file where each line is:
     "text": "International students in Germany may work up to 120 full days..."
   },
   "negative_passages": [
-    {"id": "1111111", "text": "..."},
-    {"id": "2222222", "text": "..."}
+    {"id": "1111111", "text": "..."}
   ]
 }
 ```
+
+`negative_passages` holds **exactly one** entry in `train_{lang}.jsonl` (one negative per mined triple), and is an **empty array `[]`** in `dev_{lang}.jsonl` / `test_{lang}.jsonl` (no negatives are mined for evaluation splits — see `scripts/utils/data_utils.py`, `build_train_jsonl` / `build_dev_jsonl`).
+
+Because a query can be mined into more than one triple, the same `query_id` can appear on **multiple separate lines** in `train_{lang}.jsonl`, each with its own single positive/negative pair — it is not merged into one record with multiple negatives. This is why the training subsample has 50,000 rows but only 45,887 unique queries (§4.2).
 
 ---
 
@@ -236,119 +243,164 @@ For every training query in EN, DE, and SK, prompt a multilingual LLM to generat
 
 Keywords are always generated **in the same language as the query**.
 
+Implemented as a system+user chat-template prompt (`scripts/06_generate_keywords.py`), not a single flat string. For base (non-instruct) models with no chat template, the system prompt is merged into a plain completion-style prompt ending in `"Keywords:"` to prime the continuation; models without system-role support get the system prompt merged into the user turn instead.
+
 ```python
-PROMPT_TEMPLATE = """Given the user query: '{query}'
-List 5-10 key technical terms, concepts, and synonyms that a highly relevant answer document would contain.
-Output only the keywords, separated by commas. Do not explain."""
+SYSTEM_PROMPT = (
+    "You are a search assistant specialised in information retrieval. "
+    "Your responses consist solely of comma-separated keyword lists — "
+    "no explanations, no numbering, no extra text."
+)
 
-# Example EN query:
-# "How can I legally work in Germany as a student?"
-# Expected output: "student visa, residence permit, Aufenthaltstitel, work permit, employment authorization, part-time work, 120-day rule, international student, Werkstudent"
+USER_TEMPLATE = (
+    "Generate between 5 and 10 keywords (no more than 10, no fewer than 5) that a highly relevant document would contain for the following search query. "
+    "Include synonyms and key phrases. "
+    "Do NOT repeat the keywords. "
+    "Output the keywords in {language} ONLY. "
+    "Output ONLY the keywords separated by commas.\n\n"
+    "Query: {query}"
+)
 
-# Example DE query:
-# "Wie kann ich als Student legal in Deutschland arbeiten?"
-# Expected output: "Studentenvisum, Aufenthaltserlaubnis, Arbeitserlaubnis, Werkstudent, Teilzeit, 120-Tage-Regelung, internationale Studierende"
+# Real EN output (query_id 1052334, EuroLLM-9B-Instruct-2512):
+# Query: "who sold the louisiana territory to the united states?"
+# Keywords: ["napoleon bonaparte", "french government", "louisiana purchase", "united states government",
+#            "american revolution", "territorial expansion", "colonial history", "new orleans",
+#            "mississippi river", "treaty of paris"]
+
+# Real DE output (same query_id, translated query):
+# Query: "wer hat das gebiet von louisiana an die vereinigten staaten verkauft?"
+# Keywords: ["louisiana", "louisiana-kauf", "napoleon bonaparte", "vereinigte staaten", "frankreich",
+#            "1803", "louisiana purchase", "territorium", "kaufvertrag"]
 ```
+
+Note for §5.4 below: the persisted `keywords` field is a JSON array of strings (as shown above), not a single comma-separated string.
 
 ### 5.3 LLM Selection
 
-The specific LLM is chosen at the start of practical work based on:
-- Demonstrated multilingual capability across EN, DE, SK
-- Practical availability (open-source preferred to avoid API costs at scale)
-- Output consistency for keyword-list format
+The final model was chosen empirically, via the 2-human-annotator + 1-LLM-judge quality study (§5.5). Candidates actually generated and scored, all open-weight and run locally on the university GPU server (§3) to avoid per-call API costs at the 45,887-query training scale:
+- `eurollm-9b-instruct` (`utter-project/EuroLLM-9B-Instruct`)
+- `eurollm-9b-instruct-2512` (`utter-project/EuroLLM-9B-Instruct-2512`, revamped post-training) — **selected**
+- `qwen3-8b`, `qwen3-14b` (`Qwen/Qwen3-8B`, `Qwen/Qwen3-14B`)
+- `qwen3-14b-sk` (`slovak-nlp/Qwen3-14B-sk`) and `qwen3.6-35b-a3b-fp8` — smaller side probes (SK-only and EN-only respectively), not run across all three languages
 
-Candidate models from the literature (Zhang et al., 2024; Chen et al., 2024):
-- Mistral-7B-Instruct (strong multilingual, open-source)
-- Any instruction-tuned model with verified SK capability
+Four things were weighed when picking the model. Each one was actually checked against evidence, not just assumed:
 
-**Important:** Run the keyword generation **once** and store results. This is a one-time offline operation.
+1. **How good are the keywords in all three languages?** Every candidate's keyword lists were scored by two human annotators and an LLM judge on a 1–5 scale (§5.5), then averaged into one "composite" score per model. Higher is better:
+
+   | Model | Composite score (1–5) |
+   |---|---|
+   | eurollm-9b-instruct-2512 | 4.222 |
+   | qwen3-14b | 4.061 |
+   | eurollm-9b-instruct | 3.992 |
+   | qwen3-8b | 3.611 |
+
+   `eurollm-9b-instruct-2512` scored highest, and a statistical test confirmed the gap to the next-best models (`qwen3-14b`, `qwen3-8b`) is real and not just noise.
+
+2. **Does it help that EuroLLM was built specifically for European languages?** This was tested directly, and the first result was the opposite of what you'd expect: the original `eurollm-9b-instruct` actually scored *worse* than the general-purpose `qwen3-14b` on English and German. Digging into the actual generated keywords explained why (full writeup in `annotation/keyword_quality/results/eurollm_vs_qwen3_14b_explanation.txt`): it wasn't that EuroLLM misunderstood the queries — it correctly identified the right topics just as often as Qwen did. The problem was how it was being told to generate text. To stop the model from repeating itself, the generation settings forbid repeating any 3-word sequence. Instead of stopping cleanly, EuroLLM sometimes kept mutating the same word into broken variants to avoid repetition — for example, generating "stretchmarkencreased" and "stretchmarketeraphy" instead of real synonyms, or turning "hawaii" into meaningless fragments like "hawi", "hawe", "hawie". This is a generation-settings problem, not a sign that the European-focused model actually understands European languages worse. Once a newer version of the model (`eurollm-9b-instruct-2512`, with improved training) was tested, this problem mostly went away, and it beat every other model overall — so being European-focused did end up paying off, just not with the original checkpoint.
+
+3. **Instruction-tuned model vs. a plain base model?** An "instruction-tuned" model (like all the ones actually used here) has been specifically trained to follow commands such as "output only 5 to 10 comma-separated keywords." A "base" model has no such training — it only continues text naturally and won't reliably follow instructions.
+
+4. **Does the model reliably produce well-formed keyword lists, or does it sometimes break?** This was measured with an automatic check: scanning the generated keywords for suspiciously long, single "words" with no space or hyphen in them — a simple way to catch exactly the kind of broken, fused-together output described in point 2 above. That check found broken output in roughly 70% of German rows and 13% of English rows generated by the original `eurollm-9b-instruct`, compared to a much lower rate for `qwen3-14b`. This is the same problem described above, and it's specifically what the newer `eurollm-9b-instruct-2512` checkpoint fixed — its scores for grammatical correctness and richness of the keyword list were significantly higher than the original `eurollm-9b-instruct`'s.
+
+**Model selected: `utter-project/EuroLLM-9B-Instruct-2512`** — it scored highest overall across all three languages, and that lead over every other tested model was statistically significant.
+
+**Important:** Run the final keyword generation **once** and store results. This is a one-time offline operation.
 
 ### 5.4 Output Format
 
 ```json
 {
-  "query_id": "123456",
-  "query": "How can I legally work in Germany as a student?",
+  "query_id": "1052334",
+  "query": "who sold the louisiana territory to the united states?",
   "language": "en",
-  "keywords": "student visa, residence permit, work permit, employment authorization, part-time work, Werkstudent, international student, 120-day rule"
+  "keywords": ["napoleon bonaparte", "french government", "louisiana purchase", "united states government",
+               "american revolution", "territorial expansion", "colonial history", "new orleans",
+               "mississippi river", "treaty of paris"]
 }
 ```
 
-Store as `data/keywords/keywords_{lang}.jsonl`.
+`keywords` is a JSON array of strings, not a comma-separated string. Stored as `data/keywords/keywords_{lang}_{model}.jsonl` — one file per language *and* candidate model (§5.3), e.g. `keywords_en_eurollm-9b-instruct-2512.jsonl`.
 
-### 5.5 Quality Inspection (REQUIRED before training)
+### 5.5 Quality Inspection (REQUIRED before full keywords generatino run)
 
-Before any training begins, conduct a manual quality inspection of a random sample of ~100–200 keyword lists per language.
+Before any full keywords generation begins, conduct a manual quality inspection of first **100 keyword lists per language, per candidate model**.
 
-**Inspect for:**
-- Semantic relevance: do the keywords reflect the conceptual domain of the query?
-- Expansion quality: do they go beyond simple paraphrase of the query, covering synonyms and related technical terms?
-- Linguistic appropriateness: are they grammatically appropriate in the target language?
+Scored by **2 human annotators** (`annotator1`, `annotator2`) plus **1 LLM judge** as a third rater, each independently scoring every keyword list on the three dimensions defined precisely in `annotation/keyword_quality/dimensions.txt` (1–5 scale each):
 
-Rather than a notebook, quality inspection runs through the human annotation pipeline in `annotation/keyword_quality/`:
-- `scripts/07_prepare_keywords_for_annotation.py` builds per-language, per-model annotation CSVs into `annotation/keyword_quality/templates/`.
-- Annotators score each keyword list on the three dimensions above and return completed CSVs to `annotation/keyword_quality/completed/`.
-- `scripts/08_keyword_quality_analysis.py` reads the completed CSVs, computes mean scores per candidate LLM across the three dimensions, measures inter-annotator agreement (Krippendorff's α), and tests significance between models with the Wilcoxon signed-rank test.
-- Decision: proceed with training or adjust prompt / LLM based on these results.
+- **Dimension 1 — Semantic Relevance:** "Do the keywords relate to the actual topic of this query?"
+- **Dimension 2 — Expansion Quality:** "Do the keywords go beyond simply paraphrasing the query — adding specificity (related concepts, technical terms, subdomains) and coverage (synonyms, variant terms, multiple angles)?"
+- **Dimension 3 — Linguistic Appropriateness:** "Are the keywords grammatically and lexically natural in the target language (EN / DE / SK)?"
+
+Each dimension has its own 1–5 scoring rubric with a written anchor description at every point (e.g. for Semantic Relevance, 1 = "entirely off-topic or generic filler", 5 = "every keyword precisely targets the query's domain") — see `dimensions.txt` for the full anchor text of all three.
+
+This inspection follows a concrete three-step pipeline, not an ad-hoc read-through:
+1. **Build the spreadsheets.** `scripts/07_prepare_keywords_for_annotation.py` creates one spreadsheet (CSV) per language and per candidate model — each containing the same 100 queries (§5.5 above) with empty columns for the three scores — and saves them to `annotation/keyword_quality/templates/`.
+2. **Score them.** The 2 human annotators and the LLM judge each independently fill in a score (1–5) for every query on every spreadsheet, and the completed files are saved to `annotation/keyword_quality/completed/`.
+3. **Analyse the results.** `scripts/08_keyword_quality_analysis.py` reads all the completed spreadsheets and does three things:
+   - Averages each model's scores across the three dimensions into one overall "composite" quality number per model (the table in §5.3).
+   - Checks how consistently the two *human* annotators agreed with each other, using a standard reliability statistic (Krippendorff's α) — a high value means the scores reflect a real, shared judgement rather than one annotator's personal taste.
+   - Runs a statistical test (Wilcoxon signed-rank) to check whether one model's scores are genuinely better than another's, rather than the difference being down to chance. Because many models are compared against each other at once, the test's results are adjusted ("FDR-corrected") so that running lots of comparisons doesn't make a difference look significant when it isn't.
+
+The decision of which model to use for the full-scale keyword generation run is based directly on these results — see §5.3 for the outcome.
+
+### 5.6 Full-Scale Generation Run
+
+Once `eurollm-9b-instruct-2512` was selected (§5.3), it was run once over the **entire training set** — using the same `scripts/06_generate_keywords.py`, one run per language.
+
+- **45,887 training queries × 3 languages = 137,661 keyword lists**, one output file per language: `data/keywords/keywords_{en,de,sk}_eurollm-9b-instruct-2512.jsonl`, matching §5.4's format.
+- Only the training queries are covered — dev/test queries are never enriched with keywords, since keywords are only used to build the teacher's training input (§6); at inference and evaluation the model only ever sees the raw query.
+- Logged to `logs/keywords_full_gen_{en,de,sk}_eurollm-9b-instruct-2512.log`.
+- Pushed to the Hugging Face dataset repo (`kammartina/MA_Query_Expansion_MLT26`) incrementally as it ran, not just at the end.
 
 ---
 
 ## 6. Step 3 — Enriched Input Construction
 
-### 6.1 Enriched Query Format
+### 6.1 Enriched Query Format and Sequence Length Check
 
-Combine each raw query with its keyword string using the model's separator token:
-
-```python
-SEP_TOKEN = "</s>"  # gte-multilingual-base tokenizer separator token
-
-def build_enriched_query(query: str, keywords: str) -> str:
-    return f"{query} {SEP_TOKEN} {keywords}"
-```
-
-**Example:**
-- Raw query: `"How can I legally work in Germany as a student?"`
-- Keywords: `"student visa, residence permit, work permit, Werkstudent"`
-- Enriched: `"How can I legally work in Germany as a student? </s> student visa, residence permit, work permit, Werkstudent"`
-
-### 6.2 Sequence Length Check
-
-The base model has an **8192-token maximum**, so a raw query plus 5–10 keywords is very unlikely to require truncation. The check is retained as a safety net rather than a binding constraint.
+Combine each raw query with its keyword list using the model's separator token. `keywords` is a `list[str]` (§5.4), joined into the enriched string at this step — not pre-joined beforehand. The base model has an **8192-token maximum**, so a raw query plus 5–10 keywords is very unlikely to require truncation — but the same function also enforces this length safety net inline (trimming keywords, never the query, until it fits), rather than as a separate step, and reports whether trimming was needed via its second return value:
 
 ```python
-from transformers import AutoTokenizer
+SEP_TOKEN  = "</s>"   # gte-multilingual-base tokenizer separator token
+MAX_LENGTH = 8192      # base model's max sequence length
 
-tokenizer = AutoTokenizer.from_pretrained("Alibaba-NLP/gte-multilingual-base", trust_remote_code=True)
+def build_enriched_query(query: str, keywords: list[str], tokenizer) -> tuple[str, bool]:
+    """Join query + SEP + keywords; trim keywords (never the query) if over MAX_LENGTH.
 
-def check_and_truncate(query, keywords, max_length=8192):
-    enriched = build_enriched_query(query, keywords)
-    tokens = tokenizer(enriched, truncation=False)
-    if len(tokens["input_ids"]) > max_length:
-        # Truncate keywords, never the query
-        # Strategy: reduce keyword list until it fits
-        kw_list = keywords.split(", ")
-        while len(kw_list) > 1:
-            kw_list.pop()
-            enriched = build_enriched_query(query, ", ".join(kw_list))
-            tokens = tokenizer(enriched, truncation=False)
-            if len(tokens["input_ids"]) <= max_length:
-                break
-    return enriched
+    Returns (enriched_query, was_trimmed).
+    """
+    kw_list = list(keywords)
+    enriched = f"{query} {SEP_TOKEN} {', '.join(kw_list)}"
+    n_tokens = len(tokenizer(enriched, truncation=False)["input_ids"])
+    if n_tokens <= MAX_LENGTH:
+        return enriched, False
+
+    while len(kw_list) > 1:
+        kw_list.pop()
+        enriched = f"{query} {SEP_TOKEN} {', '.join(kw_list)}"
+        n_tokens = len(tokenizer(enriched, truncation=False)["input_ids"])
+        if n_tokens <= MAX_LENGTH:
+            break
+    return enriched, True
 ```
 
-Document: what percentage of enriched queries required truncation and how many keywords were removed on average (expected to be near zero given the 8192-token limit).
+**Real example** (query_id 1052334, EN, `eurollm-9b-instruct-2512` keywords — same query used throughout §5):
+- Raw query: `"who sold the louisiana territory to the united states?"`
+- Keywords: `["napoleon bonaparte", "french government", "louisiana purchase", "united states government", "american revolution", "territorial expansion", "colonial history", "new orleans", "mississippi river", "treaty of paris"]`
+- Enriched: `"who sold the louisiana territory to the united states? </s> napoleon bonaparte, french government, louisiana purchase, united states government, american revolution, territorial expansion, colonial history, new orleans, mississippi river, treaty of paris"`
 
-### 6.3 Persisted Output and the Teacher / Student File Split
 
-Implemented by `scripts/09_build_enriched_dataset.py`. Rather than building the enriched query on-the-fly at training time, this step reads `data/processed/train_{lang}.jsonl` and `data/keywords/keywords_{lang}_{model}.jsonl`, joins them by `query_id`, applies §6.1–6.2, and writes the result once to `data/enriched/train_enriched_{lang}.jsonl`:
+### 6.2 Persisted Output and the Teacher / Student File Split
+
+Implemented by `scripts/09_build_enriched_dataset.py`. Rather than building the enriched query on-the-fly at training time, this step reads `data/processed/train_{lang}.jsonl` and `data/keywords/keywords_{lang}_{model}.jsonl`, joins them by `query_id`, applies §6.1, and writes the result once to `data/enriched/train_enriched_{lang}.jsonl`:
 
 ```json
 {
-  "query_id": "123456",
-  "enriched_query": "How can I legally work in Germany as a student? </s> student visa, residence permit, work permit, Werkstudent",
+  "query_id": "1052334",
+  "enriched_query": "who sold the louisiana territory to the united states? </s> napoleon bonaparte, french government, louisiana purchase, united states government, american revolution, territorial expansion, colonial history, new orleans, mississippi river, treaty of paris",
   "language": "en",
-  "positive_passage": {"id": "7654321", "text": "..."},
-  "negative_passages": [{"id": "1111111", "text": "..."}]
+  "positive_passage": {"id": "4507390", "text": "Q: Napoleon sold the Louisiana Territory to the United States because he A. was forced to sell the land after losing a war to the United States. B. felt that the United States would be the best. country to manage the land. C. didn't see any value in the Louisiana Territory."},
+  "negative_passages": [{"id": "990618", "text": "How many people with the first name Velma have been born in the United States? From 1880 to 2015, the Social Security Administration has recorded 87,037 babies born with the first name Velma in the United States."}]
 }
 ```
 
@@ -371,40 +423,44 @@ The base model is fine-tuned on enriched queries to create a teacher encoder tha
 
 ### 7.2 Training objective
 
-**MultipleNegativesRankingLoss** (InfoNCE / in-batch negatives contrastive loss):
+**MultipleNegativesRankingLoss** (InfoNCE / in-batch negatives contrastive loss), trained on explicit (anchor, positive, negative) triples — every row supplies exactly one hard negative (§4.4):
 
-For a batch of (enriched_query, positive_passage) pairs:
-- Each enriched query must be close to its positive passage
-- Each enriched query must be far from all other passages in the batch (which serve as in-batch negatives)
-- Hard negatives from mMARCO are mixed in as additional negatives
+For each (enriched_query, positive_passage, negative_passage) triple in a batch:
+- The enriched query must be close to its positive passage
+- The enriched query must be far from its explicit hard negative, **and** from every other passage in the batch (in-batch negatives)
+
+Implemented with the `sentence-transformers` 5.x `Trainer` API (`scripts/10_train_teacher.py`):
 
 ```python
-from sentence_transformers import SentenceTransformer, InputExample
-from sentence_transformers.losses import MultipleNegativesRankingLoss
-from torch.utils.data import DataLoader
+from datasets import Dataset
+from sentence_transformers import SentenceTransformer, SentenceTransformerTrainer, SentenceTransformerTrainingArguments
+from sentence_transformers.sentence_transformer import losses
 
 model = SentenceTransformer("Alibaba-NLP/gte-multilingual-base", trust_remote_code=True)
 
-# train_data = rows loaded from data/enriched/train_enriched_{en,de,sk}.jsonl (§6.3)
-train_examples = []
-for item in train_data:  # mixed EN + DE + SK
-    enriched_q = item["enriched_query"]  # precomputed by scripts/09_build_enriched_dataset.py
-    pos_passage = item["positive_passage"]["text"]
-    # Optionally include hard negatives explicitly
-    train_examples.append(InputExample(texts=[enriched_q, pos_passage]))
+# Load all 3 languages' enriched training data (§6.2) into one shuffled dataset of
+# {anchor: enriched_query, positive: ..., negative: negative_passages[0]} triples
+records = []
+for lang in ["en", "de", "sk"]:
+    for row in load_jsonl(f"data/enriched/train_enriched_{lang}.jsonl"):
+        records.append({
+            "anchor":   row["enriched_query"],
+            "positive": row["positive_passage"]["text"],
+            "negative": row["negative_passages"][0]["text"],
+        })
+train_dataset = Dataset.from_list(records).shuffle(seed=42)
 
-train_dataloader = DataLoader(train_examples, shuffle=True, batch_size=64)
-train_loss = MultipleNegativesRankingLoss(model)
+train_loss = losses.MultipleNegativesRankingLoss(model)
 
-model.fit(
-    train_objectives=[(train_dataloader, train_loss)],
-    epochs=5,
-    warmup_steps=int(0.1 * len(train_dataloader) * 5),
-    optimizer_params={"lr": 2e-5},
-    output_path="models/teacher/",
-    save_best_model=True,
-    show_progress_bar=True
+trainer = SentenceTransformerTrainer(
+    model=model,
+    args=SentenceTransformerTrainingArguments(output_dir="models/teacher/", ...),  # see §7.3
+    train_dataset=train_dataset,
+    eval_dataset=dev_dataset,   # see dev-loss caveat in §7.3
+    loss=train_loss,
 )
+trainer.train()
+model.save("models/teacher/")
 ```
 
 ### 7.3 Key hyperparameters
@@ -413,10 +469,14 @@ model.fit(
 |---|---|---|
 | Learning rate | 2e-5 | Standard for sentence transformer fine-tuning |
 | Batch size | 64 | Larger = more in-batch negatives = stronger signal |
-| Epochs | 3–5 | Monitor dev set performance |
-| Warmup steps | 10% of total steps | Linear warmup then constant |
-| Optimizer | AdamW | weight_decay=0.01 |
-| Scheduler | Linear warmup + cosine decay | |
+| Epochs | Up to 5 (ceiling), with early stopping | Trains for a max of 5 epochs, but stops early if dev loss doesn't improve for 2 consecutive epochs (`patience=2`); the best checkpoint by dev loss is kept (`load_best_model_at_end=True`) |
+| Warmup + scheduler | 10% warmup, then cosine decay | HF's `lr_scheduler_type="cosine"` (`warmup_ratio=0.1`) — does linear warmup then cosine decay automatically |
+| Optimizer | AdamW | `weight_decay=0.01` (Trainer default optimizer) |
+| Precision | bf16 mixed precision | `bf16=True` |
+
+**Dev-loss caveat:** keywords were only ever generated for *training* queries (§5.1) — there is no enriched dev set. Dev loss during training is computed on **plain, non-enriched** `(query, positive_passage)` pairs from `data/processed/dev_{lang}.jsonl`, using the same in-batch-negative loss. This is a sanity check against overfitting/collapse and what drives early stopping — it is **not** a faithful measure of enriched-query retrieval quality. Real MRR@10/nDCG@10 evaluation happens later (§11), once FAISS indexes exist.
+
+**Checkpointing:** each epoch's checkpoint is pushed to the Hugging Face dataset repo as soon as it's saved (not just the final model), so a mid-training interruption only loses progress since the last epoch.
 
 ### 7.4 Language mixing in batches
 
@@ -424,33 +484,37 @@ All three languages are mixed in each training batch. No language-specific batch
 
 ### 7.5 After training: cache embeddings
 
-After the teacher is trained and frozen, pre-compute and store two caches:
+After the teacher is trained and frozen, pre-compute and store two caches (`scripts/11_cache_embeddings.py`).
+
+**Critical: caches are keyed by `(language, id)`, not `id` alone.** Translation preserves the original mMARCO IDs (§4.2), so `query_id` and `passage_id` are **identical across EN/DE/SK** — confirmed empirically: all three languages share the exact same 45,887 query_ids and 94,842 passage_ids. Keying a cache by ID alone would silently collide across languages, with each language's embedding overwriting the previous one for the same ID — discarding 2 of every 3 languages' embeddings. Both caches are also deduplicated: each unique `(language, id)` is encoded once, not once per training row (`train_{lang}.jsonl` has 50,000 rows but only 45,887 unique query_ids per language, per §4.4).
 
 ```python
 teacher = SentenceTransformer("models/teacher/")
 teacher.eval()
 
-# Cache 1: enriched query embeddings (for all training queries)
-# These are the TARGETS that the student will learn to approximate
-# train_data here = data/enriched/train_enriched_{en,de,sk}.jsonl (§6.3)
+# Cache 1: enriched query embeddings — the TARGETS the student learns to approximate.
+# Collect one (language, query_id) -> enriched_query pair per language from
+# data/enriched/train_enriched_{en,de,sk}.jsonl (§6.2), deduplicated, then encode once.
 query_embeddings = {}
-for item in tqdm(train_data):
-    enriched_q = item["enriched_query"]
-    with torch.no_grad():
-        emb = teacher.encode(enriched_q, convert_to_tensor=True)
-    query_embeddings[item["query_id"]] = emb.cpu()
+for lang in ["en", "de", "sk"]:
+    for row in load_jsonl(f"data/enriched/train_enriched_{lang}.jsonl"):
+        query_embeddings.setdefault((lang, row["query_id"]), row["enriched_query"])
+query_embeddings = {key: teacher.encode(text, convert_to_tensor=True).cpu()
+                     for key, text in query_embeddings.items()}
+torch.save(query_embeddings, "cache/teacher_query_embeddings.pt")   # 45,887 x 3 = 137,661 entries
 
-torch.save(query_embeddings, "cache/teacher_query_embeddings.pt")
-
-# Cache 2: passage embeddings (for all training passages)
-# These are used as targets for the contrastive retrieval loss in Phase 2
+# Cache 2: passage embeddings — targets for the contrastive retrieval loss in Phase 2.
+# Same (language, passage_id) keying and deduplication, from positive + negative
+# passages in data/processed/train_{en,de,sk_madlad_7b}.jsonl.
 passage_embeddings = {}
-for passage in tqdm(all_passages):
-    with torch.no_grad():
-        emb = teacher.encode(passage["text"], convert_to_tensor=True)
-    passage_embeddings[passage["id"]] = emb.cpu()
-
-torch.save(passage_embeddings, "cache/teacher_passage_embeddings.pt")
+for lang, path in [("en", "train_en.jsonl"), ("de", "train_de.jsonl"), ("sk", "train_sk_madlad_7b.jsonl")]:
+    for row in load_jsonl(f"data/processed/{path}"):
+        passage_embeddings.setdefault((lang, row["positive_passage"]["id"]), row["positive_passage"]["text"])
+        for neg in row["negative_passages"]:
+            passage_embeddings.setdefault((lang, neg["id"]), neg["text"])
+passage_embeddings = {key: teacher.encode(text, convert_to_tensor=True).cpu()
+                       for key, text in passage_embeddings.items()}
+torch.save(passage_embeddings, "cache/teacher_passage_embeddings.pt")   # 94,842 x 3 = 284,526 entries
 ```
 
 **These caches are never updated.** They are computed once and reused across all Phase 2 experiments.
@@ -463,7 +527,7 @@ torch.save(passage_embeddings, "cache/teacher_passage_embeddings.pt")
 
 The student encoder is initialised from the Phase 1 teacher checkpoint. It is then trained to produce, from the **raw query alone**, an embedding that approximates the teacher's enriched-query embedding.
 
-Training data for this phase is `data/processed/train_{lang}.jsonl` (the plain `query` field) — **not** `data/enriched/`, per the file split in §6.3. `query_id` is used to look up the corresponding cached teacher embeddings.
+Training data for this phase is `data/processed/train_{lang}.jsonl` (the plain `query` field) — **not** `data/enriched/`, per the file split in §6.2. `query_id` is used to look up the corresponding cached teacher embeddings.
 
 **Passage encoder is FROZEN throughout Phase 2.** Only the query encoder weights are updated.
 
@@ -475,37 +539,38 @@ L_total = alpha * L_dist + (1 - alpha) * L_cont
 
 Where:
 - `L_dist` = MSE(teacher_enriched_query_embedding, student_raw_query_embedding)
-- `L_cont` = InfoNCE contrastive loss against cached passage embeddings
+- `L_cont` = InfoNCE contrastive loss against cached passage embeddings, using **in-batch negatives**: every other row's cached positive/negative passage in the batch also counts as a negative for each anchor, not just that row's own single explicit negative — a stronger signal than one-negative-per-row, mirroring Phase 1's approach (§7.2)
 - `alpha` = weighting hyperparameter, varies per variant
 
 ```python
 import torch
 import torch.nn.functional as F
 
-def distillation_loss(student_query_emb, teacher_query_emb):
-    """MSE between student raw-query embedding and teacher enriched-query embedding."""
-    return F.mse_loss(student_query_emb, teacher_query_emb)
+def contrastive_loss(student_embs, pos_embs, neg_embs, temperature=0.05):
+    """InfoNCE with in-batch negatives: every row's positive/negative also
+    serves as a negative for every OTHER row's anchor in the batch."""
+    student_n = F.normalize(student_embs, dim=-1)
+    candidates = torch.cat([pos_embs, neg_embs], dim=0)          # (2B, D)
+    candidates_n = F.normalize(candidates, dim=-1)
+    sims = student_n @ candidates_n.T / temperature              # (B, 2B)
+    labels = torch.arange(student_embs.size(0))                  # row i's positive is candidates[i]
+    return F.cross_entropy(sims, labels)
 
-def contrastive_loss(student_query_emb, pos_passage_emb, neg_passage_embs, temperature=0.05):
-    """InfoNCE loss. student_query_emb vs positive and negatives."""
-    pos_sim = F.cosine_similarity(student_query_emb.unsqueeze(0), pos_passage_emb.unsqueeze(0))
-    all_passage_embs = torch.cat([pos_passage_emb.unsqueeze(0), neg_passage_embs], dim=0)
-    all_sims = F.cosine_similarity(student_query_emb.unsqueeze(0).expand_as(all_passage_embs), all_passage_embs)
-    all_sims = all_sims / temperature
-    labels = torch.zeros(1, dtype=torch.long)  # positive is at index 0
-    return F.cross_entropy(all_sims.unsqueeze(0), labels)
-
-def combined_loss(student_query_emb, teacher_query_emb, pos_passage_emb, neg_passage_embs, alpha):
-    l_dist = distillation_loss(student_query_emb, teacher_query_emb)
-    l_cont = contrastive_loss(student_query_emb, pos_passage_emb, neg_passage_embs)
+def combined_loss(student_embs, teacher_query_embs, pos_embs, neg_embs, alpha):
+    l_dist = F.mse_loss(student_embs, teacher_query_embs)
+    l_cont = contrastive_loss(student_embs, pos_embs, neg_embs)
     return alpha * l_dist + (1 - alpha) * l_cont
 ```
 
 ### 8.3 The four training variants
 
+This four-variant setup — including the specific alpha values and the warm-up schedule below — reproduces the ablation design of the original SoftQE paper (Pimpalkhute et al., 2024), the paper this thesis builds on (§1, §12). SoftQE ran this same comparison for English-only, pseudo-document-based distillation; here it is run in this thesis's multilingual (EN/DE/SK), keyword-based setting instead, so the four-way comparison also tests whether SoftQE's original finding (that the warm-up variant wins) still holds under a different expansion representation and across languages of varying resource level.
+
 All four variants are trained and evaluated. Results across variants on the **dev sets** answer Sub-question 1 (which training objective is most effective). Results of the best variant against Baseline 1 on the **test sets**, compared across languages, answer Sub-question 2 and, together with Sub-question 1, the Main Research Question (see "Research questions" in §1).
 
 #### Variant 1 — Distillation Only (alpha = 1.0 throughout)
+
+`alpha = 1.0` means the combined loss formula (§8.2) reduces entirely to `L_dist` — the contrastive/retrieval loss `L_cont` is multiplied by `(1 - alpha) = 0`, so it contributes nothing to training. The student only ever gets one instruction: "make your raw-query embedding look like the teacher's enriched-query embedding." It is never shown a positive or negative passage, so it never practises telling a relevant document apart from an irrelevant one. This variant exists to isolate that specific failure mode: it should copy the teacher's representations well, but is expected to retrieve poorly, because copying a representation and being able to rank documents by it are not the same skill.
 
 ```python
 # alpha = 1.0 always: only L_dist is active, no contrastive loss
@@ -519,6 +584,8 @@ ALPHA = 1.0
 ```
 
 #### Variant 2 — Contrastive Only (alpha = 0.0 throughout)
+
+The mirror image of Variant 1: `alpha = 0.0` zeroes out `L_dist` entirely, so the student never sees the teacher's enriched embeddings as a training target at all — only the retrieval loss `L_cont` is active. This is exactly what standard dense-retriever fine-tuning on mMARCO looks like, with no keyword knowledge involved anywhere. It matters most as a **baseline within Phase 2**: since every other variant is identical except for how much distillation signal is mixed in, the gap between this variant and whichever variant wins (§8.3 above) is a direct measurement of what keyword distillation actually contributes.
 
 ```python
 # alpha = 0.0 always: only L_cont is active, no distillation loss.
@@ -534,6 +601,8 @@ ALPHA = 0.0
 
 #### Variant 3 — Combined Fixed (alpha = 0.2 throughout)
 
+Both losses are active together, for the entire training run, with a fixed 20%/80% weighting favouring retrieval (`L_dist` weight 0.2, `L_cont` weight 0.8). Unlike Variants 1 and 2, the student is asked to do both things — imitate the teacher *and* learn to rank passages — from the very first training step. The open question this variant tests: is a constant blend of both signals enough, or does the model need to properly align with the teacher first, before retrieval training is layered on top?
+
 ```python
 # alpha = 0.2 always: both losses active from the start.
 # L_dist gets weight 0.2, L_cont gets weight 0.8.
@@ -546,6 +615,8 @@ ALPHA = 0.2
 ```
 
 #### Variant 4 — Warm-up then Combined (PROPOSED METHOD)
+
+This variant answers the question Variant 3 raises, by testing "align first, then blend" directly: for the first 3 epochs, `alpha = 1.0` — exactly like Variant 1, pure distillation, no retrieval signal — so the student first learns to reproduce the teacher's keyword-informed embeddings with nothing else competing for its attention. Only then, for the remaining epochs, does `alpha` drop to 0.2 and retrieval training (`L_cont`) switch on — the same fixed blend as Variant 3, but now starting from a student that already has a good, teacher-aligned representation instead of the base model's original one. This is the thesis's proposed method, expected to outperform all three other variants precisely because it doesn't force the model to learn "imitate the teacher" and "rank passages" simultaneously from a cold start.
 
 ```python
 # Epochs 1-3: alpha = 1.0 (distillation only — establish alignment)
@@ -562,65 +633,72 @@ COMBINED_ALPHA = 0.2
 
 ### 8.4 Training loop structure
 
+A plain PyTorch loop (`scripts/12_train_student.py`), not `SentenceTransformerTrainer` — the Trainer API assumes every loss input is text the model encodes itself, but here the target/positive/negative embeddings are pre-computed vectors looked up by `(language, id)`, not text, which breaks that assumption. The passage encoder is **never instantiated at all** in this script — its outputs are already cached (§7.5), so there is nothing to run it live on; only the student's query encoder does a live forward+backward pass, every step.
+
 ```python
-def train_student(variant: str, alpha_schedule: str, alpha: float = None,
-                  warmup_epochs: int = None, warmup_alpha: float = None,
-                  combined_alpha: float = None, total_epochs: int = 6):
-    
-    # Initialise student from teacher checkpoint
-    student = SentenceTransformer("models/teacher/")
-    
-    # Load cached embeddings
-    teacher_query_embs = torch.load("cache/teacher_query_embeddings.pt")
-    teacher_passage_embs = torch.load("cache/teacher_passage_embeddings.pt")
-    
-    # FREEZE the passage encoder
-    # Only query encoder is updated
-    
-    optimizer = AdamW(student.parameters(), lr=2e-5, weight_decay=0.01)
-    
+def train_student(variant: str, total_epochs: int = 6, lr: float = 2e-5, batch_size: int = 64):
+    cfg = VARIANTS[variant]   # {"schedule": ..., "alpha": ...} or the warmup variant's params
+
+    student = SentenceTransformer("models/teacher/")   # initialise from frozen teacher (also the starting weights)
+
+    # Cached teacher targets, keyed by (language, id) -- see §7.5
+    teacher_query_cache = torch.load("cache/teacher_query_embeddings.pt")
+    teacher_passage_cache = torch.load("cache/teacher_passage_embeddings.pt")
+
+    records = load_train_records()   # from data/processed/train_{lang}.jsonl; passage TEXT is
+                                      # never needed here, only positive/negative passage IDs
+
+    optimizer = torch.optim.AdamW(student.parameters(), lr=lr, weight_decay=0.01)
+
     for epoch in range(total_epochs):
-        
-        # Determine alpha for this epoch
-        if alpha_schedule == "constant":
-            current_alpha = alpha
-        elif alpha_schedule == "warmup":
-            current_alpha = warmup_alpha if epoch < warmup_epochs else combined_alpha
-        
-        for batch in train_dataloader:
-            # Encode raw queries through student (with gradients)
-            student_query_embs = student.encode(batch["queries"], convert_to_tensor=True)
-            
-            # Look up cached teacher embeddings (no gradients — frozen targets)
-            target_query_embs = torch.stack([teacher_query_embs[qid] for qid in batch["query_ids"]])
-            pos_passage_embs = torch.stack([teacher_passage_embs[pid] for pid in batch["pos_passage_ids"]])
-            neg_passage_embs = [torch.stack([teacher_passage_embs[pid] for pid in neg_ids])
-                               for neg_ids in batch["neg_passage_ids"]]
-            
-            # Compute combined loss
-            loss = combined_loss(student_query_embs, target_query_embs,
-                                 pos_passage_embs, neg_passage_embs, current_alpha)
-            
+        current_alpha = get_alpha(cfg, epoch)  # constant, or warmup_alpha/combined_alpha by epoch
+
+        for batch in batches(records, batch_size, seed=1000 + epoch):
+            queries = [r["query"] for r in batch]
+
+            # model.encode() runs under no_grad() internally and cannot be used for
+            # training -- a manual preprocess() + forward pass is needed for gradients
+            student_embs = encode_with_grad(student, queries)
+
+            target_embs = torch.stack([teacher_query_cache[(r["language"], r["query_id"])] for r in batch])
+            pos_embs    = torch.stack([teacher_passage_cache[(r["language"], r["pos_id"])] for r in batch])
+            neg_embs    = torch.stack([teacher_passage_cache[(r["language"], r["neg_id"])] for r in batch])
+
+            l_dist = F.mse_loss(student_embs, target_embs)
+            l_cont = contrastive_loss(student_embs, pos_embs, neg_embs)   # in-batch negatives, §8.2
+            loss = current_alpha * l_dist + (1 - current_alpha) * l_cont
+
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
-        
-        # Evaluate on dev set after each epoch
-        dev_metrics = evaluate(student, dev_data, teacher_passage_embs)
-        print(f"Epoch {epoch+1} | alpha={current_alpha} | {dev_metrics}")
-    
+
+        # No dev-set evaluation here: unlike Phase 1 (§7.3), there is no dev-loss proxy
+        # available (dev queries/passages were never cached -- §7.5 covers training data
+        # only), and real MRR@10/nDCG@10 needs a FAISS index that doesn't exist until §9/§11.
+        # Each variant trains its full fixed schedule, with no early stopping, and the final
+        # epoch is what gets saved -- a fair ablation needs identical training budgets across
+        # the four variants, not variable ones.
+        log_epoch_result(variant, epoch, total_epochs, current_alpha, l_dist, l_cont, loss)  # -> results/dev/student_training_losses.csv
+
+        # Each epoch's checkpoint is pushed to the HF dataset repo, then deleted locally
+        push_checkpoint_to_hf(student, variant, epoch)
+
     student.save(f"models/student_{variant}/")
+    push_final_model_to_hf(student, variant)
 ```
 
 ### 8.5 Training monitoring
 
-Monitor and log per epoch:
-- `L_dist` value (is the student moving closer to teacher embeddings?)
-- `L_cont` value (is the model learning to discriminate passages?)
-- Dev set MRR@10 and nDCG@10 for EN, DE, SK separately
-- MSE between student query embeddings and teacher query embeddings (overall gap)
+Every epoch, one row is appended to `results/dev/student_training_losses.csv` — a single file shared across all four variant runs, so they end up directly comparable rather than scattered across separate log files:
 
-If `L_dist` does not decrease substantially during Variant 1 or the warmup phase of Variant 4, this indicates that the model lacks sufficient capacity — this would challenge Assumption 4 and must be documented.
+- `variant`, `epoch`, `total_epochs`, `alpha` — which run and configuration this row belongs to
+- `L_dist` — is the student moving closer to the teacher's enriched-query embeddings?
+- `L_cont` — is the model learning to discriminate passages, using in-batch negatives (§8.2)?
+- `L_total` — the combined, alpha-weighted loss actually being optimised
+
+There is no dev-set MRR@10/nDCG@10 monitored during Phase 2 training (see the no-dev-set-evaluation note in §8.4) — real retrieval-quality comparison across the four variants happens later, on the dev sets, once FAISS indexes exist (§9, §11).
+
+If `L_dist` does not decrease substantially during Variant 1 or the warmup phase of Variant 4, this indicates that the model lacks sufficient capacity for the distillation objective, and must be documented.
 
 ---
 
@@ -628,54 +706,84 @@ If `L_dist` does not decrease substantially during Variant 1 or the warmup phase
 
 ### 9.1 What happens
 
-The frozen **Phase 1 teacher passage encoder** encodes all passages in the evaluation corpora. These are stored in FAISS approximate nearest-neighbour indexes, one per language.
+The frozen **Phase 1 teacher passage encoder** encodes every passage in the same per-language collection established in §2/§4: `data/subsampled/{lang}/*_collection.tsv`, exactly 201,642 passages per language (all positive/hard-negative passages referenced anywhere in the pipeline, plus the 100,000 distractors). These are stored in FAISS approximate nearest-neighbour indexes, one per language.
 
-Because all four student variants share the same frozen passage encoder from Phase 1, **the indexes are built once and reused across all experiments**.
+Because all four student variants share the same frozen passage encoder from Phase 1, **the indexes are built once and reused across all experiments** — only the query side differs per variant at evaluation time.
 
 ### 9.2 Building the index
 
 ```python
 import faiss
 import numpy as np
+from sentence_transformers import SentenceTransformer
 
-def build_faiss_index(passages, encoder, index_path, batch_size=256):
+def load_collection(path: str) -> tuple[list, list]:
+    """Read a passage TSV (id \\t text). Returns (ids, texts)."""
+    ids, texts = [], []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            pid, text = line.rstrip("\n").split("\t", 1)
+            ids.append(pid)
+            texts.append(text)
+    return ids, texts
+
+def build_faiss_index(collection_path, encoder, index_path, batch_size=256):
+    ids, texts = load_collection(collection_path)
+
     all_embeddings = []
-    all_ids = []
-    
-    for i in tqdm(range(0, len(passages), batch_size)):
-        batch = passages[i:i+batch_size]
-        with torch.no_grad():
-            embs = encoder.encode([p["text"] for p in batch],
-                                  convert_to_numpy=True, normalize_embeddings=True)
+    for i in tqdm(range(0, len(texts), batch_size)):
+        batch = texts[i:i+batch_size]
+        # encoder.encode() already runs under no_grad internally -- no separate
+        # torch.no_grad() wrapper needed (same point as §8.4's encode_with_grad note)
+        embs = encoder.encode(batch, convert_to_numpy=True, normalize_embeddings=True)
         all_embeddings.append(embs)
-        all_ids.extend([p["id"] for p in batch])
-    
+
     all_embeddings = np.vstack(all_embeddings).astype("float32")
-    
-    # Inner product index (equivalent to cosine similarity on normalised vectors)
+
+    # Inner product index. gte-multilingual-base's own pipeline already L2-normalizes
+    # its output (verified: cached embedding norms are ~1.0), so inner product is
+    # already equivalent to cosine similarity here -- normalize_embeddings=True above
+    # is a harmless safety net, not strictly load-bearing.
     d = all_embeddings.shape[1]  # 768
     index = faiss.IndexFlatIP(d)
     index.add(all_embeddings)
-    
-    faiss.write_index(index, index_path)
-    
-    # Also save the id mapping
-    with open(index_path.replace(".index", "_ids.json"), "w") as f:
-        json.dump(all_ids, f)
 
-teacher = SentenceTransformer("models/teacher/")
-build_faiss_index(passages_en, teacher, "indexes/faiss_en.index")
-build_faiss_index(passages_de, teacher, "indexes/faiss_de.index")
-build_faiss_index(passages_sk, teacher, "indexes/faiss_sk.index")
+    faiss.write_index(index, index_path)
+    with open(index_path.replace(".index", "_ids.json"), "w") as f:
+        json.dump(ids, f)
+
+teacher = SentenceTransformer("models/teacher/", trust_remote_code=True)
+teacher.eval()
+build_faiss_index("data/subsampled/en/english_collection.tsv", teacher, "indexes/faiss_en.index")
+build_faiss_index("data/subsampled/de/german_collection.tsv", teacher, "indexes/faiss_de.index")
+build_faiss_index("data/subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv", teacher, "indexes/faiss_sk.index")
 ```
+
+`scripts/14_build_faiss_index.py` also supports `--lang` (build a single language's index) and `--limit N` (index only the first N passages, for smoke-testing).
 
 ### 9.3 Retrieval at query time
 
+This step does not happen in the indexing script itself — script 14 only builds and writes the index, it never queries it. Retrieval happens later, in the evaluation script (`scripts/16_evaluate_dev.py`, §11), and is **batched over an entire query set at once**, not one query at a time:
+
 ```python
-def retrieve(query: str, model: SentenceTransformer, index, id_map: list, top_k: int = 100):
-    query_emb = model.encode([query], convert_to_numpy=True, normalize_embeddings=True)
-    scores, indices = index.search(query_emb, top_k)
-    return [(id_map[i], scores[0][j]) for j, i in enumerate(indices[0])]
+def retrieve(model: SentenceTransformer, queries: dict, index: faiss.Index,
+             id_map: list, batch_size: int, top_k: int) -> dict:
+    """Encode all queries and search the index. Returns {query_id: [(passage_id, score), ...]}."""
+    qids = list(queries.keys())
+    texts = [queries[qid] for qid in qids]
+
+    with torch.no_grad():
+        query_embs = model.encode(
+            texts, batch_size=batch_size,
+            convert_to_numpy=True, normalize_embeddings=True,
+        ).astype("float32")
+
+    scores, indices = index.search(query_embs, top_k)
+
+    results = {}
+    for row, qid in enumerate(qids):
+        results[qid] = [(id_map[idx], float(scores[row][j])) for j, idx in enumerate(indices[row])]
+    return results
 ```
 
 ---
@@ -686,12 +794,22 @@ One baseline is evaluated alongside the four student variants.
 
 ### Baseline 1 — Naive Dense Retriever (no fine-tuning)
 
+The off-the-shelf model is loaded with no training, and its own FAISS index is built — reusing §9.2's `load_collection`/indexing logic exactly, but encoding with the untuned base model instead of the frozen teacher. A separate index is required (not reused from §9): Baseline 1's passage embeddings live in the pretrained model's own untuned space, not the Phase-1-fine-tuned teacher's space, so the two are not comparable and must be indexed separately (`scripts/15_build_baseline1_index.py`):
+
 ```python
-# Simply load the off-the-shelf model, no training
 baseline1 = SentenceTransformer("Alibaba-NLP/gte-multilingual-base", trust_remote_code=True)
-# Note: this model uses a different passage index than the teacher
-# A separate FAISS index must be built for Baseline 1
+baseline1.eval()
+
+# Same collection files as §9.2 (exactly 201,642 passages per language) --
+# just encoded with the untuned base model instead of the frozen teacher
+build_faiss_index("data/subsampled/en/english_collection.tsv", baseline1, "indexes/faiss_baseline1_en.index")
+build_faiss_index("data/subsampled/de/german_collection.tsv", baseline1, "indexes/faiss_baseline1_de.index")
+build_faiss_index("data/subsampled/sk_madlad_7b/slovak_madlad_7b_collection.tsv", baseline1, "indexes/faiss_baseline1_sk.index")
 ```
+
+At evaluation time, queries must also be encoded with this same off-the-shelf model (not the teacher or any student), to keep query and passage embeddings in a matching space — reusing §9.3's `retrieve()` unchanged, just pointed at the `faiss_baseline1_*` index and this model instead.
+
+`scripts/15_build_baseline1_index.py` supports the same `--lang`/`--limit`/`--batch-size` flags as script 14 (§9.2), plus `--model-name` to override the base model if needed.
 
 This is the **absolute performance floor**. Any improvement over this demonstrates that fine-tuning on mMARCO — and, per the Main RQ, synthetic contextual enrichment specifically — is beneficial. The ablation between training objectives (which isolates the contribution of keyword distillation specifically) is already covered by comparing Variant 4 against Variant 2 within the four-variant comparison in §8.3, so no separate baseline is needed for that.
 
@@ -703,12 +821,14 @@ This is the **absolute performance floor**. Any improvement over this demonstrat
 
 | Set | Purpose | When used |
 |---|---|---|
-| Dev sets (EN, DE, SK) | Ablation study — selecting best variant | During training, after each epoch |
+| Dev sets (EN, DE, SK) | Ablation study — selecting best variant | Once, after all training completes, via a separate evaluation run (`scripts/16_evaluate_dev.py`) — **not** per-epoch during training. Phase 1 does track a non-enriched dev *loss* per epoch (§7.3), but that's a different quantity used only for early stopping, not the MRR@10/nDCG@10/Recall@100 metrics this row is about |
 | Test sets (EN, DE, SK) | Final evaluation — answering the research questions (§1) | Once, at the very end |
 
 **Critical:** The test sets are used exactly once. No decisions are made based on test set results. All hyperparameter and variant selection happens on dev sets.
 
-**Where the test set comes from:** mMARCO's real test-set relevance judgments were never publicly released — only dev has public qrels. `scripts/13_split_dev_test.py` therefore splits the original dev set 50/50 into a new dev + test pair (~3,485 / ~3,484 rows each). The split is computed once on the shared `query_id` list (identical across EN/DE/SK, since SK is a translation of the same queries) and applied identically to all three languages, so a given query lands in the same half regardless of language — keeping cross-lingual comparisons aligned. This overwrites `dev_{lang}.jsonl` and creates `test_{lang}.jsonl` in `data/processed/`.
+**Where the test set comes from:** mMARCO's real test-set relevance judgments were never publicly released — only dev has public qrels. `scripts/13_split_dev_test.py` therefore splits the original dev set 50/50 into a new dev + test pair (exactly 3,484 dev / 3,485 test rows). The split is computed once on the shared `query_id` list (identical across EN/DE/SK, since SK is a translation of the same queries) and applied identically to all three languages, so a given query lands in the same half regardless of language — keeping cross-lingual comparisons aligned. This overwrites `dev_{lang}.jsonl` and creates `test_{lang}.jsonl` in `data/processed/`.
+
+**Dev-set ablation has already been run**, covering 9 configurations: Baseline 1, the 4 keyword-pipeline variants (§8.3), and 4 variants from a **second, parallel expansion pipeline** that swaps keyword lists for LLM-generated pseudo-documents — introduced properly in §15, but mentioned here because its results already appear in this section's tables. Results are in `results/dev/ablation_results.json` and `results/dev/ablation_report.md`.
 
 ### 11.2 Metrics
 
@@ -784,22 +904,31 @@ def compute_metrics(results: dict, qrels: dict, k_mrr=10, k_ndcg=10, k_recall=10
 
 ### 11.4 Statistical significance testing
 
-Apply **paired t-test** (scipy.stats.ttest_rel) to compare each pair of configurations on each metric and language.
+Applies **paired t-test** (`scipy.stats.ttest_rel`) — but only in the final test-set evaluation (`scripts/25_evaluate_test.py`), not in the dev-set ablation (§11.1, `scripts/16_evaluate_dev.py`), which has no significance testing at all: variant selection there is a simple argmax over mean nDCG@10 across languages.
+
+It's not "every pair of configurations" — exactly **3 specific pairs** are tested, per language, per metric: the keyword-pipeline's dev-set winner vs. Baseline 1, the pseudo-doc-pipeline's dev-set winner (§11.1, §15) vs. Baseline 1, and the two pipeline winners against each other (the Extension question's delta, §15.8). Both "winners" are resolved programmatically from `results/dev/ablation_results.json` (same argmax-of-mean-nDCG@10 rule used for variant selection), not hardcoded, so this can't silently go stale if a dev-set re-run changes which variant wins.
 
 ```python
 from scipy import stats
 
-def test_significance(scores_a: list, scores_b: list, alpha=0.05):
-    """
-    scores_a, scores_b: per-query metric scores (same queries, same order)
-    Returns: p-value, is_significant
-    """
+def paired_significance(per_query_a: dict, per_query_b: dict, metric: str, alpha: float = 0.05) -> dict:
+    """Paired t-test between two configs' per-query scores on one metric, matched by query_id."""
+    common_qids = sorted(set(per_query_a) & set(per_query_b))
+    scores_a = [per_query_a[qid][metric] for qid in common_qids]
+    scores_b = [per_query_b[qid][metric] for qid in common_qids]
     t_stat, p_value = stats.ttest_rel(scores_a, scores_b)
-    return p_value, p_value < alpha
+    mean_a, mean_b = sum(scores_a) / len(scores_a), sum(scores_b) / len(scores_b)
+    return {
+        "n_queries": len(common_qids), "mean_a": mean_a, "mean_b": mean_b,
+        "delta_b_minus_a": mean_b - mean_a, "t_stat": float(t_stat), "p_value": float(p_value),
+        "significant_at_0.05": bool(p_value < alpha),
+    }
 ```
 
 If p < 0.05: report as statistically significant improvement.
 If p >= 0.05: report as a tendency, not a confirmed finding.
+
+**Guarding the "touched exactly once" rule (§11.1):** `scripts/25_evaluate_test.py` refuses to run for real without an explicit `--confirm` flag — without it, it only prints the resolved plan (which configs, which winners, which output paths) and exits, without reading the test files or loading any model. It also refuses to run unless `results/dev/ablation_results.json` already has all 9 dev-set configs complete for all three languages. As of writing, this script has been written but not yet run (§2) — `results/test/` does not exist yet.
 
 ### 11.5 Results table structure
 
@@ -817,17 +946,19 @@ The central empirical result is a table with this structure, produced separately
 | Variant 3 (combined fixed, pseudo-docs) | | | |
 | Variant 4 (warm-up, pseudo-docs) | | | |
 
-Repeat for MRR@10 and Recall@100. The four pseudo-doc rows only apply once §15 is implemented; until then this table has the original five rows.
+Repeat for MRR@10 and Recall@100. All 9 rows are already real — the pseudo-document pipeline (§15) is implemented, and dev-set results for all 9 configurations exist in `results/dev/ablation_results.json` / `ablation_report.md` (§11.1). The final, test-set version of this table (Baseline 1 + the two pipelines' dev-selected winners only, per §11.4) is written by `scripts/25_evaluate_test.py` once run — as of writing, `results/test/` does not exist yet.
 
 ### 11.6 Delta computation for the research questions
 
-**Sub-question 1 (technical):** the four-variant dev-set comparison (§8.3) identifies the best variant; delta = best variant metrics − Baseline 1 metrics (per language, per metric) on the test sets confirms the framework improves over no fine-tuning at all.
+**Sub-question 1 (technical):** the four-variant dev-set comparison (§8.3) identifies the keyword pipeline's best variant; delta = keyword-pipeline winner metrics − Baseline 1 metrics (per language, per metric) on the test sets confirms the framework improves over no fine-tuning at all. This is exactly `scripts/25_evaluate_test.py`'s `("baseline1_naive", keyword_winner)` pair.
 
-**Sub-question 2 (linguistic):** compare the (best variant − Baseline 1) delta across EN, DE, SK. If the SK delta is comparable to (not systematically smaller than) the EN/DE deltas, that indicates the enrichment benefit is not resource-level-dependent.
+**Sub-question 2 (linguistic):** compare that same (keyword-pipeline winner − Baseline 1) delta across EN, DE, SK. If the SK delta is comparable to (not systematically smaller than) the EN/DE deltas, that indicates the enrichment benefit is not resource-level-dependent.
 
 **Main RQ:** answered jointly by Sub-Q1 and Sub-Q2 — see "Research questions" in §1.
 
-**Extension question (§15, planned):** delta = pseudo-doc-pipeline winner metrics − keyword-pipeline winner metrics (per language, per metric), computed once on the test sets alongside the Main RQ deltas above (§15.8).
+**Extension question:** delta = pseudo-doc-pipeline winner metrics − keyword-pipeline winner metrics (per language, per metric), computed on the test sets alongside the Main RQ deltas above (§15.8) — `scripts/25_evaluate_test.py`'s `(keyword_winner, pseudodoc_winner)` pair.
+
+**A third, supporting delta:** the real script also computes `("baseline1_naive", pseudodoc_winner)` — the pseudo-doc-pipeline winner vs. Baseline 1, the same comparison as Sub-Q1 but for the *other* pipeline. This isn't a separate research question by itself (Sub-Q1 is specifically scoped to keyword enrichment, §1); it exists to give the pseudo-doc winner's own absolute performance context, which is what makes the Extension question's delta interpretable.
 
 ---
 
@@ -837,11 +968,13 @@ Repeat for MRR@10 and Recall@100. The four pseudo-doc rows only apply once §15 
 
 SoftQE (Pimpalkhute et al., 2024) uses full pseudo-documents (up to 128 tokens, per Query2doc/Wang et al., 2023 §3.1, whose pre-generated pseudo-documents SoftQE reused directly) generated by `text-davinci-003`. This thesis uses compact keyword lists (5–10 terms, ~20–40 tokens) for three reasons:
 
-1. Keywords keep the enriched input compact and predictable in length, regardless of the base model's sequence length limit (the current base model, gte-multilingual-base, supports up to 8192 tokens — this was a binding constraint under the earlier 128-token base model, where a raw query + separator + pseudo-document could exceed the limit and force truncation of the query itself).
+1. Keywords keep the enriched input compact and predictable in length, regardless of the base model's sequence length limit (the current base model, gte-multilingual-base, supports up to 8192 tokens.
 2. Keyword lists are **less susceptible to hallucination** — a list of relevant terms is easier for an LLM to generate accurately than a coherent paragraph.
 3. Keywords are **more language-neutral** — shorter, denser representations carry across languages more cleanly than full sentences with syntactic structure.
 
-These three points were, until now, asserted rather than tested. §15 (planned) runs the pseudo-document pipeline this thesis originally chose not to pursue, so this design decision becomes an empirically answered comparison (the Extension question, §1) rather than a stated preference.
+These three points were, until now, asserted rather than tested. §15 runs the pseudo-document pipeline this thesis originally chose not to pursue, turning this design decision into an empirically answered comparison (the Extension question, §1) rather than a stated preference.
+
+**Dev-set signal so far (preliminary — not the final answer, §11.4):** the two pipelines' best variants are a near-total wash overall — keyword pipeline 0.5863 mean nDCG@10 vs. pseudo-doc pipeline 0.5868 (`results/dev/ablation_report.md`), pseudo-docs marginally ahead. Broken down by language, the direction flips: pseudo-docs lead in EN (+0.0019 nDCG@10) and DE (+0.0009), but keywords lead in SK (pseudo-docs −0.0015) — the one language where reason 2 (hallucination risk) predicted keywords should have an edge. Whether this SK-specific pattern holds is confirmed or overturned only once the test-set run (§11.4, §15.8) is complete.
 
 ### Why same language for keywords?
 
@@ -872,9 +1005,9 @@ Using the test set to compare variants would contaminate it — it would no long
 
 ### Test set results (final reported results)
 
-**Sub-question 1 answer:** Variant 4 > Baseline 1 across all three languages, statistically significant difference expected for EN and DE; may be smaller or borderline for SK due to machine-translated training data.
+**Sub-question 1 answer:** best variant > Baseline 1 across all three languages, statistically significant difference expected for EN and DE; may be smaller or borderline for SK due to machine-translated training data.
 
-**Sub-question 2 answer:** (Variant 4 − Baseline 1) deltas for EN and DE expected to be larger than for SK, reflecting lower pre-training coverage and machine-translated training data for Slovak — i.e. only partial disparity mitigation would be the likely finding, not full parity.
+**Sub-question 2 answer:** (best vairant − Baseline 1) deltas for EN and DE expected to be larger than for SK, reflecting lower pre-training coverage and machine-translated training data for Slovak — i.e. only partial disparity mitigation would be the likely finding, not full parity.
 
 **Main RQ answer:** synthesised from Sub-Q1 and Sub-Q2 above — whether enrichment helps at all (Sub-Q1) and whether that help is resource-level-dependent (Sub-Q2).
 
@@ -890,15 +1023,15 @@ Using the test set to compare variants would contaminate it — it would no long
 | alpha (α) | Scalar weighting parameter controlling the balance between distillation loss and contrastive loss |
 | teacher encoder | The Phase 1 fine-tuned model, frozen after training; provides embedding targets for the student |
 | student encoder | The Phase 2 model being trained; processes raw queries at inference time |
-| enriched query | Raw query concatenated with LLM-generated keywords; used as input to the teacher during Phase 1 and Phase 2 warm-up |
+| enriched query | Raw query concatenated with LLM-generated keywords; used as input to the teacher during Phase 1 only. The student (Phase 2) never sees it as input — only the teacher's pre-cached embedding of it is used as a distillation target |
 | privileged information | The keyword lists — information available only during training, not at inference time (LUPI framework) |
 | FAISS | Facebook AI Similarity Search — library for fast approximate nearest-neighbour search over dense vectors |
 | MRR@10 | Mean Reciprocal Rank at rank 10 — measures how early the first relevant passage appears |
 | nDCG@10 | Normalised Discounted Cumulative Gain at rank 10 — measures ranking quality across the entire top 10 |
 | Recall@100 | Fraction of all relevant passages appearing in the top 100 results |
-| delta | The numeric difference between two metric values (e.g., Variant 4 nDCG@10 minus Baseline 1 nDCG@10) |
+| delta | The numeric difference between two metric values (e.g., best variant's nDCG@10 minus Baseline 1's nDCG@10) |
 | ablation study | Systematic comparison of model variants, each with one component removed or changed, to isolate contributions |
-| dev set | Development / validation set — used for hyperparameter tuning and variant selection during training |
+| dev set | Development / validation set. Used two ways: (1) a non-enriched dev *loss*, checked during Phase 1 training for early stopping only (§7.3); (2) real MRR@10/nDCG@10/Recall@100 metrics for variant selection, computed once *after* training completes via a separate evaluation run (§11.1), not during training |
 | test set | Held-out evaluation set — used exactly once for final reported results |
 | in-domain | Same distribution as training data (mMARCO) |
 | out-of-domain | Different distribution from training data (other benchmarks) — optional supplementary evaluation |
@@ -912,7 +1045,7 @@ Using the test set to compare variants would contaminate it — it would no long
 
 ## 15. Extension — Pseudo-Document Expansion (SoftQE-style)
 
-**Status: planned, not yet implemented.** Scripts 17–23 below do not exist yet; this section is the design spec to implement against.
+**Status: implemented.** Scripts 17–24 all exist and have been run; dev-set ablation results for all 4 pseudo-doc variants already appear in `results/dev/ablation_results.json` / `ablation_report.md` (§11.1, §12). Only script 25 (final test-set evaluation, §15.8, §11.4) has not been run yet.
 
 ### 15.1 Motivation
 
@@ -928,7 +1061,7 @@ Everything the pseudo-doc pipeline needs **of its own**, and why: because the te
 
 ### 15.2 Step 1 — Pseudo-Document Generation (script 17, analog of script 06)
 
-For every training query in EN, DE, SK (the same queries already used for keyword generation), prompt EuroLLM-9B-Instruct-2512 to generate a pseudo-document that answers the query — reproducing Query2doc's own methodology (Wang et al., 2023, §2 "Method") directly, not a paraphrase of the summary given in SoftQE: the instruction is literally *"Write a passage that answers the given query"* (no genre specified — the few-shot examples alone carry the style), with **k=4** few-shot (query, positive_passage) pairs **randomly sampled** from the training data (seeded, for reproducibility — not hand-picked, and not simply the first N in file order), generated with **temperature=1 sampling** (also seeded) for **at most 128 tokens** — matching the paper's own reported settings exactly rather than an approximation of them. Unlike the original Q2D dataset (English-only, pre-generated by `text-davinci-003`, released as `intfloat/query2doc_msmarco`, which SoftQE reused directly rather than regenerating), this requires new generation for all three languages — there is no existing multilingual pseudo-doc dataset to reuse.
+For every training query in EN, DE, SK (the same queries already used for keyword generation), prompt EuroLLM-9B-Instruct-2512 to generate a pseudo-document that answers the query — reproducing Query2doc's own methodology (Wang et al., 2023, §2 "Method") directly, not a paraphrase of the summary given in SoftQE. The real instruction (`scripts/17_generate_pseudodocs.py`) is *"Write a passage of 3-5 sentences in {language} that directly and factually answers the following query, in the same style as the examples below"* (no genre specified beyond that — the few-shot examples carry most of the style), with **k=4** few-shot (query, positive_passage) pairs **randomly sampled** from the training data (seeded, for reproducibility — not hand-picked, and not simply the first N in file order), generated with **temperature=1 sampling** (also seeded) for **at most 128 tokens** — matching the paper's own reported settings exactly rather than an approximation of them. Unlike the original Q2D dataset (English-only, pre-generated by `text-davinci-003`, released as `intfloat/query2doc_msmarco`, which SoftQE reused directly rather than regenerating), this requires new generation for all three languages — there is no existing multilingual pseudo-doc dataset to reuse.
 
 Output format, mirroring `keywords_{lang}_{model}.jsonl`:
 ```json
@@ -936,29 +1069,45 @@ Output format, mirroring `keywords_{lang}_{model}.jsonl`:
 ```
 Stored as `data/pseudodocs/pseudodocs_{lang}_eurollm-9b-instruct-2512.jsonl`.
 
-**Quality check — lighter-weight than §5.5, deliberately:** the keyword pipeline ran a full 3-annotator human study (scripts 07/08) because it was choosing *which LLM* to use. Here the LLM choice is already fixed (reused from that study), so a full second annotation study isn't testing anything new. Instead: a **single annotator** manually inspects the **first 20** generated pseudo-documents in **each** of EN, DE, SK before scaling up to the full ~45,887-query generation run.
+**Quality check — lighter-weight than §5.5, deliberately:** the keyword pipeline ran a full 2-human-annotator + 1-LLM-judge study (scripts 07/08) because it was choosing *which LLM* to use. Here the LLM choice is already fixed (reused from that study), so a full second annotation study isn't testing anything new. Instead: a **single annotator** manually inspects the **first 20** generated pseudo-documents in **each** of EN, DE, SK before scaling up to the full 45,887-query generation run.
 
 These are the *same* 20 underlying queries in all three languages, not 20 independently-chosen rows per language — the translation pipeline preserves row order, so the first 20 unique `query_id`s in `train_en.jsonl`, `train_de.jsonl`, and `train_sk_madlad_7b.jsonl` are identical (verified empirically, not assumed). This lets the single annotator compare the same 20 queries' pseudo-documents across languages directly, and script 18 checks the alignment defensively rather than assuming it silently.
 
 Scored against `annotation/pseudodoc_quality/dimensions.txt` — the same 3 dimensions as the keyword rubric (`annotation/keyword_quality/dimensions.txt`: semantic relevance, expansion quality, linguistic appropriateness) plus a 4th, **factual accuracy**, since a free-form generated passage can hallucinate in a way a keyword list structurally cannot (e.g. the Cincinnati/Kentucky and Guillermo Guerrero/Joanne Germanotta hallucinations already observed in smoke-test output).
 
 - **Script 18** (`18_prepare_pseudodocs_for_annotation.py`) writes the blank scoring template per language to `annotation/pseudodoc_quality/templates/`.
-- **Script 19** (`19_pseudodoc_quality_analysis.py`, planned) reads the completed CSVs from `annotation/pseudodoc_quality/completed/` and reports descriptive statistics (mean/std/median per dimension) plus every flagged example (any dimension scored ≤ 2) as citable evidence — e.g. "X/20 inspected pseudo-documents were flagged for a factual-accuracy score ≤ 2" — rather than an unquantified "looked fine". Unlike script 08, there is no inter-annotator agreement or cross-model significance testing: one annotator, one model, nothing to compare against.
+- **Script 19** (`19_pseudodoc_quality_analysis.py`) reads the completed CSVs from `annotation/pseudodoc_quality/completed/` (`{lang}_pseudodocs_annotated.csv`, semicolon-delimited — matching the Excel export used for annotation) and reports descriptive statistics (mean/std/median per dimension) plus every flagged example (any dimension scored ≤ 2) as citable evidence — e.g. "X/20 inspected pseudo-documents were flagged for a factual-accuracy score ≤ 2" — rather than an unquantified "looked fine". Unlike script 08, there is no inter-annotator agreement or cross-model significance testing: one annotator, one model, nothing to compare against.
 
-This is a deliberate scope reduction, not an oversight — flag it in the thesis write-up as an asymmetry between the two pipelines' quality-control rigor (3 annotators × 100 queries × model comparison, vs. 1 annotator × 20 queries × no comparison).
+**This check has now been run** (`annotation/pseudodoc_quality/results/pseudodoc_quality_report.txt`), and the result is a real yellow flag, not a clean pass: **36 of 60** inspected pseudo-documents (60%) were flagged on at least one dimension. Both the flag rate and the composite quality score move in the direction reason 2 (§12, hallucination risk) predicted — worse for lower-resource languages: EN 11/20 flagged (composite mean 3.487), DE 12/20 (3.375), SK 13/20 (3.188). Flagged examples include clear factual hallucinations (e.g. a pseudo-document for "who sold the louisiana territory to the united states?" inventing an incorrect 1810 date and reversing the France/Spain transaction direction) and cross-topic confusion (e.g. answering a query about M. Night Shyamalan with a passage about director James Wan instead). This is a preliminary, 20-query-per-language signal (§15.2's deliberate scope reduction) — not the final Extension-question answer, which requires the test-set comparison (§11.4, §15.8) — but it is independent, converging evidence for the same SK-specific pattern already seen in the dev-set ablation (§12).
+
+This is a deliberate scope reduction, not an oversight — flag it in the thesis write-up as an asymmetry between the two pipelines' quality-control rigor (2 human annotators + 1 LLM judge × 100 queries × model comparison, vs. 1 annotator × 20 queries × no comparison).
 
 ### 15.3 Step 2 — Enriched Input Construction (script 20, analog of script 09)
 
-Identical to §6.1–6.3, substituting the pseudo-document for the keyword string:
+Same overall approach as §6.1, substituting the pseudo-document for the keyword string — but the trimming mechanism genuinely differs, not just cosmetically: a pseudo-document is free-form prose with no list structure, so where script 09 trims *keywords* one at a time from the end, `scripts/20_build_enriched_pseudodoc_dataset.py` trims **words** one at a time instead:
 
 ```python
-def build_enriched_query(query: str, pseudo_document: str) -> str:
-    return f"{query} {SEP_TOKEN} {pseudo_document}"
+def build_enriched_query(query: str, pseudo_document: str, tokenizer) -> tuple[str, bool]:
+    """Join query + SEP + pseudo-document; trim words from the end (never the
+    query) if over MAX_LENGTH. Returns (enriched_query, was_trimmed)."""
+    words = pseudo_document.split()
+    enriched = f"{query} {SEP_TOKEN} {' '.join(words)}"
+    n_tokens = len(tokenizer(enriched, truncation=False)["input_ids"])
+    if n_tokens <= MAX_LENGTH:
+        return enriched, False
+
+    while len(words) > 1:
+        words.pop()
+        enriched = f"{query} {SEP_TOKEN} {' '.join(words)}"
+        n_tokens = len(tokenizer(enriched, truncation=False)["input_ids"])
+        if n_tokens <= MAX_LENGTH:
+            break
+    return enriched, True
 ```
 
-Pseudo-documents are capped at 128 tokens at generation time (§15.2, matching Query2doc's own setting), longer than keywords but still well within `gte-multilingual-base`'s 8192-token limit — the sequence-length safety net (§6.2) is not a binding constraint here either, but worth re-confirming empirically (log what fraction of enriched queries approach the limit) rather than assuming it's negligible as in §6.2.
+Pseudo-documents are capped at 128 tokens at generation time (§15.2, matching Query2doc's own setting), longer than keywords but still well within `gte-multilingual-base`'s 8192-token limit — the sequence-length safety net (§6.1) is not a binding constraint here either, and this has now been confirmed empirically, not just assumed: the real EN run trimmed 0 of 50,000 rows.
 
-Output: `data/enriched_pseudodoc/train_enriched_{lang}.jsonl`, same schema as `data/enriched/train_enriched_{lang}.jsonl` (§6.3).
+Output: `data/enriched_pseudodoc/train_enriched_{lang}.jsonl`, same schema as `data/enriched/train_enriched_{lang}.jsonl` (§6.2).
 
 ### 15.4 Step 3 — Phase 1: Teacher Training (script 21, analog of script 10)
 
@@ -985,7 +1134,7 @@ Script 16 is then **edited, not duplicated**, so both pipelines are evaluated by
 
 ### 15.8 Final Test-Set Evaluation (script 25) and the Extension delta
 
-Per §11.1's rule that test sets are touched exactly once, **script 25 runs after both pipelines' dev-set ablations are complete** — this is why the keyword pipeline's own test-set evaluation was deferred rather than run immediately after script 16 (§1, sequencing note). Script 25 evaluates, once: Baseline 1, the keyword-pipeline winner, and the pseudo-doc-pipeline winner, on the test sets, computing MRR@10/nDCG@10/Recall@100 and paired significance tests (§11.4) for every pair.
+Per §11.1's rule that test sets are touched exactly once, **script 25 runs after both pipelines' dev-set ablations are complete**. Script 25 evaluates, once: Baseline 1, the keyword-pipeline winner, and the pseudo-doc-pipeline winner, on the test sets, computing MRR@10/nDCG@10/Recall@100 and paired significance tests (§11.4) for every pair.
 
 **Extension delta:** delta = pseudo-doc-pipeline winner metrics − keyword-pipeline winner metrics (per language, per metric). Compare the size and direction of this delta between EN/DE and SK: if pseudo-docs underperform keywords disproportionately for SK, that's evidence the free-form generation in pseudo-documents hallucinates more in lower-resource Slovak — directly informing Sub-Q2 with a second, independent signal beyond the Main RQ's own (best variant − Baseline 1) comparison.
 
