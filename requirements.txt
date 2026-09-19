@@ -25,6 +25,7 @@ pytrec_eval==0.5    # Python binding for trec_eval, the standard IR scoring tool
 
 # ── Visualisation ────────────────────────────────────────────────────────────
 matplotlib>=3.9.0
+seaborn==0.13.2             # distribution plots for the prompt-version keyword analysis (prompt_eda/)
 
 # ── Utilities ────────────────────────────────────────────────────────────────
 tqdm==4.66.0

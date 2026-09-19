@@ -1,0 +1,23 @@
+[EN] fitting TfidfVectorizer on 94,842 distinct passages ...
+[EN] vocabulary: 121,009 terms
+[DE] fitting TfidfVectorizer on 94,842 distinct passages ...
+[DE] vocabulary: 242,106 terms
+[SK] fitting TfidfVectorizer on 94,842 distinct passages ...
+[SK] vocabulary: 224,669 terms
+
+==============================================================================
+language version  keywords  kw_per_query  median_idf  mean_idf  oov_rate_pct
+      DE      v1       880          8.80        8.99      8.84         24.67
+      DE      v2       918          9.18        8.93      8.98         19.69
+      DE      v3       743          7.43        8.60      8.60         13.24
+      EN      v1       967          9.67        7.33      7.55          2.79
+      EN      v2       923          9.23        7.25      7.41          0.69
+      EN      v3       716          7.16        7.26      7.49          0.53
+      SK      v1       886          8.86        8.35      8.44          9.68
+      SK      v2       883          8.83        8.34      8.38          4.03
+      SK      v3       703          7.03        8.15      8.24          4.09
+==============================================================================
+
+Wrote /home/c2410843021/MA_Query_Expansion_MLT26/prompt_eda/keyword_specificity.csv
+
+Wrote /home/c2410843021/MA_Query_Expansion_MLT26/prompt_eda/keyword_specificity.png
