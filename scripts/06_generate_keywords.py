@@ -8,8 +8,9 @@ different prompt path (build_prompt falls back to a plain completion ending
 in "Keywords:" for it, via _BASE_MODELS) rather than a system/user chat prompt.
 
 Keywords are generated in the same language as the query (EN→EN, DE→DE, SK→SK).
-Each unique training query gets a list of 5–10 keywords that a relevant document
-would contain. This is a one-time offline operation; results are stored as JSONL.
+Each unique training query gets a list of 5–10 topic/context keywords (see the
+"Prompt" section below for the v1/v2 distinction). This is a one-time offline
+operation; results are stored as JSONL.
 
 Input:
     data/processed/train_en.jsonl             (EN)
@@ -17,8 +18,12 @@ Input:
     data/processed/train_sk_madlad_7b.jsonl   (SK)
 
 Output:
-    data/keywords/keywords_{lang}_{model}.jsonl
+    data/keywords/keywords_{lang}_{model}.jsonl               (--prompt-version v1, default)
+    data/keywords/keywords_{lang}_{model}_prompt{version}.jsonl   (any other --prompt-version, e.g. _promptv2, _promptv3)
     Each line: {"query_id": ..., "query": ..., "language": ..., "keywords": [...]}
+    The suffix keeps each prompt version's output in its own file, so switching
+    --prompt-version can never resume-skip into or overwrite another version's
+    file for the same lang/model.
 
 Resumable: on startup, already-completed query_ids are read from the output file
 and skipped.  The output file is written line-by-line so an interrupted run loses
@@ -28,14 +33,16 @@ Usage:
     python scripts/06_generate_keywords.py --lang en --model eurollm-9b-instruct-2512
     python scripts/06_generate_keywords.py --lang de --model qwen3-14b --max-queries 100   # smoke test
     python scripts/06_generate_keywords.py --lang sk --model qwen3-14b-sk --device cpu
+    python scripts/06_generate_keywords.py --lang en --model eurollm-9b-instruct-2512 --prompt-version v3   # minimal topic/context prompt
 
     All implemented arguments:
-        --lang           en|de|sk                          required
-        --model          see MODELS registry / --help       required
-        --device         cpu|cuda                           default: cuda
-        --batch-size     N                                  default: 8
-        --max-queries    N                                  smoke-test: process at most N queries
-        --hf-push-every  N                                  push to HF every N generated queries, 0 to disable (default: 1000)
+        --lang            en|de|sk                          required
+        --model           see MODELS registry / --help       required
+        --prompt-version  v1|v2|v3                           default: v1 (see "Prompt" section below)
+        --device          cpu|cuda                           default: cuda
+        --batch-size      N                                  default: 8
+        --max-queries     N                                  smoke-test: process at most N queries
+        --hf-push-every   N                                  push to HF every N generated queries, 0 to disable (default: 1000)
 """
 
 import argparse
@@ -89,23 +96,46 @@ def get_input_path(lang: str) -> str:
     return os.path.join("data", "processed", f"train_{lang}.jsonl")
 
 
-def get_output_path(lang: str, model_key: str) -> str:
+def get_output_path(lang: str, model_key: str, prompt_version: str = "v1") -> str:
+    """v1 keeps the original, unsuffixed filename (every file already on disk was
+    generated with prompt v1, so this stays backward-compatible with no renaming).
+    v2 gets a distinct suffix so a v2 run can never collide with -- or silently
+    resume-skip into -- an existing v1 output file for the same lang/model."""
     out_dir = os.path.join("data", "keywords")
     os.makedirs(out_dir, exist_ok=True)
-    return os.path.join(out_dir, f"keywords_{lang}_{model_key}.jsonl")
+    suffix = "" if prompt_version == "v1" else f"_prompt{prompt_version}"
+    return os.path.join(out_dir, f"keywords_{lang}_{model_key}{suffix}.jsonl")
 
 
 # ---------------------------------------------------------------------------
 # Prompt
 # ---------------------------------------------------------------------------
+#
+# All three are kept directly runnable (not just in git history) so the prompt
+# comparison can be reproduced. Greedy decoding makes each one deterministic,
+# so re-running any version on the same queries reproduces its file exactly.
+#
+# v1: the original prompt, used for every unsuffixed keywords_*.jsonl on disk.
+#     Asks for terms "a highly relevant document would contain" -- which, for a
+#     factoid query, is the same thing as the answer. Hence answer leakage, e.g.
+#     "napoleon bonaparte" for a query asking who sold the Louisiana territory.
+# v2: structured INSTRUCTION/RULES/EXAMPLE, reframing the task as topic/context
+#     vocabulary and explicitly forbidding a named candidate answer. Fixes the
+#     leak for definitional queries, but on named-entity factoids the model
+#     tends to substitute a wrong entity rather than abstain (e.g. "harris
+#     county" for a town actually in Hardin County).
+# v3: minimal and positive. Drops the prohibition (it produced substitutions
+#     rather than abstention), the 5-keyword floor (it forced padding on thin
+#     queries), and the example block (it showed a dataset query's answer, which
+#     the model then paraphrased away from). States one task and one cap.
 
-SYSTEM_PROMPT = (
+SYSTEM_PROMPT_V1 = (
     "You are a search assistant specialised in information retrieval. "
     "Your responses consist solely of comma-separated keyword lists — "
     "no explanations, no numbering, no extra text."
 )
 
-USER_TEMPLATE = (
+USER_TEMPLATE_V1 = (
     "Generate between 5 and 10 keywords (no more than 10, no fewer than 5) that a highly relevant document would contain for the following search query. "
     "Include synonyms and key phrases. "
     "Do NOT repeat the keywords. "
@@ -114,11 +144,78 @@ USER_TEMPLATE = (
     "Query: {query}"
 )
 
+SYSTEM_PROMPT_V2 = (
+    "You are a search assistant specialised in information retrieval query expansion. "
+    "Your responses consist solely of comma-separated keyword lists — "
+    "no explanations, no numbering, no extra text."
+)
+
+USER_TEMPLATE_V2 = (
+    "INSTRUCTION:\n"
+    "Generate between 5 and 10 keywords that describe the TOPIC and CONTEXT of the search query below "
+    "— terms a search engine would use to understand what the query is about. This is for query "
+    "expansion, not for answering the query.\n\n"
+
+    "RULES:\n"
+    "- Do NOT answer the query, and do NOT propose a specific candidate answer — no person's name, "
+    "exact date, specific number, or named entity that would resolve the question — whether or not you "
+    "believe it is correct. Describe the topic and category of what is being asked about instead.\n"
+    "- Include synonyms and related key phrases.\n"
+    "- Do NOT repeat keywords.\n"
+    "- Output between 5 and 10 keywords (no more than 10, no fewer than 5).\n"
+    "- Output the keywords in {language} ONLY.\n"
+    "- Output ONLY the keywords, comma-separated. No explanations, no numbering, no extra text.\n\n"
+
+    "EXAMPLE:\n"
+    "{example}\n\n"
+
+    "Query: {query}"
+)
+
+EXAMPLES_V2 = {
+    "en": (
+        "Query: who sold the louisiana territory to the united states?\n"
+        "Bad (reveals the answer): napoleon bonaparte, france, louisiana purchase\n"
+        "Good (topic/context only): louisiana purchase, territorial sale, colonial history, "
+        "treaty of paris, 1803, french colonial america, westward expansion"
+    ),
+    "de": (
+        "Query: wer hat das gebiet von louisiana an die vereinigten staaten verkauft?\n"
+        "Bad (verrät die Antwort): napoleon bonaparte, frankreich, louisiana-kauf\n"
+        "Good (nur Thema/Kontext): louisiana-kauf, gebietsverkauf, kolonialgeschichte, "
+        "vertrag von paris, 1803, französisches kolonialamerika, westexpansion"
+    ),
+    "sk": (
+        "Query: Kto predal územie Louisiany Spojeným štátom americkým?\n"
+        "Bad (prezrádza odpoveď): napoleon bonaparte, francúzsko, kúpa louisiany\n"
+        "Good (iba téma/kontext): kúpa louisiany, predaj územia, koloniálna história, "
+        "parížska zmluva, 1803, francúzska koloniálna amerika, expanzia na západ"
+    ),
+}
+
+SYSTEM_PROMPT_V3 = (
+    "You are a search assistant. You reply only with a comma-separated list of keywords."
+)
+
+USER_TEMPLATE_V3 = (
+    "Describe what this search query is about, as a librarian would file it: "
+    "the subject area, the general concepts involved, and common synonyms for "
+    "the terms in the query.\n\n"
+    "Give up to 8 keywords in {language}, comma-separated.\n\n"
+    "Query: {query}"
+)
+
+PROMPTS = {
+    "v1": {"system": SYSTEM_PROMPT_V1, "template": USER_TEMPLATE_V1, "examples": None},
+    "v2": {"system": SYSTEM_PROMPT_V2, "template": USER_TEMPLATE_V2, "examples": EXAMPLES_V2},
+    "v3": {"system": SYSTEM_PROMPT_V3, "template": USER_TEMPLATE_V3, "examples": None},
+}
+
 
 LANGUAGE_NAMES = {"en": "English", "de": "German", "sk": "Slovak"}
 
 
-def build_prompt(query: str, lang: str, tokenizer, model_key: str = "") -> str:
+def build_prompt(query: str, lang: str, tokenizer, model_key: str = "", prompt_version: str = "v1") -> str:
     """Format the query as a chat prompt using the model's template.
 
     Falls back to merging the system prompt into the user turn for models
@@ -126,11 +223,16 @@ def build_prompt(query: str, lang: str, tokenizer, model_key: str = "") -> str:
     chat template at all, so they get a plain completion-style prompt ending
     in "Keywords:" to prime the continuation.
     """
-    user_content = USER_TEMPLATE.format(query=query, language=LANGUAGE_NAMES[lang])
+    prompt = PROMPTS[prompt_version]
+    format_kwargs = {"query": query, "language": LANGUAGE_NAMES[lang]}
+    if prompt["examples"] is not None:
+        format_kwargs["example"] = prompt["examples"][lang]
+    system_prompt = prompt["system"]
+    user_content = prompt["template"].format(**format_kwargs)
     if model_key in _BASE_MODELS:
-        return f"{SYSTEM_PROMPT}\n\n{user_content}\nKeywords:"
+        return f"{system_prompt}\n\n{user_content}\nKeywords:"
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": system_prompt},
         {"role": "user",   "content": user_content},
     ]
     extra_kwargs = {"enable_thinking": False} if model_key in _NO_THINK_MODELS else {}
@@ -140,7 +242,7 @@ def build_prompt(query: str, lang: str, tokenizer, model_key: str = "") -> str:
         )
     except Exception:
         messages_fallback = [
-            {"role": "user", "content": f"{SYSTEM_PROMPT}\n\n{user_content}"}
+            {"role": "user", "content": f"{system_prompt}\n\n{user_content}"}
         ]
         return tokenizer.apply_chat_template(
             messages_fallback, tokenize=False, add_generation_prompt=True, **extra_kwargs
@@ -157,6 +259,12 @@ _STRIP_PREFIXES = (
     "Schlüsselwörter:", "schlüsselwörter:",
     "Kľúčové slová:", "kľúčové slová:",
 )
+
+# Punctuation trimmed from each keyword's edges. Quotes are included because some
+# models emit quoted lists -- and put the separating comma *inside* the quotes
+# ('"ocean waves," "tidal energy,"'), which otherwise leaves stray quote
+# characters glued to the keyword after the split on commas.
+_STRIP_CHARS = " .,;:-–\"'“”‘’"
 
 
 def parse_keywords(raw: str, truncated: bool = False) -> list[str]:
@@ -185,7 +293,7 @@ def parse_keywords(raw: str, truncated: bool = False) -> list[str]:
             if keyword_line.lower().startswith(prefix.lower()):
                 keyword_line = keyword_line[len(prefix):].strip()
                 break
-    keywords = [kw.strip(" .,;:-–").lower() for kw in keyword_line.split(",")]
+    keywords = [kw.strip(_STRIP_CHARS).lower() for kw in keyword_line.split(",")]
     keywords = [kw for kw in keywords if kw]
     if truncated and keywords:
         keywords = keywords[:-1]
@@ -289,7 +397,7 @@ def generate_batch(
             **inputs,
             max_new_tokens=max_new_tokens,
             do_sample=False,
-            no_repeat_ngram_size=3,
+            # no_repeat_ngram_size=3,
             pad_token_id=tokenizer.eos_token_id,
         )
 
@@ -338,6 +446,21 @@ def main():
         ),
     )
     parser.add_argument(
+        "--prompt-version",
+        default="v1",
+        choices=list(PROMPTS.keys()),
+        help=(
+            "'v1' (default) = the original prompt every existing keywords_*.jsonl file was generated "
+            "with; asks for terms a relevant document would contain, which leaks the answer on factoid "
+            "queries (e.g. 'napoleon bonaparte' for a query about who sold the Louisiana territory). "
+            "'v2' = structured INSTRUCTION/RULES/EXAMPLE that forbids naming a candidate answer. "
+            "'v3' = minimal positive phrasing, no prohibition, no example, no minimum keyword count. "
+            "Output filename is unsuffixed for v1 (matches existing files) and suffixed '_prompt<version>' "
+            "otherwise -- so runs of different versions never collide with, or resume-skip into, each "
+            "other's files."
+        ),
+    )
+    parser.add_argument(
         "--device",
         default="cuda",
         choices=["cpu", "cuda"],
@@ -369,7 +492,7 @@ def main():
     args = parser.parse_args()
 
     input_path  = get_input_path(args.lang)
-    output_path = get_output_path(args.lang, args.model)
+    output_path = get_output_path(args.lang, args.model, args.prompt_version)
     model_name  = MODELS[args.model]
 
     if not os.path.exists(input_path):
@@ -435,7 +558,7 @@ def main():
                 qids    = [b[0] for b in batch]
                 queries = [b[1] for b in batch]
 
-                prompts     = [build_prompt(q, args.lang, tokenizer, args.model) for q in queries]
+                prompts     = [build_prompt(q, args.lang, tokenizer, args.model, args.prompt_version) for q in queries]
                 raw_outputs, truncated_flags = generate_batch(prompts, model, tokenizer, gen_device)
 
                 for qid, query, raw, truncated in zip(qids, queries, raw_outputs, truncated_flags):
