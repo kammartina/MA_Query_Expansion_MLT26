@@ -1,8 +1,7 @@
 Dev-set ablation report
-Generated: 2026-08-12T11:13:15
+Generated: 2026-09-19T10:49:17
 Languages: EN, DE, SK
 Top-k (retrieval depth / Recall@k): 100
-NOTE: --configs restricted this run to: pseudodoc_variant1_dist_only, pseudodoc_variant2_cont_only, pseudodoc_variant3_combined_fixed, pseudodoc_variant4_warmup (other entries below are merged in from a previous run).
 
 MRR@10
 | Configuration                       | EN      | DE      | SK      |
@@ -10,9 +9,9 @@ MRR@10
 | baseline1_naive                     | 0.5961  | 0.4668  | 0.4077  |
 | variant1_dist_only                  | 0.5980  | 0.5109  | 0.4482  |
 | variant2_cont_only                  | 0.5826  | 0.4966  | 0.4391  |
-| variant3_combined_fixed             | 0.5828  | 0.4938  | 0.4363  |
+| variant3_combined_fixed             | 0.5828  | 0.4938  | 0.4364  |
 | variant4_warmup                     | 0.5890  | 0.5014  | 0.4431  |
-| pseudodoc_variant1_dist_only        | 0.6017  | 0.5128  | 0.4478  |
+| pseudodoc_variant1_dist_only        | 0.6017  | 0.5128  | 0.4477  |
 | pseudodoc_variant2_cont_only        | 0.5849  | 0.4967  | 0.4362  |
 | pseudodoc_variant3_combined_fixed   | 0.5836  | 0.4977  | 0.4335  |
 | pseudodoc_variant4_warmup           | 0.5859  | 0.5012  | 0.4374  |
@@ -50,7 +49,7 @@ Keyword-pipeline variant selection (by mean nDCG@10 across languages):
   variant3_combined_fixed            mean nDCG@10 = 0.5714
 
 Pseudo-doc-pipeline variant selection (by mean nDCG@10 across languages):
-  pseudodoc_variant1_dist_only       mean nDCG@10 = 0.5868  <-- best
+  pseudodoc_variant1_dist_only       mean nDCG@10 = 0.5867  <-- best
   pseudodoc_variant4_warmup          mean nDCG@10 = 0.5751
   pseudodoc_variant2_cont_only       mean nDCG@10 = 0.5719
   pseudodoc_variant3_combined_fixed  mean nDCG@10 = 0.5711
@@ -58,4 +57,4 @@ Pseudo-doc-pipeline variant selection (by mean nDCG@10 across languages):
 Head-to-head delta: pseudodoc_variant1_dist_only (pseudo-doc) - variant1_dist_only (keyword), per language:
   EN: MRR@10 +0.0036  nDCG@10 +0.0019  Recall@100 -0.0009
   DE: MRR@10 +0.0019  nDCG@10 +0.0009  Recall@100 +0.0026
-  SK: MRR@10 -0.0004  nDCG@10 -0.0015  Recall@100 -0.0060
+  SK: MRR@10 -0.0006  nDCG@10 -0.0016  Recall@100 -0.0060
