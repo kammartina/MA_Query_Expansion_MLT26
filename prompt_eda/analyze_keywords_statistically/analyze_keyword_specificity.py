@@ -28,13 +28,13 @@ Input:
     data/keywords/keywords_{lang}_{model}.jsonl                  (script 06, prompt v1)
     data/keywords/keywords_{lang}_{model}_promptv{2,3}.jsonl     (script 06, prompt v2/v3)
 
-Output:
-    prompt_eda/keyword_specificity.csv   -- per-keyword measurements, long format
-    prompt_eda/keyword_specificity.png   -- specificity distribution + OOV rate, per language
+Output (written next to this script):
+    prompt_eda/analyze_keywords_statistically/keyword_specificity.csv   -- per-keyword measurements, long format
+    prompt_eda/analyze_keywords_statistically/keyword_specificity.png   -- specificity distribution + OOV rate, per language
     Summary table is printed to stdout.
 
 Usage:
-    python prompt_eda/analyze_keyword_specificity.py 2>&1 | tee logs/keyword_specificity.log
+    python prompt_eda/analyze_keywords_statistically/analyze_keyword_specificity.py 2>&1 | tee logs/keyword_specificity.log
 
     All implemented arguments:
         --langs     en de sk   languages to analyse, default: all three
@@ -51,10 +51,11 @@ import pandas as pd
 import seaborn as sns
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(SCRIPT_DIR))   # prompt_eda/<subfolder>/ -> repo root
 PROCESSED_DIR = os.path.join(ROOT, "data", "processed")
 KEYWORDS_DIR = os.path.join(ROOT, "data", "keywords")
-OUT_DIR = os.path.join(ROOT, "prompt_eda")
+OUT_DIR = SCRIPT_DIR
 
 TRAIN_FILES = {
     "en": "train_en.jsonl",
