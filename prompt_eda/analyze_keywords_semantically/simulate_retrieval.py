@@ -1,35 +1,47 @@
 """
-Small-scale retrieval simulation to choose a keyword prompt version before
-committing to a full pipeline run (script 06 --prompt-version).
+Retrieval simulation to choose a keyword prompt version before committing to a
+full pipeline run (script 06 --prompt-version).
 
 Rather than scoring keywords by a proxy, this measures whether they help find
-the right passage. For each query in the smoke-test window it builds the
-enriched query exactly as script 09 does, ranks a pool of passages drawn from
-that same window, and scores the ranking with the same metrics script 16 uses.
-Four configurations are compared per language: the plain query with no keywords
-(the reference), then prompt v1, v2 and v3.
+the right passage -- searched against the REAL, FULL passage collection
+(indexes/faiss_baseline1_{lang}.index, 201,642 passages/language, script 15),
+not a small synthetic pool. An earlier version of this script built its own
+~900-passage pool from the 100 sample queries' own triples; the plain query
+alone already scored ~0.97-0.995 MRR@10 against that pool, a ceiling that left
+no room for any prompt version to show a difference. Searching the same index
+your real dev-set evaluation (script 16) uses reproduces that evaluation's
+actual difficulty -- there, the same off-the-shelf model scores ~0.5-0.6
+nDCG@10 (see results/dev/ablation_results.json, config baseline1_naive).
+
+For each of the first --limit training queries, builds the enriched query
+exactly as script 09 does, searches Baseline 1's index, and scores with the
+same metrics script 16 uses. Four configurations are compared per language:
+the plain query with no keywords (the reference), then prompt v1, v2 and v3.
 
 No training is involved -- the off-the-shelf base encoder is used for both
-queries and passages, so this measures what enrichment does to retrieval before
-any distillation, not the quality of a trained student. It is a screening tool
-for prompt selection, not a substitute for the dev-set ablation (script 16).
+queries and passages (matching Baseline 1's encoder exactly, since this reuses
+its index), so this measures what enrichment does to retrieval before any
+distillation, not the quality of a trained student. It is a screening tool for
+prompt selection, not a substitute for the dev-set ablation (script 16), which
+runs on the held-out dev queries with the fine-tuned student encoders.
 
 IMPORTANT -- this metric rewards answer leakage. A keyword list containing the
 answer makes the gold passage trivially easy to find, so a leaky prompt scores
 well here. The score says which prompt helps retrieval, not whether that help is
 legitimate; the leakage question needs separate (human) judgement.
 
-What was compied from the pipeline for this simulation:
+What was copied from the pipeline for this simulation:
   - SEP_TOKEN and the enriched-query format: scripts/09_build_enriched_dataset.py:56,85
     KEEP IN SYNC -- if script 09's format changes, this simulation silently starts
     testing an input the pipeline never produces.
-  - Encoder id and encode() settings: scripts/16_evaluate_dev.py:82,143-149
-  - compute_metrics(): scripts/16_evaluate_dev.py (pytrec_eval version)
+  - Encoder id, encode() settings, load_index(), compute_metrics():
+    scripts/16_evaluate_dev.py (BASE_MODEL, retrieve(), pytrec_eval-based compute_metrics())
 
 Input:
-    data/processed/train_{lang}.jsonl                            (script 02/03)
-    data/keywords/keywords_{lang}_{model}.jsonl                  (script 06, prompt v1)
-    data/keywords/keywords_{lang}_{model}_promptv{2,3}.jsonl     (script 06, prompt v2/v3)
+    indexes/faiss_baseline1_{lang}.index / _ids.json              (script 15, full 201,642-passage collection)
+    data/processed/train_{lang}.jsonl                              (script 02/03, for query text + gold passage id)
+    data/keywords/keywords_{lang}_{model}.jsonl                    (script 06, prompt v1)
+    data/keywords/keywords_{lang}_{model}_promptv{2,3}.jsonl       (script 06, prompt v2/v3)
 
 Output (written next to this script):
     prompt_eda/analyze_keywords_semantically/simulated_retrieval.csv   -- one row per language/config/metric
@@ -44,12 +56,14 @@ Usage:
         --limit       N          queries per language, default: 100 (the smoke-test window)
         --model       NAME       keyword-generation model, default: eurollm-9b-instruct-2512
         --batch-size  N          encoding batch size, default: 128
+        --top-k       N          retrieval depth passed to FAISS search, default: 100
 """
 
 import argparse
 import json
 import os
 
+import faiss
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -62,9 +76,10 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(SCRIPT_DIR))   # prompt_eda/<subfolder>/ -> repo root
 PROCESSED_DIR = os.path.join(ROOT, "data", "processed")
 KEYWORDS_DIR = os.path.join(ROOT, "data", "keywords")
+INDEXES_DIR = os.path.join(ROOT, "indexes")
 OUT_DIR = SCRIPT_DIR
 
-BASE_MODEL = "Alibaba-NLP/gte-multilingual-base"   # scripts/16_evaluate_dev.py:82
+BASE_MODEL = os.path.join(ROOT, "models", "teacher")   # the only encoder trained on query+keywords input at all (script 10)
 SEP_TOKEN = "</s>"                                  # scripts/09_build_enriched_dataset.py:56
 
 TRAIN_FILES = {
@@ -87,15 +102,11 @@ def keyword_path(lang: str, model: str, version: str) -> str:
     return os.path.join(KEYWORDS_DIR, f"keywords_{lang}_{model}{suffix}.jsonl")
 
 
-def load_window(lang: str, limit: int) -> tuple[dict, dict, dict]:
-    """Read the first `limit` training rows.
-
-    Returns (queries, qrels, pool) where pool maps passage_id -> text and holds
-    every positive and negative passage in the window, so the correct passage
-    for each query is always present and the negatives supply the distractors.
-    """
+def load_window(lang: str, limit: int) -> tuple[dict, dict]:
+    """Read the first `limit` training rows. Returns (queries, qrels); qrels'
+    gold passage id is looked up in the FULL index below, not a local pool."""
     path = os.path.join(PROCESSED_DIR, TRAIN_FILES[lang])
-    queries, qrels, pool = {}, {}, {}
+    queries, qrels = {}, {}
     with open(path, encoding="utf-8") as f:
         for i, line in enumerate(f):
             if i >= limit:
@@ -103,12 +114,20 @@ def load_window(lang: str, limit: int) -> tuple[dict, dict, dict]:
             row = json.loads(line)
             qid = row["query_id"]
             queries[qid] = row["query"]
-            pos = row["positive_passage"]
-            qrels[qid] = {pos["id"]: 1}
-            pool[pos["id"]] = pos["text"]
-            for neg in row["negative_passages"]:
-                pool[neg["id"]] = neg["text"]
-    return queries, qrels, pool
+            qrels[qid] = {row["positive_passage"]["id"]: 1}
+    return queries, qrels
+
+
+def load_index(lang: str) -> tuple["faiss.Index", list]:
+    """scripts/16_evaluate_dev.py load_index(), pointed at Baseline 1's index
+    (script 15) -- the real, full 201,642-passage collection, off-the-shelf
+    encoder, matching this script's own query encoder."""
+    index_path = os.path.join(INDEXES_DIR, f"faiss_{lang}.index")
+    ids_path = os.path.join(INDEXES_DIR, f"faiss_{lang}_ids.json")
+    index = faiss.read_index(index_path)
+    with open(ids_path, encoding="utf-8") as f:
+        id_map = json.load(f)
+    return index, id_map
 
 
 def load_keywords(lang: str, model: str, version: str) -> dict[str, list[str]]:
@@ -156,25 +175,27 @@ def compute_metrics(results: dict, qrels: dict, k_mrr: int = 10, k_ndcg: int = 1
     }
 
 
-def rank(query_embs: np.ndarray, qids: list[str], pool_embs: np.ndarray,
-         pool_ids: list[str], top_k: int = 100) -> dict:
-    """Exhaustive cosine ranking. The pool is ~1k passages, so this is exact and
-    instant -- FAISS (scripts 14/15) exists for approximate search over millions."""
-    sims = query_embs @ pool_embs.T
-    top = np.argsort(-sims, axis=1)[:, :top_k]
-    return {
-        qid: [(pool_ids[j], float(sims[row, j])) for j in top[row]]
-        for row, qid in enumerate(qids)
-    }
+def rank(query_embs: np.ndarray, qids: list[str], index: "faiss.Index",
+         id_map: list, top_k: int) -> dict:
+    """scripts/16_evaluate_dev.py retrieve() -- FAISS search over the full index,
+    in place of the earlier version's exact matmul over a small local pool."""
+    scores, indices = index.search(query_embs, top_k)  # type: ignore
+    results = {}
+    for row, qid in enumerate(qids):
+        results[qid] = [
+            (id_map[idx], float(scores[row][j]))
+            for j, idx in enumerate(indices[row])
+            if idx != -1
+        ]
+    return results
 
 
 def simulate_language(model: SentenceTransformer, lang: str, kw_model: str,
-                      limit: int, batch_size: int) -> list[dict]:
-    queries, qrels, pool = load_window(lang, limit)
-    pool_ids = list(pool)
-    print(f"[{lang.upper()}] {len(queries)} queries, pool of {len(pool_ids):,} passages")
-
-    pool_embs = encode(model, [pool[pid] for pid in pool_ids], batch_size)
+                      limit: int, batch_size: int, top_k: int) -> list[dict]:
+    queries, qrels = load_window(lang, limit)
+    index, id_map = load_index(lang)
+    print(f"[{lang.upper()}] {len(queries)} queries against the full "
+          f"{index.ntotal:,}-passage Baseline 1 index")
     qids = list(queries)
 
     records = []
@@ -185,7 +206,7 @@ def simulate_language(model: SentenceTransformer, lang: str, kw_model: str,
             keywords = load_keywords(lang, kw_model, config)
             texts = [build_enriched_query(queries[qid], keywords[qid]) for qid in qids]
 
-        ranked = rank(encode(model, texts, batch_size), qids, pool_embs, pool_ids)
+        ranked = rank(encode(model, texts, batch_size), qids, index, id_map, top_k)
         metrics = compute_metrics(ranked, qrels)
         print(f"  {config:<6} " + "  ".join(f"{m}={metrics[m]:.4f}" for m in METRICS))
         records.extend(
@@ -228,21 +249,22 @@ def plot(df: pd.DataFrame, out_path: str) -> None:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Rank a small passage pool with plain vs keyword-enriched queries, "
-                    "to screen prompt versions before a full pipeline run.")
+        description="Search Baseline 1's full FAISS index with plain vs keyword-enriched "
+                    "queries, to screen prompt versions before a full pipeline run.")
     parser.add_argument("--langs", nargs="+", default=list(TRAIN_FILES), choices=list(TRAIN_FILES))
     parser.add_argument("--limit", type=int, default=100, help="Queries per language (default: 100).")
     parser.add_argument("--model", default="eurollm-9b-instruct-2512", help="Keyword-generation model.")
     parser.add_argument("--batch-size", type=int, default=128, help="Encoding batch size (default: 128).")
+    parser.add_argument("--top-k", type=int, default=100, help="FAISS retrieval depth (default: 100).")
     args = parser.parse_args()
 
     print(f"Loading encoder: {BASE_MODEL}")
-    encoder = SentenceTransformer(BASE_MODEL, trust_remote_code=True)
+    encoder = SentenceTransformer(BASE_MODEL, trust_remote_code=True)   # scripts/16_evaluate_dev.py:284
     encoder.eval()
 
     records = []
     for lang in args.langs:
-        records.extend(simulate_language(encoder, lang, args.model, args.limit, args.batch_size))
+        records.extend(simulate_language(encoder, lang, args.model, args.limit, args.batch_size, args.top_k))
 
     df = pd.DataFrame(records)
     wide = df.pivot_table(index=["language", "config"], columns="metric", values="score").reset_index()

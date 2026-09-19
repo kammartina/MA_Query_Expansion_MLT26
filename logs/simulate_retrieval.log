@@ -1,0 +1,41 @@
+/home/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+The tokenizer you are loading from '/home/c2410843021/MA_Query_Expansion_MLT26/models/teacher' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+Loading encoder: /home/c2410843021/MA_Query_Expansion_MLT26/models/teacher
+[EN] 100 queries against the full 201,642-passage Baseline 1 index
+  plain  MRR@10=0.7918  nDCG@10=0.8362
+  v1     MRR@10=0.8092  nDCG@10=0.8540
+  v2     MRR@10=0.8105  nDCG@10=0.8523
+  v3     MRR@10=0.8193  nDCG@10=0.8590
+[DE] 100 queries against the full 201,642-passage Baseline 1 index
+  plain  MRR@10=0.6967  nDCG@10=0.7432
+  v1     MRR@10=0.7142  nDCG@10=0.7739
+  v2     MRR@10=0.7080  nDCG@10=0.7643
+  v3     MRR@10=0.7235  nDCG@10=0.7786
+[SK] 100 queries against the full 201,642-passage Baseline 1 index
+  plain  MRR@10=0.5920  nDCG@10=0.6359
+  v1     MRR@10=0.5774  nDCG@10=0.6265
+  v2     MRR@10=0.5787  nDCG@10=0.6300
+  v3     MRR@10=0.5694  nDCG@10=0.6211
+
+==============================================================
+language config  MRR@10  nDCG@10
+      DE  plain  0.6967   0.7432
+      DE     v1  0.7142   0.7739
+      DE     v2  0.7080   0.7643
+      DE     v3  0.7235   0.7786
+      EN  plain  0.7918   0.8362
+      EN     v1  0.8092   0.8540
+      EN     v2  0.8105   0.8523
+      EN     v3  0.8193   0.8590
+      SK  plain  0.5920   0.6359
+      SK     v1  0.5774   0.6265
+      SK     v2  0.5787   0.6300
+      SK     v3  0.5694   0.6211
+==============================================================
+
+NOTE: a prompt that leaks the answer into its keywords scores well here by construction. This ranks prompts by retrieval help, not by legitimacy.
+
+Wrote /home/c2410843021/MA_Query_Expansion_MLT26/prompt_eda/analyze_keywords_semantically/simulated_retrieval.csv
+
+Wrote /home/c2410843021/MA_Query_Expansion_MLT26/prompt_eda/analyze_keywords_semantically/simulated_retrieval.png
