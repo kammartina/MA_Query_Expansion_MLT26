@@ -32,8 +32,8 @@ against since Sec 11.1). Consequently:
     select_best_variant), not hardcoded -- so this script cannot silently
     go stale if a future dev-set re-run changes which variant wins.
 
-Metrics (Sec 11.2): MRR@10, nDCG@10, Recall@100, computed per language, same
-formulas as script 16. Per-query scores are kept (not just the mean) because
+Metrics (Sec 11.2): MRR@10, nDCG@10, Recall@100, computed per language via
+pytrec_eval, same as script 16. Per-query scores are kept (not just the mean) because
 the paired significance test (Sec 11.4, scipy.stats.ttest_rel) needs matched
 per-query pairs, not aggregates -- this is the gap script 16 has, since it
 only ever needed dev-set point estimates for variant selection.
@@ -79,10 +79,11 @@ Usage:
 import argparse
 import datetime
 import json
-import math
 import os
 
 import faiss
+import numpy as np
+import pytrec_eval
 import torch
 from scipy import stats
 from sentence_transformers import SentenceTransformer
@@ -177,48 +178,43 @@ def retrieve(model: SentenceTransformer, queries: dict, index: faiss.Index, id_m
 
 def compute_metrics_per_query(results: dict, qrels: dict, k_mrr: int = 10, k_ndcg: int = 10,
                                k_recall: int = 100) -> dict:
-    """Same MRR@10 / nDCG@10 / Recall@100 formulas as script 16's compute_metrics, but returns
-    the per-query breakdown instead of collapsing straight to the mean -- script 25 needs the
-    per-query scores for the paired significance test (Sec 11.4); script 16 never did, since
-    dev-set variant selection only ever compared means.
+    """Same MRR@10 / nDCG@10 / Recall@100 as script 16's compute_metrics -- scored by
+    pytrec_eval, not hand-rolled formulas -- but returns the per-query breakdown instead of
+    collapsing straight to the mean -- script 25 needs the per-query scores for the paired
+    significance test (Sec 11.4); script 16 never did, since dev-set variant selection only
+    ever compared means.
 
     results: {query_id: [(passage_id, score), ...]} sorted by score descending.
     qrels: {query_id: {passage_id: relevance_label}} where label >= 1 means relevant.
     Returns {query_id: {"MRR@10": .., "nDCG@10": .., f"Recall@{k_recall}": ..}}.
     """
     recall_key = f"Recall@{k_recall}"
-    per_query = {}
 
-    for qid, ranked_list in results.items():
-        relevant = set(pid for pid, rel in qrels.get(qid, {}).items() if rel >= 1)
-        if not relevant:
-            continue
+    qrel = {qid: rels for qid, rels in
+            ((qid, {pid: rel for pid, rel in rels.items() if rel >= 1}) for qid, rels in qrels.items())
+            if rels}
 
-        mrr = 0.0
-        for rank, (pid, _) in enumerate(ranked_list[:k_mrr], start=1):
-            if pid in relevant:
-                mrr = 1.0 / rank
-                break
+    run_cutoff = {qid: dict(ranked[:k_recall]) for qid, ranked in results.items() if qid in qrel}
+    run_mrr = {qid: dict(ranked[:k_mrr]) for qid, ranked in results.items() if qid in qrel}
 
-        dcg = sum(1.0 / math.log2(rank + 1)
-                  for rank, (pid, _) in enumerate(ranked_list[:k_ndcg], start=1)
-                  if pid in relevant)
-        ideal_dcg = sum(1.0 / math.log2(rank + 1) for rank in range(1, min(len(relevant), k_ndcg) + 1))
-        ndcg = dcg / ideal_dcg if ideal_dcg > 0 else 0.0
+    ndcg_key, recall_key_pte = f"ndcg_cut_{k_ndcg}", f"recall_{k_recall}"
+    scores_cutoff = pytrec_eval.RelevanceEvaluator(qrel, {f"ndcg_cut.{k_ndcg}", f"recall.{k_recall}"}).evaluate(run_cutoff)
+    scores_mrr = pytrec_eval.RelevanceEvaluator(qrel, {"recip_rank"}).evaluate(run_mrr)
 
-        retrieved = set(pid for pid, _ in ranked_list[:k_recall])
-        recall = len(relevant & retrieved) / len(relevant)
-
-        per_query[qid] = {"MRR@10": mrr, "nDCG@10": ndcg, recall_key: recall}
-
-    return per_query
+    return {
+        qid: {
+            "MRR@10": scores_mrr[qid]["recip_rank"],
+            "nDCG@10": scores_cutoff[qid][ndcg_key],
+            recall_key: scores_cutoff[qid][recall_key_pte],
+        }
+        for qid in qrel
+    }
 
 
 def aggregate_metrics(per_query: dict) -> dict:
     """Mean over queries, per metric -- same numbers script 16 would have reported."""
     metric_names = next(iter(per_query.values())).keys()
-    n = len(per_query)
-    return {m: sum(v[m] for v in per_query.values()) / n for m in metric_names}
+    return {m: float(np.mean([v[m] for v in per_query.values()])) for m in metric_names}
 
 
 def resolve_pipeline_winner(dev_results: dict, variant_configs: list, langs: list) -> str:
@@ -256,8 +252,8 @@ def paired_significance(per_query_a: dict, per_query_b: dict, metric: str, alpha
     scores_b = [per_query_b[qid][metric] for qid in common_qids]
     t_stat, p_value = stats.ttest_rel(scores_a, scores_b)
     t_stat, p_value = float(t_stat), float(p_value)
-    mean_a = sum(scores_a) / len(scores_a)
-    mean_b = sum(scores_b) / len(scores_b)
+    mean_a = float(np.mean(scores_a))
+    mean_b = float(np.mean(scores_b))
     return {
         "n_queries": len(common_qids),
         "mean_a": mean_a,

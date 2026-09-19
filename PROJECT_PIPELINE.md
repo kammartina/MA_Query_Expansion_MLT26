@@ -860,45 +860,38 @@ Recall@100 = (# relevant passages in top 100) / (total # relevant passages for q
 
 ### 11.3 Implementation
 
+Scored by `pytrec_eval` (the Python binding for `trec_eval`, the standard IR
+scoring tool most published retrieval results are computed with), not
+hand-rolled formulas. `trec_eval` has no cutoff-parameterized reciprocal-rank
+measure, so MRR@k is obtained by truncating each query's ranking to its first
+k results before scoring with the uncut `recip_rank` measure -- the same
+method the official MS MARCO eval script uses. nDCG@k and Recall@k use
+`trec_eval`'s native cutoff measures (`ndcg_cut.k`, `recall.k`) directly.
+
 ```python
+import numpy as np
+import pytrec_eval
+
 def compute_metrics(results: dict, qrels: dict, k_mrr=10, k_ndcg=10, k_recall=100):
     """
     results: {query_id: [(passage_id, score), ...]} sorted by score descending
     qrels: {query_id: {passage_id: relevance_label}} where label >= 1 means relevant
     """
-    mrr_scores = []
-    ndcg_scores = []
-    recall_scores = []
-    
-    for qid, ranked_list in results.items():
-        relevant = set(pid for pid, rel in qrels.get(qid, {}).items() if rel >= 1)
-        if not relevant:
-            continue
-        
-        # MRR@10
-        mrr = 0.0
-        for rank, (pid, _) in enumerate(ranked_list[:k_mrr], start=1):
-            if pid in relevant:
-                mrr = 1.0 / rank
-                break
-        mrr_scores.append(mrr)
-        
-        # nDCG@10
-        import math
-        dcg = sum(1.0 / math.log2(rank + 1)
-                  for rank, (pid, _) in enumerate(ranked_list[:k_ndcg], start=1)
-                  if pid in relevant)
-        ideal_dcg = sum(1.0 / math.log2(rank + 1) for rank in range(1, min(len(relevant), k_ndcg) + 1))
-        ndcg_scores.append(dcg / ideal_dcg if ideal_dcg > 0 else 0.0)
-        
-        # Recall@100
-        retrieved = set(pid for pid, _ in ranked_list[:k_recall])
-        recall_scores.append(len(relevant & retrieved) / len(relevant))
-    
+    qrel = {qid: rels for qid, rels in
+            ((qid, {pid: rel for pid, rel in rels.items() if rel >= 1}) for qid, rels in qrels.items())
+            if rels}
+
+    run_cutoff = {qid: dict(ranked[:k_recall]) for qid, ranked in results.items() if qid in qrel}
+    run_mrr = {qid: dict(ranked[:k_mrr]) for qid, ranked in results.items() if qid in qrel}
+
+    ndcg_key, recall_key = f"ndcg_cut_{k_ndcg}", f"recall_{k_recall}"
+    scores_cutoff = pytrec_eval.RelevanceEvaluator(qrel, {f"ndcg_cut.{k_ndcg}", f"recall.{k_recall}"}).evaluate(run_cutoff)
+    scores_mrr = pytrec_eval.RelevanceEvaluator(qrel, {"recip_rank"}).evaluate(run_mrr)
+
     return {
-        "MRR@10":     sum(mrr_scores) / len(mrr_scores),
-        "nDCG@10":    sum(ndcg_scores) / len(ndcg_scores),
-        "Recall@100": sum(recall_scores) / len(recall_scores)
+        "MRR@10":     float(np.mean([s["recip_rank"] for s in scores_mrr.values()])),
+        "nDCG@10":    float(np.mean([s[ndcg_key] for s in scores_cutoff.values()])),
+        "Recall@100": float(np.mean([s[recall_key] for s in scores_cutoff.values()])),
     }
 ```
 
@@ -909,6 +902,7 @@ Applies **paired t-test** (`scipy.stats.ttest_rel`) — but only in the final te
 It's not "every pair of configurations" — exactly **3 specific pairs** are tested, per language, per metric: the keyword-pipeline's dev-set winner vs. Baseline 1, the pseudo-doc-pipeline's dev-set winner (§11.1, §15) vs. Baseline 1, and the two pipeline winners against each other (the Extension question's delta, §15.8). Both "winners" are resolved programmatically from `results/dev/ablation_results.json` (same argmax-of-mean-nDCG@10 rule used for variant selection), not hardcoded, so this can't silently go stale if a dev-set re-run changes which variant wins.
 
 ```python
+import numpy as np
 from scipy import stats
 
 def paired_significance(per_query_a: dict, per_query_b: dict, metric: str, alpha: float = 0.05) -> dict:
@@ -917,7 +911,7 @@ def paired_significance(per_query_a: dict, per_query_b: dict, metric: str, alpha
     scores_a = [per_query_a[qid][metric] for qid in common_qids]
     scores_b = [per_query_b[qid][metric] for qid in common_qids]
     t_stat, p_value = stats.ttest_rel(scores_a, scores_b)
-    mean_a, mean_b = sum(scores_a) / len(scores_a), sum(scores_b) / len(scores_b)
+    mean_a, mean_b = float(np.mean(scores_a)), float(np.mean(scores_b))
     return {
         "n_queries": len(common_qids), "mean_a": mean_a, "mean_b": mean_b,
         "delta_b_minus_a": mean_b - mean_a, "t_stat": float(t_stat), "p_value": float(p_value),

@@ -20,6 +20,9 @@ numpy>=2.0.0
 pandas>=2.2.0
 scipy==1.13.0
 
+# ── IR evaluation ────────────────────────────────────────────────────────────
+pytrec_eval==0.5    # Python binding for trec_eval, the standard IR scoring tool (MRR/nDCG/Recall)
+
 # ── Visualisation ────────────────────────────────────────────────────────────
 matplotlib>=3.9.0
 

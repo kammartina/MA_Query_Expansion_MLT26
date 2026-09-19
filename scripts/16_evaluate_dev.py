@@ -15,9 +15,11 @@ families embed into different spaces, so they cannot share an index. All
 configurations are evaluated on the same dev sets (script 13). Test sets
 are NOT touched by this script.
 
-Metrics (§11.2): MRR@10, nDCG@10, Recall@100, computed per language.
-qrels are built directly from each dev_{lang}.jsonl row's positive_passage
--- mMARCO dev has exactly one labelled-relevant passage per query.
+Metrics (§11.2): MRR@10, nDCG@10, Recall@100, computed per language via
+pytrec_eval (the standard trec_eval scoring tool's Python binding), not
+hand-rolled formulas. qrels are built directly from each dev_{lang}.jsonl
+row's positive_passage -- mMARCO dev has exactly one labelled-relevant
+passage per query.
 
 This script only performs variant SELECTION (which of the 4 variants is
 best, per the dev sets) within each pipeline, plus a preview of the
@@ -67,10 +69,11 @@ Usage:
 import argparse
 import datetime
 import json
-import math
 import os
 
 import faiss
+import numpy as np
+import pytrec_eval
 import torch
 from sentence_transformers import SentenceTransformer
 
@@ -163,34 +166,29 @@ def retrieve(model: SentenceTransformer, queries: dict, index: faiss.Index, id_m
 def compute_metrics(results: dict, qrels: dict, k_mrr: int = 10, k_ndcg: int = 10, k_recall: int = 100) -> dict:
     """results: {query_id: [(passage_id, score), ...]} sorted by score descending.
     qrels: {query_id: {passage_id: relevance_label}} where label >= 1 means relevant.
+
+    Scored by pytrec_eval (the Python binding for trec_eval, the standard IR scoring
+    tool) rather than by hand. trec_eval has no cutoff-parameterized reciprocal-rank
+    measure, so MRR@k is obtained by truncating each query's ranking to its first k
+    results before scoring with the uncut 'recip_rank' measure -- the same method the
+    official MS MARCO eval script uses. nDCG@k and Recall@k use trec_eval's native
+    cutoff measures directly.
     """
-    mrr_scores, ndcg_scores, recall_scores = [], [], []
+    qrel = {qid: rels for qid, rels in
+            ((qid, {pid: rel for pid, rel in rels.items() if rel >= 1}) for qid, rels in qrels.items())
+            if rels}
 
-    for qid, ranked_list in results.items():
-        relevant = set(pid for pid, rel in qrels.get(qid, {}).items() if rel >= 1)
-        if not relevant:
-            continue
+    run_cutoff = {qid: dict(ranked[:k_recall]) for qid, ranked in results.items() if qid in qrel}
+    run_mrr = {qid: dict(ranked[:k_mrr]) for qid, ranked in results.items() if qid in qrel}
 
-        mrr = 0.0
-        for rank, (pid, _) in enumerate(ranked_list[:k_mrr], start=1):
-            if pid in relevant:
-                mrr = 1.0 / rank
-                break
-        mrr_scores.append(mrr)
-
-        dcg = sum(1.0 / math.log2(rank + 1)
-                  for rank, (pid, _) in enumerate(ranked_list[:k_ndcg], start=1)
-                  if pid in relevant)
-        ideal_dcg = sum(1.0 / math.log2(rank + 1) for rank in range(1, min(len(relevant), k_ndcg) + 1))
-        ndcg_scores.append(dcg / ideal_dcg if ideal_dcg > 0 else 0.0)
-
-        retrieved = set(pid for pid, _ in ranked_list[:k_recall])
-        recall_scores.append(len(relevant & retrieved) / len(relevant))
+    ndcg_key, recall_key = f"ndcg_cut_{k_ndcg}", f"recall_{k_recall}"
+    scores_cutoff = pytrec_eval.RelevanceEvaluator(qrel, {f"ndcg_cut.{k_ndcg}", f"recall.{k_recall}"}).evaluate(run_cutoff)
+    scores_mrr = pytrec_eval.RelevanceEvaluator(qrel, {"recip_rank"}).evaluate(run_mrr)
 
     return {
-        "MRR@10":            sum(mrr_scores) / len(mrr_scores),
-        "nDCG@10":           sum(ndcg_scores) / len(ndcg_scores),
-        f"Recall@{k_recall}": sum(recall_scores) / len(recall_scores),
+        "MRR@10":  float(np.mean([s["recip_rank"] for s in scores_mrr.values()])),
+        "nDCG@10": float(np.mean([s[ndcg_key] for s in scores_cutoff.values()])),
+        f"Recall@{k_recall}": float(np.mean([s[recall_key] for s in scores_cutoff.values()])),
     }
 
 
