@@ -1,0 +1,241 @@
+split,language,query_id,query_en,query_lang,similarity,is_outlier
+test,SK,156697,do horses eat pumpkins,Jedia kone tekvice?,0.39603114128112793,True
+dev,SK,613223,what county is starkville. ms located in?,V akom kraji sa nachádza mesto Bratislava?,0.4036213755607605,True
+dev,SK,904514,what time does na lcs start,Koľko je hodín?,0.41114211082458496,True
+test,SK,909595,what tv show's theme song was believe it or not,"Verte tomu alebo nie, ale v roku 2012 sa na Slovensku konali voľby do VÚC.",0.4125048518180847,True
+dev,SK,831895,what is the meaning of thickets,Aký je zmysel života?,0.41424524784088135,True
+test,SK,705899,what is a warrant exercise,Čo je cenný papier?,0.4432790279388428,True
+test,SK,196538,granite counter top cost,Žulová pracovná doska,0.44457298517227173,True
+dev,SK,696536,what is a protrusion,Čo je výčnelok,0.451368123292923,True
+test,SK,447306,meaning of basalt,Význam čadiča,0.45282256603240967,True
+test,DE,741086,what is dovetail?,was ist schwalbenschwanz,0.4569788873195648,True
+test,DE,1055262,what is fiefdom,was ist lehen,0.45963069796562195,True
+dev,DE,708904,what is agm mean,was bedeutet hauptversammlung,0.4626394808292389,True
+dev,DE,673701,what is a an easement,was ist eine Dienstbarkeit,0.4640031158924103,True
+dev,SK,614251,what county is walnut ms in,Čo kraj je orech ms v,0.46422600746154785,True
+dev,SK,704398,what is a tsp?,Čo je lyžička?,0.46430879831314087,True
+test,SK,605180,what county is donaldsonville in,V akom kraji sa nachádzate?,0.4672459065914154,True
+dev,DE,600589,what contend mean,was bedeutet streit,0.4717576205730438,True
+dev,SK,685628,what is a gout diet,Čo je dna?,0.47196006774902344,True
+dev,DE,753515,what is hands for horses,was sind hände für pferde,0.47282344102859497,True
+dev,DE,1063341,what is an easement?,was ist eine dienstbarkeit?,0.47327378392219543,True
+dev,SK,660579,what food is high in folic acid,Čo je kyselina listová?,0.4743449091911316,True
+dev,DE,734336,what is consultant,was ist berater,0.4747813045978546,True
+dev,SK,623758,what do latitude mean,Čo znamená zemepisná šírka,0.47862860560417175,True
+test,DE,1084122,what does bump stock,was bedeutet stoßlager,0.4786839783191681,True
+dev,SK,600462,what constitutes treason,Čo predstavuje zradu,0.480570912361145,True
+test,SK,1071517,what is a leech,Čo je pijavica,0.48084238171577454,True
+dev,DE,499697,snub meaning,brüskieren bedeutung,0.48623722791671753,True
+dev,DE,647314,what does ruff mean,was bedeutet krause,0.48627614974975586,True
+dev,DE,123078,define keening,Definiere Scham,0.486799418926239,True
+test,SK,604290,what county is city of reedsburg wi in?,V akom kraji sa nachádza mesto Bratislava?,0.4874308109283447,True
+dev,DE,139745,definition purulent,Definition eitrig,0.488034188747406,True
+dev,DE,87239,causes of light headed,Ursachen von Benommenheit,0.4897780418395996,True
+test,SK,1051140,what is mercury a,Čo je ortuť?,0.4898623824119568,True
+test,DE,525361,tuition csun,Nachhilfe,0.4898684620857239,True
+test,DE,861240,what is virtue,was ist tugend,0.4899521470069885,True
+dev,DE,844928,what is the root of the tooth,was ist die zahnwurzel,0.49223965406417847,True
+test,DE,794520,what is sealant,was ist dichtstoff,0.49226921796798706,True
+test,DE,797166,what is smb:,was ist jdm:,0.4924764633178711,True
+dev,DE,723159,what is below the diaphragm,Was ist unter dem Zwerchfell?,0.49281424283981323,True
+test,DE,85479,causes of being light headed,Ursachen für Benommenheit,0.4940454661846161,True
+dev,SK,689591,what is a luge,Čo je to sánkovanie,0.4942741394042969,True
+dev,DE,133504,definition of condescend,Definition von herablassen,0.4952359199523926,True
+test,DE,1029675,what is throwing,was wirft,0.4960036277770996,True
+test,DE,23553,are marsupials mammals,sind beuteltiere säugetiere,0.4961089789867401,True
+dev,SK,704496,what is a turret,Čo je to vežička,0.496744304895401,True
+dev,SK,889951,what que pasa mean in english,Ako sa hovorí v angličtine?,0.49718624353408813,True
+dev,DE,843988,what is the relationship between the parenthetical citations and the works cited page?,In welcher Beziehung stehen die Zitate in Klammern und die Seiten der zitierten Werke?,0.4972642660140991,True
+dev,SK,673701,what is a an easement,Čo je to vecné bremeno?,0.49788492918014526,True
+dev,SK,739256,what is diatoms,Čo je rozsievky,0.49821704626083374,True
+dev,DE,766410,what is liver bile,was ist lebergalle,0.49856138229370117,True
+dev,SK,860071,what is va abbreviation,Čo je to skratka?,0.4988320767879486,True
+dev,DE,1090352,sty causes,Stallursachen,0.49883824586868286,True
+test,DE,713019,what is an eclipse of the moon,was ist eine mondfinsternis,0.4994492828845978,True
+test,DE,1084341,what does accrued means,was bedeutet angesammelt,0.5012271404266357,True
+test,SK,926580,what year did mtv launch,V akom roku sa narodila?,0.502153754234314,True
+dev,SK,976116,where is a bunion?,Čo je vybočený palec?,0.502424418926239,True
+test,SK,898371,what states do not do daylight saving,Čo je to letný čas?,0.502570629119873,True
+dev,SK,809676,what is the brisket cut,Čo je to hrudný rez,0.5025966763496399,True
+test,DE,253678,how long does it take for collections to come off credit report,"Wie lange dauert es, bis Inkasso aus der Bonitätsauskunft kommen?",0.5033435225486755,True
+dev,DE,600462,what constitutes treason,was ist Verrat,0.5046563148498535,True
+dev,SK,583506,what casters,Čo sú to kolieska,0.5055294036865234,True
+dev,DE,1093069,meaning of decorum,Bedeutung von Anstand,0.505801796913147,True
+test,SK,480450,price of a bathroom remodel,Vybavenie kúpeľne,0.5060988068580627,True
+test,SK,1099672,how big can bed bugs grow,Ako sa zbaviť ploštíc?,0.5061403512954712,True
+test,SK,1051616,"what is magnesium,",Čo je horčík?,0.5067891478538513,True
+dev,DE,693636,what is a paragraph example,Was ist ein Absatzbeispiel?,0.5070982575416565,True
+test,DE,966199,where are small intestines,wo sind dünndarm,0.5072364807128906,True
+test,SK,1094572,in the wheelhouse meaning,Vnútri kormidelne,0.5073460340499878,True
+test,SK,1085637,carafate what is it,Čo to vlastne je?,0.5082076787948608,True
+dev,DE,118064,define atrial fibrillation,Vorhofflimmern definieren,0.5085239410400391,True
+test,DE,156697,do horses eat pumpkins,fressen pferde kürbisse?,0.5086124539375305,True
+test,SK,1098873,how is interest,Čo je úrok?,0.5086278915405273,True
+dev,SK,1063341,what is an easement?,Čo je to vecné bremeno?,0.5087035894393921,True
+test,DE,165846,does eczema cause bumps,Verursacht Ekzeme Unebenheiten?,0.5087403059005737,True
+test,SK,750000,what is garnishment wage,Čo je exekučný príkaz?,0.5097059011459351,True
+test,SK,567916,what are the causes of gout,Aké sú príznaky dny?,0.5118623971939087,True
+dev,SK,111377,cost university of pittsburgh,Univerzita Komenského v Bratislave,0.5129451751708984,True
+test,SK,696532,what is a protozoan,Čo je prvok?,0.5130704045295715,True
+dev,SK,306724,how much do pct make,Koľko to stojí?,0.513307511806488,True
+dev,SK,1087023,adrenal gland define,Nadobličková žľaza,0.5155161619186401,True
+test,DE,485881,recant definition,widersprüchliche Definition,0.5163904428482056,True
+dev,DE,83621,cast of the seal team,Besetzung des Robbenteams,0.5164985656738281,True
+test,SK,117045,define a pasta,definovať priečinok,0.5171890258789062,True
+dev,DE,1058678,what is chilblains,Was ist Frostbeulen,0.5176662802696228,True
+test,SK,21741,are cold sores and fever blisters the same,Sú opary a pľuzgiere rovnaké?,0.5181370377540588,True
+test,SK,997892,where is the superior vena cava located,Kde sa nachádza horná dutá žila?,0.518346905708313,True
+dev,SK,606410,what county is genoa oh in,Čo kraj je Janov oh v,0.5183926820755005,True
+dev,DE,1000086,where is whitefish located,wo befindet sich Felchen?,0.519252359867096,True
+test,SK,794520,what is sealant,Čo je tmel,0.5194332599639893,True
+dev,DE,743020,what is ejuice,was ist esaft,0.52043616771698,True
+dev,SK,1069374,what is a perpendicular,Čo je to kolmica?,0.5204909443855286,True
+dev,SK,171082,does rust destroy metal,Ako hrdza ničí kov,0.52077317237854,True
+test,SK,872081,what language do the minions speak in despicable me,"Akým jazykom hovoria ľudia, ktorí žijú na Zemi?",0.5212830305099487,True
+test,DE,1083846,what does factory default mean,was bedeutet werksvorgabe,0.5213019251823425,True
+test,SK,521296,time take for chicken pieces to bake,Kuracie mäso nakrájame na kúsky.,0.5214529037475586,True
+dev,DE,1099488,a scar meaning,eine narbe bedeutung,0.5227997303009033,True
+test,SK,171740,does stinging nettle root work,Ako funguje žihľavový koreň,0.5230017900466919,True
+test,SK,486000,"recluse, legal definition",Právne vymedzenie pojmu,0.5231163501739502,True
+dev,DE,520353,thyroid gland location,Lage der Schilddrüse,0.5242022275924683,True
+dev,SK,793986,what is scaffold,Čo je lešenie,0.5243237018585205,True
+dev,SK,131840,definition of a semicolon,Definícia bodkočiarky,0.5276714563369751,True
+dev,DE,809803,what is the buttocks called,wie heißt das Gesäß,0.5283628702163696,True
+dev,DE,397773,invertebrate definition,wirbellose Definition,0.5285844802856445,True
+dev,SK,690235,what is a master limited partnership,Čo je komanditná spoločnosť?,0.5295202732086182,True
+test,SK,23553,are marsupials mammals,Vačkovce sú cicavce,0.5296169519424438,True
+dev,DE,793986,what is scaffold,was ist gerüst,0.5297195911407471,True
+test,DE,1100243,goading define,aufstacheln definieren,0.5301707983016968,True
+test,SK,857326,what is trap mu,Čo je pasca mu,0.530449390411377,True
+dev,SK,1099488,a scar meaning,Význam jazvy,0.5311513543128967,True
+dev,DE,49174,batter definition,Teigdefinition,0.5317796468734741,True
+dev,SK,140113,definition variance,Rozptyl definície,0.5319298505783081,True
+dev,SK,570212,what are the functions of the adrenal gland?,Aké sú funkcie nadobličiek?,0.5323284268379211,True
+dev,DE,1082412,what does viewpoint,was bedeutet aussicht,0.5327115654945374,True
+dev,SK,453146,metric ton is how many pounds,Koľko metrov kubických je 1 kubický meter?,0.5327950119972229,True
+dev,DE,1093068,meaning of defile,Bedeutung von verunreinigen,0.532873272895813,True
+dev,DE,1101887,width of stair stringer,Breite der Treppenwange,0.5334763526916504,True
+test,DE,758380,what is in tide pods?,was ist in Gezeitenkapseln?,0.5335121750831604,True
+dev,SK,277216,how many calories in a whiskey on the rocks,Koľko kalórií je v 100 g čerstvého špenátu?,0.5336587429046631,True
+dev,DE,559009,what are foragers,was sind sammler,0.5358390808105469,True
+test,DE,572320,what are the parts of the larynx,Was sind die Teile des Kehlkopfes?,0.5358884930610657,True
+test,DE,1092966,meaning of rigidity,Bedeutung von Starrheit,0.536470353603363,True
+test,DE,120055,define deferrals,Stundungen definieren,0.5369487404823303,True
+dev,DE,994811,definition of barley,Definition von Gerste,0.5381345152854919,True
+test,DE,765664,what is lien properties,was ist pfandrecht,0.5381556749343872,True
+test,DE,638851,what does herbivore means,was bedeutet pflanzenfresser,0.5397949814796448,True
+test,DE,1100428,foundering meaning,scheiternd bedeutung,0.5404751896858215,True
+test,DE,116914,define  bane,Definiere Fluch,0.5406872630119324,True
+test,DE,647644,what does sedentary lifestyle,Was bedeutet Bewegungsmangel?,0.540810763835907,True
+test,DE,785665,what is postage,was ist porto,0.5420936346054077,True
+test,DE,467787,occipital lobe  definition,Hinterhauptslappendefinition,0.5428265929222107,True
+test,DE,997738,where is the spleen located?,wo befindet sich die milz?,0.5429240465164185,True
+test,DE,1081301,yeast in throat/mouth symptoms,Hefepilz im Rachen/Mund-Symptome,0.5435470938682556,True
+dev,DE,121551,define flagrant,definiere schamlos,0.5435477495193481,True
+test,DE,1071517,what is a leech,was ist ein blutegel,0.5437038540840149,True
+test,DE,712065,what is an apprentice?,was ist ein lehrling?,0.5447165966033936,True
+test,DE,248616,how long do you roast a beet,wie lange röstet man eine rüben,0.5450644493103027,True
+test,DE,177944,edema occurs when what,"Ödeme treten auf, wenn was",0.546507716178894,True
+dev,DE,654971,what does waning moon mean,was bedeutet abnehmender mond,0.546581506729126,True
+dev,DE,1083497,what does leprechaun mean,was bedeutet kobold,0.5470486283302307,True
+dev,DE,1087731,what are bylaws?,was sind satzungen?,0.5487706065177917,True
+test,DE,1099351,how do utis happen,wie geht das?,0.5487747192382812,True
+dev,DE,1069374,what is a perpendicular,was ist eine senkrechte,0.548822283744812,True
+dev,DE,175323,downgrade meaning,Herabstufung bedeutung,0.5494251251220703,True
+test,DE,1091737,perks meaning,Vorteile bedeutung,0.5496460199356079,True
+dev,DE,742890,what is egd medical term,Was ist zB medizinischer Begriff?,0.5514775514602661,True
+test,DE,985153,definition of promulgation,Definition von Verkündung,0.5533245205879211,True
+test,DE,1050510,what is mu us,Was sind wir?,0.5542733669281006,True
+test,DE,9849,abject defined,erbärmlich definiert,0.5573689937591553,True
+dev,DE,696286,what is a progressive lens,Was ist ein Gleitsichtglas?,0.5576270818710327,True
+dev,DE,449074,meaning of retching,Bedeutung von Würgen,0.5582700371742249,True
+test,DE,1051140,what is mercury a,was ist quecksilber,0.5591749548912048,True
+dev,DE,560017,what are hives caused from,woraus entstehen Nesselsucht?,0.5596301555633545,True
+dev,DE,637093,what does estrogen do?,Was bewirkt Östrogen?,0.5607143640518188,True
+test,DE,986799,who was gentry,wer war adel,0.560870885848999,True
+dev,DE,1008006,which county isle of palms fl,Welche Grafschaft Palmeninsel fl,0.5610837936401367,True
+test,DE,786537,what is prevailing wage request,was ist der vorherrschende lohnantrag,0.5616248250007629,True
+dev,DE,1023850,who are in the eagles,wer sind in den adlern,0.5618399977684021,True
+dev,DE,1007585,when are the clocks set ahead,wann werden die uhren vorgestellt,0.5636337995529175,True
+dev,DE,739256,what is diatoms,Was sind Kieselalgen?,0.5636447072029114,True
+test,DE,703565,what is a time deposit,Was ist ein Festgeld?,0.5639193058013916,True
+dev,DE,645395,what does perennial herbs mean,was bedeutet mehrjährige kräuter,0.5642579793930054,True
+dev,DE,139655,definition portent,Definition Vorzeichen,0.5654947757720947,True
+test,DE,1046710,who played grace on will and grace,die Gnade auf Willen und Gnade gespielt haben,0.5655832290649414,True
+test,DE,738894,what is deterrence,was ist abschreckung,0.5657141208648682,True
+test,DE,956131,when to use colons examples,wann man doppelpunkte verwendet beispiele,0.5659171342849731,True
+test,DE,1003513,when is wicked coming out,wann kommt böse raus,0.5660718679428101,True
+dev,DE,128741,define urban,städtisch definieren,0.5660758018493652,True
+dev,DE,809324,what is the blood glucose level?,wie hoch ist der blutzuckerspiegel?,0.5666330456733704,True
+dev,DE,795985,what is si on the periodic table,Was steht im Periodensystem?,0.5667153000831604,True
+dev,DE,704398,what is a tsp?,was ist ein TL?,0.567160964012146,True
+dev,DE,1045854,what is spleen enlargement,was ist eine milzvergrößerung,0.5674343109130859,True
+dev,DE,860071,what is va abbreviation,Was ist eine Abkürzung?,0.5674582123756409,True
+dev,DE,447797,meaning of faint of heart,Bedeutung von schwachsinn,0.5683639049530029,True
+dev,DE,1011967,define ironclad,definiere eisengepanzert,0.5688847303390503,True
+test,DE,1087222,what are starch,was sind stärke,0.5693119764328003,True
+test,DE,560091,what are horse jumps called,wie nennt man pferdesprünge,0.5701330304145813,True
+dev,DE,1085207,what county woodland wa,Welche Grafschaft Wald war?,0.5703052282333374,True
+dev,DE,1087023,adrenal gland define,Nebenniere definieren,0.5712902545928955,True
+test,DE,254683,how long does it take for the moon to orbit the earth,wie lange braucht der mond um die erde zu umkreisen,0.5720140933990479,True
+test,DE,777721,what is normal range for thyroid,Was ist der normale Bereich für die Schilddrüse?,0.5728669166564941,True
+dev,DE,623758,what do latitude mean,was bedeutet Breitengrad,0.5732200145721436,True
+dev,DE,126007,define pulp,Zellstoff definieren,0.5733715295791626,True
+dev,DE,54307,blackmail definition,erpressung definition,0.5741775035858154,True
+dev,DE,891812,what role do decomposers fill?,Welche Rolle spielen Zersetzer?,0.5761781930923462,True
+test,DE,123785,define mead,Met definieren,0.5767415761947632,True
+test,DE,135956,definition of locale,Definition von Gebietsschema,0.5768578052520752,True
+dev,DE,1100807,entitling definition,berechtigende Definition,0.5771547555923462,True
+dev,DE,726342,what is bullion,Was ist Goldbarren?,0.5784167051315308,True
+dev,DE,1045957,what is sound made out of,woraus besteht klang,0.5786186456680298,True
+test,DE,454872,minor scale how many flats and sharps,Moll-Tonleiter wie viele Ab- und Kreuze,0.5793730020523071,True
+dev,DE,570212,what are the functions of the adrenal gland?,Welche Funktionen hat die Nebenniere?,0.5795457363128662,True
+dev,DE,778191,what is nst medical term,Was ist kein medizinischer Begriff?,0.5796068906784058,True
+dev,DE,412352,is home improvement interest deductible,sind Bauzinsen abzugsfähig,0.579926609992981,True
+test,DE,633005,what does being brain dead mean,was bedeutet hirntot sein,0.5803552269935608,True
+test,DE,1094874,accounts receivable variance meaning,Debitorenabweichung bedeutung,0.580488920211792,True
+dev,DE,503383,statute of limitation,Verjährung,0.5816019773483276,True
+dev,DE,134861,definition of galvanized conduit,Definition von verzinktem Rohr,0.5822357535362244,True
+dev,DE,994086,where is taurus made?,Wo wird Stier hergestellt?,0.5826400518417358,True
+dev,DE,1053408,what is indent,was ist einrücken,0.5835137367248535,True
+dev,DE,706215,what is a wheel offset mean,was bedeutet ein radversatz,0.5850613713264465,True
+dev,DE,932357,what's the meaning of radiation,was ist die bedeutung von strahlung,0.585386335849762,True
+dev,DE,657143,what else is straight talk called,wie heißt man sonst noch?,0.5869818925857544,True
+dev,DE,1040445,who is the grantor,wer ist der geber,0.5871943235397339,True
+test,DE,527320,types of disk drives,Arten von Laufwerken,0.5877660512924194,True
+dev,DE,726204,what is btw stand for,wofür steht übrigens,0.5881539583206177,True
+dev,DE,571890,what are the names of jupiter's moons,wie heißen die jupitermonde,0.588242769241333,True
+test,DE,781378,what is paragraph,Was ist Absatz,0.5882678031921387,True
+test,DE,515243,the definition of lattice,die Definition von Gitter,0.5888761878013611,True
+test,DE,575961,what are tides,Was sind Gezeiten?,0.5892477631568909,True
+test,DE,872081,what language do the minions speak in despicable me,Welche Sprache sprechen die Schergen in dem verachtenswerten Ich?,0.5896326303482056,True
+dev,DE,998923,definition distort,Definition verzerren,0.5898208022117615,True
+test,DE,1020768,which system is the tympanic membrane in,In welchem ​​System ist das Trommelfell?,0.5898227095603943,True
+dev,DE,950482,when is groundhog day this year,wann ist dieses jahr murmeltiertag,0.5900107622146606,True
+dev,DE,258220,how long does it take to steam a lobster,"Wie lange dauert es, einen Hummer zu dämpfen?",0.5902185440063477,True
+test,DE,1094668,if i have gout what foods should i avoid,"Wenn ich Gicht habe, welche Lebensmittel sollte ich meiden?",0.5918712615966797,True
+test,DE,503381,statute miles definition,Satzmeilen definition,0.5920798778533936,True
+dev,DE,866528,what kind of birds are grebes,was für vögel sind taucher,0.5920974612236023,True
+dev,DE,606410,what county is genoa oh in,"Welche Grafschaft ist Genua, oh in?",0.5922375321388245,True
+dev,DE,669046,what herbs go with salmon,welche kräuter passen zu lachs,0.5929088592529297,True
+test,DE,1089011,verbose define,ausführlich definieren,0.5932483673095703,True
+dev,DE,453686,midpoint formula definition,Definition der Mittelpunktformel,0.5936668515205383,True
+dev,DE,831895,what is the meaning of thickets,was bedeutet Dickicht?,0.5938883423805237,True
+test,DE,929473,what's a bench warrant,Was ist ein Bankbefehl?,0.5945342779159546,True
+dev,DE,27377,ask price versus bid price,Briefkurs versus Geldkurs,0.5949795246124268,True
+test,DE,221327,how do you catch a sturgeon,wie fängt man einen stör,0.5955913066864014,True
+test,DE,715707,what is an introduction sentence in a paragraph,was ist ein einleitungssatz in einem absatz,0.5961906909942627,True
+dev,DE,1024412,who are the robins,wer sind die rotkehlchen,0.5963236093521118,True
+test,DE,617446,what degree can you use with accounting,Welchen Abschluss können Sie mit Buchhaltung machen?,0.5964959859848022,True
+test,DE,708626,what is af mean,was ist a bedeuten,0.5965854525566101,True
+test,DE,1093127,meaning exemption,Bedeutung Befreiung,0.5965868234634399,True
+test,DE,654980,what does warrant issued mean,was bedeutet ausgestellter haftbefehl,0.5972819924354553,True
+test,DE,998230,where is the valley,wo ist das tal,0.5980544090270996,True
+test,DE,189318,foods that contribute to gout,"Lebensmittel, die zu Gicht beitragen",0.5980875492095947,True
+test,DE,133366,definition of collaterals,Definition von Sicherheiten,0.5986056327819824,True
+test,DE,30283,average accountants salary,durchschnittliches Gehalt als Buchhalter,0.5989542603492737,True
+test,DE,680588,what is a declaratory judgment,was ist ein Feststellungsurteil,0.5991927981376648,True
+test,DE,339973,how soon to mail wedding invitations,wie schnell versende ich hochzeitseinladungen,0.5995022654533386,True
+test,DE,1045185,what is thatch roofing made of,woraus besteht ein strohdach,0.5999144315719604,True
+test,DE,267341,how long should you allow a calf to nurse,wie lange sollte man ein kalb stillen lassen?,0.6005154848098755,True
+test,DE,88160,causes of roof of mouth soreness,Ursachen von Gaumenschmerzen,0.6007189750671387,True

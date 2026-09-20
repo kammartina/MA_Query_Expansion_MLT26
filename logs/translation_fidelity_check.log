@@ -1,0 +1,26 @@
+/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Some weights of the model checkpoint at Alibaba-NLP/gte-multilingual-base were not used when initializing NewModel: ['classifier.bias', 'classifier.weight']
+- This IS expected if you are initializing NewModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing NewModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Loading encoder: Alibaba-NLP/gte-multilingual-base
+[dev] 3,484 EN queries
+  [DE] mean cosine to EN: 0.8440  (min 0.4626, max 1.0000)
+  [SK] mean cosine to EN: 0.8172  (min 0.4036, max 1.0000)
+[test] 3,485 EN queries
+  [DE] mean cosine to EN: 0.8470  (min 0.4570, max 1.0000)
+  [SK] mean cosine to EN: 0.8154  (min 0.3960, max 1.0000)
+
+==============================================================
+                   n  mean_sim  n_flagged  flagged_pct
+split language                                        
+dev   DE        3484     0.844         93        2.669
+      SK        3484     0.817         34        0.976
+test  DE        3485     0.847         83        2.382
+      SK        3485     0.815         30        0.861
+==============================================================
+
+Wrote /home/c2410843021/MA_Query_Expansion_MLT26/visualization_eval_test_sets/translation_fidelity_check/translation_fidelity.csv
+Wrote /home/c2410843021/MA_Query_Expansion_MLT26/visualization_eval_test_sets/translation_fidelity_check/translation_fidelity_flagged.csv (240 rows -- hand-check these before deciding whether to filter dev/test)
+
+Wrote /home/c2410843021/MA_Query_Expansion_MLT26/visualization_eval_test_sets/translation_fidelity_check/translation_fidelity.png
