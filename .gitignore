@@ -13,6 +13,9 @@ models/
 *.safetensors
 indexes/
 
+# ── Large regenerable exports (rebuild via their own scripts) ────────────────
+visualization_eval_test_sets/projector_tensorflow/vectors.tsv
+
 # ── Notebook outputs (keep .ipynb source, strip outputs via nbstripout) ───────
 .ipynb_checkpoints/
 

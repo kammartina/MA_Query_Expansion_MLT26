@@ -1,0 +1,13 @@
+/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Some weights of the model checkpoint at Alibaba-NLP/gte-multilingual-base were not used when initializing NewModel: ['classifier.bias', 'classifier.weight']
+- This IS expected if you are initializing NewModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing NewModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Loading encoder: Alibaba-NLP/gte-multilingual-base
+[dev] 3,484 EN queries
+[test] 3,485 EN queries
+
+Wrote /home/c2410843021/MA_Query_Expansion_MLT26/visualization_eval_test_sets/projector_tensorflow/vectors.tsv  (20,907 rows x 768 dims)
+Wrote /home/c2410843021/MA_Query_Expansion_MLT26/visualization_eval_test_sets/projector_tensorflow/metadata.tsv  (20,907 rows)
+
+Open https://projector.tensorflow.org -> Load (left sidebar) -> choose vectors.tsv, then metadata.tsv.
