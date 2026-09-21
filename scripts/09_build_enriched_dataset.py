@@ -22,10 +22,15 @@ Input:
     data/processed/train_en.jsonl
     data/processed/train_de.jsonl
     data/processed/train_sk_madlad_7b.jsonl
-    data/keywords/keywords_{en,de,sk}_eurollm-9b-instruct-2512.jsonl
+    data/keywords/keywords_{en,de,sk}_{model}.jsonl
 
 Output:
-    data/enriched/train_enriched_{en,de,sk}.jsonl
+    data/enriched/train_enriched_{en,de,sk}.jsonl if --model is the default
+    (eurollm-9b-instruct-2512), matching the existing files; otherwise the part
+    of --model beyond the default is appended as a suffix, e.g. --model
+    eurollm-9b-instruct-2512_promptv3 writes train_enriched_{en,de,sk}_promptv3.jsonl
+    -- so the output filename always tracks which keywords file was read, with
+    no separate flag to keep in sync.
     Each line: {query_id, enriched_query, language, positive_passage,
                 negative_passages}
     (the plain "query" is intentionally omitted — the student trains on
@@ -34,6 +39,7 @@ Output:
 Usage:
     python scripts/09_build_enriched_dataset.py
     python scripts/09_build_enriched_dataset.py --lang en
+    python scripts/09_build_enriched_dataset.py --model eurollm-9b-instruct-2512_promptv3
 
     All implemented arguments:
         --lang   en|de|sk   default: all three
@@ -96,9 +102,18 @@ def build_enriched_query(query: str, keywords: list[str], tokenizer) -> tuple[st
     return enriched, True
 
 
+def get_output_suffix(model: str) -> str:
+    """'' for the default model (unsuffixed output, matches the existing v1 files);
+    otherwise whatever follows DEFAULT_MODEL in the --model string, e.g.
+    'eurollm-9b-instruct-2512_promptv3' -> '_promptv3'."""
+    if model == DEFAULT_MODEL:
+        return ""
+    return "_" + model[len(DEFAULT_MODEL):].lstrip("_") if model.startswith(DEFAULT_MODEL) else f"_{model}"
+
+
 def process_language(lang: str, model: str, tokenizer) -> None:
     train_path = os.path.join(DATA_DIR, TRAIN_FILES[lang])
-    out_path   = os.path.join(ENRICHED_DIR, f"train_enriched_{lang}.jsonl")
+    out_path   = os.path.join(ENRICHED_DIR, f"train_enriched_{lang}{get_output_suffix(model)}.jsonl")
     os.makedirs(ENRICHED_DIR, exist_ok=True)
 
     keywords = load_keywords(lang, model)
