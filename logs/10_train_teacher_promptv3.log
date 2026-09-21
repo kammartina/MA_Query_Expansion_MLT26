@@ -1,0 +1,82 @@
+/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Some weights of the model checkpoint at Alibaba-NLP/gte-multilingual-base were not used when initializing NewModel: ['classifier.bias', 'classifier.weight']
+- This IS expected if you are initializing NewModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing NewModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Loading base model: Alibaba-NLP/gte-multilingual-base
+
+Loading data...
+  [EN] 50,000 cumulative rows loaded
+  [DE] 100,000 cumulative rows loaded
+  [SK] 150,000 cumulative rows loaded
+  Train set: 150,000 rows (EN + DE + SK mixed)
+  Dev set: 10,452 rows (EN + DE + SK mixed, plain query -- see caveat in docstring)
+Computing widget examples:   0%|          | 0/1 [00:00<?, ?example/s]                                                                     
+Training...
+  0%|          | 0/11720 [00:00<?, ?it/s]  0%|          | 1/11720 [00:01<4:08:08,  1.27s/it]  0%|          | 2/11720 [00:01<2:48:59,  1.16it/s]  0%|          | 3/11720 [00:02<2:31:50,  1.29it/s]  0%|          | 4/11720 [00:03<2:25:15,  1.34it/s]  0%|          | 5/11720 [00:04<2:34:58,  1.26it/s]  0%|          | 6/11720 [00:04<2:26:00,  1.34it/s]  0%|          | 7/11720 [00:05<2:19:02,  1.40it/s]  0%|          | 8/11720 [00:06<2:16:03,  1.43it/s]  0%|          | 9/11720 [00:06<2:20:24,  1.39it/s]  0%|          | 10/11720 [00:07<2:20:51,  1.39it/s]  0%|          | 11/11720 [00:08<2:18:44,  1.41it/s]  0%|          | 12/11720 [00:08<2:12:41,  1.47it/s]  0%|          | 13/11720 [00:09<2:11:42,  1.48it/s]  0%|          | 14/11720 [00:10<2:09:36,  1.51it/s]  0%|          | 15/11720 [00:10<2:09:29,  1.51it/s]  0%|          | 16/11720 [00:11<2:11:24,  1.48it/s]  0%|          | 17/11720 [00:12<2:15:42,  1.44it/s]  0%|          | 18/11720 [00:12<2:13:11,  1.46it/s]  0%|          | 19/11720 [00:13<2:11:14,  1.49it/s]  0%|          | 20/11720 [00:14<2:08:27,  1.52it/s]  0%|          | 21/11720 [00:14<2:08:38,  1.52it/s]  0%|          | 22/11720 [00:15<2:10:16,  1.50it/s]  0%|          | 23/11720 [00:16<2:16:04,  1.43it/s]  0%|          | 24/11720 [00:17<2:42:51,  1.20it/s]  0%|          | 25/11720 [00:18<2:30:03,  1.30it/s]  0%|          | 26/11720 [00:18<2:21:32,  1.38it/s]  0%|          | 27/11720 [00:19<2:15:02,  1.44it/s]  0%|          | 28/11720 [00:20<2:16:45,  1.42it/s]  0%|          | 29/11720 [00:20<2:11:40,  1.48it/s]  0%|          | 30/11720 [00:21<2:08:18,  1.52it/s]Traceback (most recent call last):
+  File "/home/c2410843021/MA_Query_Expansion_MLT26/scripts/10_train_teacher.py", line 266, in <module>
+    main()
+  File "/home/c2410843021/MA_Query_Expansion_MLT26/scripts/10_train_teacher.py", line 256, in main
+    trainer.train()
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/transformers/trainer.py", line 2325, in train
+    return inner_training_loop(
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/transformers/trainer.py", line 2674, in _inner_training_loop
+    tr_loss_step = self.training_step(model, inputs, num_items_in_batch)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/transformers/trainer.py", line 4020, in training_step
+    loss = self.compute_loss(model, inputs, num_items_in_batch=num_items_in_batch)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/sentence_transformers/base/trainer.py", line 473, in compute_loss
+    loss = loss_fn(features, labels)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/sentence_transformers/sentence_transformer/losses/multiple_negatives_ranking.py", line 232, in forward
+    embeddings = [self.model(sentence_feature)["sentence_embedding"] for sentence_feature in sentence_features]
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/sentence_transformers/sentence_transformer/losses/multiple_negatives_ranking.py", line 232, in <listcomp>
+    embeddings = [self.model(sentence_feature)["sentence_embedding"] for sentence_feature in sentence_features]
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/accelerate/utils/operations.py", line 823, in forward
+    return model_forward(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/accelerate/utils/operations.py", line 811, in __call__
+    return convert_to_fp32(self.model_forward(*args, **kwargs))
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/amp/autocast_mode.py", line 44, in decorate_autocast
+    return func(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/sentence_transformers/base/model.py", line 486, in forward
+    input = module(input, **module_kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/sentence_transformers/base/modules/transformer.py", line 1046, in forward
+    model_output = model_method(**filtered_kwargs)
+  File "/home/c2410843021/.cache/huggingface/modules/transformers_modules/Alibaba_hyphen_NLP/new_hyphen_impl/40ced75c3017eb27626c9d4ea981bde21a2662f4/modeling.py", line 940, in forward
+    encoder_outputs = self.encoder(
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/c2410843021/.cache/huggingface/modules/transformers_modules/Alibaba_hyphen_NLP/new_hyphen_impl/40ced75c3017eb27626c9d4ea981bde21a2662f4/modeling.py", line 749, in forward
+    layer_outputs = layer_module(
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/c2410843021/.cache/huggingface/modules/transformers_modules/Alibaba_hyphen_NLP/new_hyphen_impl/40ced75c3017eb27626c9d4ea981bde21a2662f4/modeling.py", line 692, in forward
+    hidden_states = self.mlp(hidden_states)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/c2410843021/.cache/huggingface/modules/transformers_modules/Alibaba_hyphen_NLP/new_hyphen_impl/40ced75c3017eb27626c9d4ea981bde21a2662f4/modeling.py", line 616, in forward
+    gate = self.act_fn(gate)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/mnt/nfs/home_backup/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/transformers/activations.py", line 85, in forward
+    return self.act(input)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 194.00 MiB. GPU 0 has a total capacity of 79.25 GiB of which 59.56 MiB is free. Process 1364139 has 49.45 GiB memory in use. Including non-PyTorch memory, this process has 29.71 GiB memory in use. Of the allocated memory 29.17 GiB is allocated by PyTorch, and 42.08 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+  0%|          | 30/11720 [00:21<2:22:01,  1.37it/s]

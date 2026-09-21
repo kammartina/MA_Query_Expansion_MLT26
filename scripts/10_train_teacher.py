@@ -31,15 +31,19 @@ indexes exist. Dev loss also drives early stopping within the 3-5 epoch
 range the doc allows.
 
 Input:
-    data/enriched/train_enriched_{en,de,sk}.jsonl   (§6.2)
+    data/enriched/train_enriched_{en,de,sk}.jsonl, or
+    data/enriched/train_enriched_{en,de,sk}_{tag}.jsonl if --tag is set   (§6.2)
     data/processed/dev_{en,de,sk_madlad_7b}.jsonl    (loss monitoring only)
 
 Output:
-    models/teacher/                          -- the fine-tuned SentenceTransformer checkpoint (local)
-    <HF_REPO>/models/teacher/checkpoint-N/    -- pushed to HF after EACH epoch's checkpoint save,
-                                                  so a mid-training interruption (e.g. a maintenance
+    models/teacher/ (or models/teacher_{tag}/ if --tag is set, unless --output-dir
+                     overrides this explicitly) -- the fine-tuned SentenceTransformer
+                     checkpoint (local)
+    <HF_REPO>/models/teacher[_{tag}]/checkpoint-N/   -- pushed to HF after EACH epoch's
+                                                  checkpoint save, so a mid-training
+                                                  interruption (e.g. a maintenance
                                                   window) only loses progress since the last epoch
-    <HF_REPO>/models/teacher/                 -- the final clean model, pushed once training finishes
+    <HF_REPO>/models/teacher[_{tag}]/         -- the final clean model, pushed once training finishes
     (skip all HF pushes with --no-push)
 
 Usage:
@@ -47,13 +51,21 @@ Usage:
     python scripts/10_train_teacher.py --epochs 3 --batch-size 32
     python scripts/10_train_teacher.py --no-push
     CUDA_VISIBLE_DEVICES=2 python scripts/10_train_teacher.py
+    python scripts/10_train_teacher.py --tag promptv3   # reads train_enriched_*_promptv3.jsonl,
+                                                          # saves to models/teacher_promptv3/,
+                                                          # pushes to models/teacher_promptv3/ on HF
 
     All implemented arguments:
         --epochs      N     max epochs, default: 5 (ceiling; early stopping via --patience usually stops sooner)
         --batch-size  N     per-device batch size, default: 64
         --lr          F     learning rate, default: 2e-5
         --patience    N     early-stopping patience on dev loss, default: 2
-        --output-dir  PATH  where to save the teacher, default: models/teacher/
+        --tag         TAG   identifies which enriched-queries run to train on, e.g. 'promptv3';
+                             default: none (reads the unsuffixed v1 files). Also sets the default
+                             --output-dir and HF push path to models/teacher_{tag}/, so one flag
+                             keeps input, local output, and HF path all in sync.
+        --output-dir  PATH  where to save the teacher, default: models/teacher/ (or models/teacher_{tag}/
+                             if --tag is set); overrides the --tag-derived default when given
         --no-push           skip pushing checkpoints/final model to Hugging Face
 """
 
@@ -103,15 +115,16 @@ class HfCheckpointPushCallback(TrainerCallback):
     would need to be redone, not the whole run.
     """
 
-    def __init__(self, hf_repo: str):
+    def __init__(self, hf_repo: str, model_name: str):
         self.hf_repo = hf_repo
+        self.model_name = model_name
 
     def on_save(self, args, state, control, **kwargs):
         output_dir: str = args.output_dir or ""
         ckpt_dir = os.path.join(output_dir, f"checkpoint-{state.global_step}")
         if not os.path.isdir(ckpt_dir):
             return
-        repo_path = f"models/teacher/checkpoint-{state.global_step}"
+        repo_path = f"models/{self.model_name}/checkpoint-{state.global_step}"
         try:
             HfApi().upload_folder(
                 folder_path=ckpt_dir,
@@ -124,24 +137,25 @@ class HfCheckpointPushCallback(TrainerCallback):
             print(f"  [HF] Checkpoint push failed (will retry at next epoch save): {e}")
 
 
-def push_final_model_to_hf(local_dir: str, hf_repo: str) -> None:
+def push_final_model_to_hf(local_dir: str, hf_repo: str, model_name: str) -> None:
     try:
         HfApi().upload_folder(
             folder_path=local_dir,
-            path_in_repo="models/teacher",
+            path_in_repo=f"models/{model_name}",
             repo_id=hf_repo,
             repo_type="dataset",
             ignore_patterns=["checkpoint-*"],
         )
-        print(f"  [HF] Pushed final models/teacher -> {hf_repo}")
+        print(f"  [HF] Pushed final models/{model_name} -> {hf_repo}")
     except Exception as e:
         print(f"  [HF] Final model push failed: {e}")
 
 
-def load_train_dataset() -> Dataset:
+def load_train_dataset(tag: str | None) -> Dataset:
+    suffix = f"_{tag}" if tag else ""
     records = []
     for lang in LANGUAGES:
-        path = os.path.join(ENRICHED_DIR, TRAIN_FILES[lang])
+        path = os.path.join(ENRICHED_DIR, f"train_enriched_{lang}{suffix}.jsonl")
         with open(path, encoding="utf-8") as f:
             for line in f:
                 row = json.loads(line)
@@ -178,9 +192,19 @@ def main():
     parser.add_argument("--batch-size", type=int, default=64, help="Per-device batch size (default: 64, §7.3).")
     parser.add_argument("--lr", type=float, default=2e-5, help="Learning rate (default: 2e-5, §7.3).")
     parser.add_argument("--patience", type=int, default=2, help="Early-stopping patience on dev loss (default: 2).")
-    parser.add_argument("--output-dir", default=OUTPUT_DIR, help=f"Where to save the teacher (default: {OUTPUT_DIR}).")
+    parser.add_argument("--tag", default=None,
+                         help="Identifies which enriched-queries run to train on, e.g. 'promptv3' "
+                              "(reads train_enriched_*_promptv3.jsonl). Also sets the default "
+                              "--output-dir and HF push path to models/teacher_{tag}/. Default: "
+                              "none, reads the unsuffixed v1 files and writes to models/teacher/.")
+    parser.add_argument("--output-dir", default=None,
+                         help=f"Where to save the teacher (default: {OUTPUT_DIR}, or models/teacher_{{tag}}/ "
+                              "if --tag is set). Overrides the --tag-derived default when given.")
     parser.add_argument("--no-push", action="store_true", help="Skip pushing checkpoints/final model to Hugging Face.")
     args = parser.parse_args()
+
+    model_name = f"teacher_{args.tag}" if args.tag else "teacher"
+    output_dir = args.output_dir or os.path.join(ROOT, "models", model_name)
 
     push_enabled = not args.no_push and bool(HF_REPO)
     if not args.no_push and not HF_REPO:
@@ -190,13 +214,13 @@ def main():
     model = SentenceTransformer(BASE_MODEL, trust_remote_code=True)
 
     print("\nLoading data...")
-    train_dataset = load_train_dataset()
+    train_dataset = load_train_dataset(args.tag)
     dev_dataset = load_dev_dataset()
 
     train_loss = losses.MultipleNegativesRankingLoss(model)
 
     training_args = SentenceTransformerTrainingArguments(
-        output_dir=args.output_dir,
+        output_dir=output_dir,
         num_train_epochs=args.epochs,
         per_device_train_batch_size=args.batch_size,
         per_device_eval_batch_size=args.batch_size,
@@ -217,7 +241,7 @@ def main():
 
     callbacks = [EarlyStoppingCallback(early_stopping_patience=args.patience)]
     if push_enabled:
-        callbacks.append(HfCheckpointPushCallback(HF_REPO))
+        callbacks.append(HfCheckpointPushCallback(HF_REPO, model_name))
 
     trainer = SentenceTransformerTrainer(
         model=model,
@@ -231,11 +255,11 @@ def main():
     print("\nTraining...")
     trainer.train()
 
-    print(f"\nSaving frozen teacher -> {args.output_dir}")
-    model.save(args.output_dir)
+    print(f"\nSaving frozen teacher -> {output_dir}")
+    model.save(output_dir)
 
     if push_enabled:
-        push_final_model_to_hf(args.output_dir, HF_REPO)
+        push_final_model_to_hf(output_dir, HF_REPO, model_name)
 
 
 if __name__ == "__main__":
