@@ -35,34 +35,56 @@ epoch, which is arguably more appropriate anyway: a fair ablation needs
 identical training budgets across variants, not variable ones.
 
 Input:
-    models/teacher/                          (frozen teacher, script 10; also
-                                               the student's initial weights)
+    models/teacher/ (or models/teacher_{tag}/ if --tag is set)     (frozen teacher,
+                                               script 10; also the student's initial weights)
     cache/teacher_query_embeddings.pt        {(language, query_id): tensor}
     cache/teacher_passage_embeddings.pt      {(language, passage_id): tensor}
+    (or cache/teacher_{tag}_{query,passage}_embeddings.pt if --tag is set)
     data/processed/train_{en,de,sk_madlad_7b}.jsonl   (raw query + passage IDs
                                                only -- passage TEXT is never
                                                needed in Phase 2)
 
 Output:
-    models/student_{variant}/                the trained student for that variant
+    models/student_{variant}/, or models/student_{tag}_{variant}/ if --tag is set
+                                               the trained student for that variant
     <HF_REPO>/models/student_{variant}/checkpoint-epochN/   pushed after each
-                                               epoch, then deleted locally
+                                               epoch, then deleted locally (path also
+                                               gets the {tag}_ prefix if --tag is set)
     <HF_REPO>/models/student_{variant}/       final model, pushed once done
     results/dev/student_training_losses.csv  one row per (variant, epoch), APPENDED
                                                across separate runs -- so all four
                                                variants land in one comparable file
-                                               instead of scattered across log files
+                                               instead of scattered across log files.
+                                               The logged "variant" value gets the
+                                               {tag}_ prefix too (e.g. promptv3_v1_dist_only),
+                                               so --tag runs are distinguishable from the
+                                               v1 runs of the same alpha-schedule variant
+                                               sharing this file.
 
 Usage:
     python scripts/12_train_student.py --variant v2_cont_only
     python scripts/12_train_student.py --variant v4_warmup --epochs 6
     CUDA_VISIBLE_DEVICES=0 python scripts/12_train_student.py --variant v1_dist_only --no-push
+    python scripts/12_train_student.py --variant v1_dist_only --tag promptv3   # loads
+        models/teacher_promptv3/ and cache/teacher_promptv3_*.pt, saves to
+        models/student_promptv3_v1_dist_only/, logs variant "promptv3_v1_dist_only"
 
     All implemented arguments:
         --variant     v1_dist_only|v2_cont_only|v3_combined_fixed|v4_warmup   required, §8.3
+                      (always one of these 4 alpha-schedule names -- selects which
+                      ablation config trains, regardless of --tag)
         --epochs      N     total epochs, default: 6
         --batch-size  N     batch size, default: 64
         --lr          F     learning rate, default: 2e-5
+        --tag         TAG   identifies which teacher/cache run to distil from, e.g.
+                             'promptv3'; default: none (reads the unsuffixed v1
+                             teacher/cache). Also prefixes the output dir, HF push
+                             path, and the "variant" value logged to
+                             student_training_losses.csv, so one flag keeps everything
+                             for this run in sync and distinguishable from v1's.
+        --teacher-dir PATH  frozen teacher checkpoint to initialise from, default:
+                             models/teacher/ (or models/teacher_{tag}/ if --tag is
+                             set); overrides the --tag-derived default when given
         --no-push           skip pushing checkpoints/final model to Hugging Face
 """
 
@@ -209,11 +231,25 @@ def main():
     parser.add_argument("--epochs", type=int, default=6, help="Total epochs (default: 6, matching §8.4's train_student() default).")
     parser.add_argument("--batch-size", type=int, default=64, help="Batch size (default: 64, matching §7.3's convention).")
     parser.add_argument("--lr", type=float, default=2e-5, help="Learning rate (default: 2e-5, matching §7.3's convention).")
+    parser.add_argument("--tag", default=None,
+                         help="Identifies which teacher/cache run to distil from, e.g. 'promptv3' "
+                              "(defaults --teacher-dir to models/teacher_promptv3/ and reads "
+                              "cache/teacher_promptv3_*.pt). Also prefixes the output dir, HF push "
+                              "path, and the 'variant' value logged to student_training_losses.csv. "
+                              "Default: none, uses the unsuffixed v1 teacher/cache.")
+    parser.add_argument("--teacher-dir", default=None,
+                         help=f"Frozen teacher checkpoint to initialise from (default: {TEACHER_DIR}, "
+                              "or models/teacher_{tag}/ if --tag is set). Overrides the --tag-derived "
+                              "default when given.")
     parser.add_argument("--no-push", action="store_true", help="Skip pushing checkpoints/final model to Hugging Face.")
     args = parser.parse_args()
 
     cfg = VARIANTS[args.variant]
-    output_dir = os.path.join(MODELS_DIR, f"student_{args.variant}")
+    teacher_dir = args.teacher_dir or (os.path.join(ROOT, "models", f"teacher_{args.tag}") if args.tag else TEACHER_DIR)
+    cache_prefix = f"teacher_{args.tag}" if args.tag else "teacher"
+    model_name = f"student_{args.tag}_{args.variant}" if args.tag else f"student_{args.variant}"
+    log_variant = f"{args.tag}_{args.variant}" if args.tag else args.variant
+    output_dir = os.path.join(MODELS_DIR, model_name)
     os.makedirs(output_dir, exist_ok=True)
 
     push_enabled = not args.no_push and bool(HF_REPO)
@@ -221,12 +257,12 @@ def main():
         print("Note: HF_REPO not set in .env -- checkpoint/final-model pushes to Hugging Face are disabled.")
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    print(f"Loading student from frozen teacher: {TEACHER_DIR} (device={device})")
-    student = SentenceTransformer(TEACHER_DIR, trust_remote_code=True, device=device)
+    print(f"Loading student from frozen teacher: {teacher_dir} (device={device})")
+    student = SentenceTransformer(teacher_dir, trust_remote_code=True, device=device)
 
     print("Loading cached teacher embeddings...")
-    teacher_query_cache = torch.load(os.path.join(CACHE_DIR, "teacher_query_embeddings.pt"))
-    teacher_passage_cache = torch.load(os.path.join(CACHE_DIR, "teacher_passage_embeddings.pt"))
+    teacher_query_cache = torch.load(os.path.join(CACHE_DIR, f"{cache_prefix}_query_embeddings.pt"))
+    teacher_passage_cache = torch.load(os.path.join(CACHE_DIR, f"{cache_prefix}_passage_embeddings.pt"))
 
     print("Loading training records (raw queries, data/processed)...")
     records = load_train_records()
@@ -274,20 +310,20 @@ def main():
               f"L_dist={avg_dist:.4f} | L_cont={avg_cont:.4f} | "
               f"L_total={avg_total:.4f}")
 
-        log_epoch_result(args.variant, epoch + 1, args.epochs, alpha, avg_dist, avg_cont, avg_total)
+        log_epoch_result(log_variant, epoch + 1, args.epochs, alpha, avg_dist, avg_cont, avg_total)
 
         if push_enabled:
             ckpt_dir = os.path.join(output_dir, f"_epoch{epoch + 1}_tmp")
             student.save(ckpt_dir)
-            pushed = push_dir_to_hf(ckpt_dir, f"models/student_{args.variant}/checkpoint-epoch{epoch + 1}", HF_REPO)
+            pushed = push_dir_to_hf(ckpt_dir, f"models/{model_name}/checkpoint-epoch{epoch + 1}", HF_REPO)
             if pushed:
                 shutil.rmtree(ckpt_dir)
 
-    print(f"\nSaving final student ({args.variant}) -> {output_dir}")
+    print(f"\nSaving final student ({log_variant}) -> {output_dir}")
     student.save(output_dir)
 
     if push_enabled:
-        push_dir_to_hf(output_dir, f"models/student_{args.variant}", HF_REPO, ignore_patterns=["_epoch*_tmp"])
+        push_dir_to_hf(output_dir, f"models/{model_name}", HF_REPO, ignore_patterns=["_epoch*_tmp"])
 
 
 if __name__ == "__main__":
