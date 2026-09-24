@@ -34,12 +34,15 @@ Usage:
     python scripts/14_build_faiss_index.py
     python scripts/14_build_faiss_index.py --lang en --limit 1000   # smoke test
     CUDA_VISIBLE_DEVICES=0 python scripts/14_build_faiss_index.py --batch-size 256
+    python scripts/14_build_faiss_index.py --teacher-dir models/teacher_promptv3/ --index-prefix faiss_promptv3
 
     All implemented arguments:
-        --lang         en|de|sk   only build this language's index, default: all three
-        --batch-size   N          encoding batch size, default: 256
-        --limit        N          only index the first N passages per language -- smoke-testing only
-        --teacher-dir  PATH       frozen teacher checkpoint, default: models/teacher/
+        --lang          en|de|sk   only build this language's index, default: all three
+        --batch-size    N          encoding batch size, default: 256
+        --limit         N          only index the first N passages per language -- smoke-testing only
+        --teacher-dir   PATH       frozen teacher checkpoint, default: models/teacher/
+        --index-prefix  PREFIX     output filename prefix, default: faiss
+                                    (writes indexes/{prefix}_{lang}.index and {prefix}_{lang}_ids.json)
 """
 
 import argparse
@@ -79,7 +82,7 @@ def load_collection(path: str, limit: int | None = None) -> tuple[list, list]:
     return ids, texts
 
 
-def build_index(lang: str, model: SentenceTransformer, batch_size: int, limit: int | None) -> None:
+def build_index(lang: str, model: SentenceTransformer, batch_size: int, limit: int | None, index_prefix: str) -> None:
     path = COLLECTION_FILES[lang]
     print(f"\n[{lang.upper()}] Loading collection: {path}")
     ids, texts = load_collection(path, limit)
@@ -99,8 +102,8 @@ def build_index(lang: str, model: SentenceTransformer, batch_size: int, limit: i
     index.add(all_embeddings) # type: ignore
 
     os.makedirs(INDEXES_DIR, exist_ok=True)
-    index_path = os.path.join(INDEXES_DIR, f"faiss_{lang}.index")
-    ids_path = os.path.join(INDEXES_DIR, f"faiss_{lang}_ids.json")
+    index_path = os.path.join(INDEXES_DIR, f"{index_prefix}_{lang}.index")
+    ids_path = os.path.join(INDEXES_DIR, f"{index_prefix}_{lang}_ids.json")
 
     faiss.write_index(index, index_path)
     with open(ids_path, "w", encoding="utf-8") as f:
@@ -116,6 +119,7 @@ def main():
     parser.add_argument("--batch-size", type=int, default=256, help="Encoding batch size (default: 256, matching §9.2).")
     parser.add_argument("--limit", type=int, default=None, help="Only index the first N passages per language -- for smoke-testing, not real use.")
     parser.add_argument("--teacher-dir", default=TEACHER_DIR, help=f"Frozen teacher checkpoint (default: {TEACHER_DIR}).")
+    parser.add_argument("--index-prefix", default="faiss", help="Output filename prefix (default: faiss); writes indexes/{prefix}_{lang}.index and {prefix}_{lang}_ids.json.")
     args = parser.parse_args()
 
     langs = [args.lang] if args.lang else LANGUAGES
@@ -125,7 +129,7 @@ def main():
     model.eval()
 
     for lang in langs:
-        build_index(lang, model, args.batch_size, args.limit)
+        build_index(lang, model, args.batch_size, args.limit, args.index_prefix)
 
 
 if __name__ == "__main__":
