@@ -1,17 +1,19 @@
 
 """
 Dev-set ablation: retrieval + IR metrics for the keyword pipeline's four
-student variants, the pseudo-doc pipeline's four student variants, and
+student variants (v1-prompt), the pseudo-doc pipeline's four student
+variants, the promptv3 keyword-pipeline's four student variants, and
 Baseline 1 (PROJECT_PIPELINE.md §8.3, §10, §11, §15.7).
 
 Answers Sub-question 1 (technical, §1 "Research questions") for each
 pipeline independently: which training objective is most effective? Each
 variant's query encoder is run against its pipeline's shared FAISS index
-(keyword variants -> script 14's index; pseudo-doc variants -> script 24's
-index, frozen pseudo-doc teacher passage encoder). Baseline 1's query
+(v1-prompt keyword variants -> script 14's default index; promptv3 keyword
+variants -> script 14 --tag promptv3's index; pseudo-doc variants -> script
+24's index, frozen pseudo-doc teacher passage encoder). Baseline 1's query
 encoder (off-the-shelf, no fine-tuning) is run against its own separate
-index (script 15, off-the-shelf passage encoder) -- the three encoder
-families embed into different spaces, so they cannot share an index. All
+index (script 15, off-the-shelf passage encoder) -- these encoder families
+all embed into different spaces, so they cannot share an index. All
 configurations are evaluated on the same dev sets (script 13). Test sets
 are NOT touched by this script.
 
@@ -37,11 +39,13 @@ results are merged into the existing ablation_results.json (per config,
 per language) rather than recomputing everything from scratch.
 
 Input:
-    indexes/faiss_{lang}.index / faiss_{lang}_ids.json                     (script 14, shared across the 4 keyword variants)
+    indexes/faiss_{lang}.index / faiss_{lang}_ids.json                     (script 14, shared across the 4 keyword (v1-prompt) variants)
     indexes/faiss_baseline1_{lang}.index / _ids.json                        (script 15, Baseline 1 only)
     indexes/faiss_pseudodoc_{lang}.index / _ids.json                        (script 24, shared across the 4 pseudo-doc variants)
+    indexes/faiss_promptv3_{lang}.index / _ids.json                        (script 14 --tag promptv3, shared across the 4 promptv3 variants)
     models/student_v1_dist_only/ .. student_v4_warmup/                      (script 12)
     models/student_pseudodoc_v1_dist_only/ .. student_pseudodoc_v4_warmup/  (script 23)
+    models/student_promptv3_v1_dist_only/ .. student_promptv3_v4_warmup/    (script 12 --tag promptv3)
     data/processed/dev_{lang}.jsonl                                         (script 13)
 
 Output:
@@ -54,6 +58,7 @@ Output:
 Usage:
     python scripts/16_evaluate_dev.py
     python scripts/16_evaluate_dev.py --configs pseudodoc_variant1_dist_only pseudodoc_variant2_cont_only pseudodoc_variant3_combined_fixed pseudodoc_variant4_warmup
+    python scripts/16_evaluate_dev.py --configs promptv3_variant1_dist_only promptv3_variant2_cont_only promptv3_variant3_combined_fixed promptv3_variant4_warmup
     python scripts/16_evaluate_dev.py --lang en --limit 100   # smoke test
     CUDA_VISIBLE_DEVICES=0 python scripts/16_evaluate_dev.py --batch-size 256
 
@@ -92,8 +97,8 @@ DEV_FILES = {
 LANGUAGES = list(DEV_FILES)
 
 # Order matters for the printed summary table: Baseline 1 first, then the
-# four keyword-pipeline variants, then the four pseudo-doc-pipeline variants,
-# each in numeric order.
+# four keyword-pipeline (v1-prompt) variants, then the four pseudo-doc-pipeline
+# variants, then the four promptv3 variants, each in numeric order.
 CONFIGS = {
     "baseline1_naive":         {"model_path": BASE_MODEL, "index_prefix": "faiss_baseline1"},
     "variant1_dist_only":      {"model_path": os.path.join(MODELS_DIR, "student_v1_dist_only"),      "index_prefix": "faiss"},
@@ -104,9 +109,14 @@ CONFIGS = {
     "pseudodoc_variant2_cont_only":      {"model_path": os.path.join(MODELS_DIR, "student_pseudodoc_v2_cont_only"),      "index_prefix": "faiss_pseudodoc"},
     "pseudodoc_variant3_combined_fixed": {"model_path": os.path.join(MODELS_DIR, "student_pseudodoc_v3_combined_fixed"), "index_prefix": "faiss_pseudodoc"},
     "pseudodoc_variant4_warmup":         {"model_path": os.path.join(MODELS_DIR, "student_pseudodoc_v4_warmup"),         "index_prefix": "faiss_pseudodoc"},
+    "promptv3_variant1_dist_only":      {"model_path": os.path.join(MODELS_DIR, "student_promptv3_v1_dist_only"),      "index_prefix": "faiss_promptv3"},
+    "promptv3_variant2_cont_only":      {"model_path": os.path.join(MODELS_DIR, "student_promptv3_v2_cont_only"),      "index_prefix": "faiss_promptv3"},
+    "promptv3_variant3_combined_fixed": {"model_path": os.path.join(MODELS_DIR, "student_promptv3_v3_combined_fixed"), "index_prefix": "faiss_promptv3"},
+    "promptv3_variant4_warmup":         {"model_path": os.path.join(MODELS_DIR, "student_promptv3_v4_warmup"),         "index_prefix": "faiss_promptv3"},
 }
 KEYWORD_VARIANT_CONFIGS   = [name for name in CONFIGS if name.startswith("variant")]
 PSEUDODOC_VARIANT_CONFIGS = [name for name in CONFIGS if name.startswith("pseudodoc_variant")]
+PROMPTV3_VARIANT_CONFIGS  = [name for name in CONFIGS if name.startswith("promptv3_variant")]
 
 
 def load_dev_data(lang: str, limit: int | None = None) -> tuple[dict, dict]:
@@ -238,16 +248,20 @@ def select_best_variant(all_results: dict, langs: list, variant_configs: list, t
     return best, "\n".join(lines)
 
 
-def build_pipeline_delta_section(all_results: dict, langs: list, keyword_best: str, pseudodoc_best: str,
-                                  recall_key: str) -> str:
-    """Head-to-head delta between the two pipelines' dev-set winners, per
-    language and metric. Preview of the Extension-question comparison
-    (§15.8), finalised on the test sets in script 25."""
-    lines = [f"\nHead-to-head delta: {pseudodoc_best} (pseudo-doc) - {keyword_best} (keyword), per language:"]
+def build_pipeline_delta_section(all_results: dict, langs: list, baseline_config: str, challenger_config: str,
+                                  recall_key: str, baseline_label: str = "keyword", challenger_label: str = "pseudo-doc") -> str:
+    """Head-to-head delta (challenger - baseline) between two dev-set winners,
+    per language and metric. With the default labels, this is the preview of
+    the Extension-question comparison (§15.8: keyword pipeline vs. pseudo-doc
+    pipeline), finalised on the test sets in script 25. Also reused, with
+    different labels, for the (pre-Extension-question) v1-prompt-vs-promptv3
+    keyword-prompt comparison -- a methodological input decision (which
+    keyword prompt to lock in), not itself part of the Extension question."""
+    lines = [f"\nHead-to-head delta: {challenger_config} ({challenger_label}) - {baseline_config} ({baseline_label}), per language:"]
     for lang in langs:
         parts = []
         for metric in ["MRR@10", "nDCG@10", recall_key]:
-            delta = all_results[pseudodoc_best][lang][metric] - all_results[keyword_best][lang][metric]
+            delta = all_results[challenger_config][lang][metric] - all_results[baseline_config][lang][metric]
             parts.append(f"{metric} {delta:+.4f}")
         lines.append(f"  {lang.upper()}: " + "  ".join(parts))
     return "\n".join(lines)
@@ -316,15 +330,24 @@ def main():
 
     if len(langs) == len(LANGUAGES):
         keyword_best, keyword_section = select_best_variant(
-            all_results, langs, KEYWORD_VARIANT_CONFIGS, "Keyword-pipeline variant selection")
+            all_results, langs, KEYWORD_VARIANT_CONFIGS, "Keyword-pipeline (v1-prompt) variant selection")
         pseudodoc_best, pseudodoc_section = select_best_variant(
             all_results, langs, PSEUDODOC_VARIANT_CONFIGS, "Pseudo-doc-pipeline variant selection")
+        promptv3_best, promptv3_section = select_best_variant(
+            all_results, langs, PROMPTV3_VARIANT_CONFIGS, "Promptv3-pipeline variant selection")
         report_sections.append(keyword_section)
         report_sections.append(pseudodoc_section)
+        report_sections.append(promptv3_section)
         if keyword_best is not None and pseudodoc_best is not None:
             report_sections.append(build_pipeline_delta_section(all_results, langs, keyword_best, pseudodoc_best, recall_key))
         else:
-            report_sections.append("\n(Skipping head-to-head pipeline delta -- both pipelines' best variants must be resolved first.)")
+            report_sections.append("\n(Skipping keyword-vs-pseudodoc head-to-head delta -- both pipelines' best variants must be resolved first.)")
+        if keyword_best is not None and promptv3_best is not None:
+            report_sections.append(build_pipeline_delta_section(
+                all_results, langs, keyword_best, promptv3_best, recall_key,
+                baseline_label="v1-prompt keyword", challenger_label="promptv3 keyword"))
+        else:
+            report_sections.append("\n(Skipping v1-prompt-vs-promptv3 head-to-head delta -- both prompt pipelines' best variants must be resolved first.)")
     else:
         report_sections.append("\n(Skipping best-variant selection -- run all three languages for a real selection.)")
 
