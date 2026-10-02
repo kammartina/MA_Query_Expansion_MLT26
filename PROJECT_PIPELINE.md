@@ -77,17 +77,17 @@ MA_Query_Expansion_MLT26/
 │   ├── 03_translate_slovak.py                   # Translate EN→SK -- candidates Helsinki-NLP/opus-mt-en-sk, NLLB-200-distilled-1.3B, NLLB-200-3.3B, MADLAD-400-7B; MADLAD-400-7B selected and build Slovak JSONL
 │   ├── 04_prepare_translation_for_annotation.py # Build DA annotation templates for SK translation quality
 │   ├── 05_direct_assessment_analysis.py         # Score/analyze completed translation-quality annotations
-│   ├── 06_generate_keywords.py                  # Generate per-query topic keywords via LLM -- candidates EuroLLM-9B-Instruct(-2512), Qwen3-8B/14B, Qwen3.6-35B-A3B-FP8; EuroLLM-9B-Instruct-2512 selected (keyword pipeline)
+│   ├── 06_generate_keywords.py                  # Generate per-query topic keywords via LLM -- candidates EuroLLM-9B-Instruct(-2512), Qwen3-8B/14B, Qwen3.6-35B-A3B-FP8; EuroLLM-9B-Instruct-2512 selected (keyword pipeline); --prompt-version v1|v2|v3 (§5.7)
 │   ├── 07_prepare_keywords_for_annotation.py    # Build annotation templates for keyword quality
 │   ├── 08_keyword_quality_analysis.py           # Score/analyze completed keyword-quality annotations
 │   ├── 09_build_enriched_dataset.py             # enriched_query = raw query + [SEP] + keywords (§6.2)
-│   ├── 10_train_teacher.py                      # Phase 1: fine-tune teacher on keyword-enriched queries (keyword pipeline)
-│   ├── 11_cache_embeddings.py                   # Cache frozen teacher query/passage embeddings (keyword pipeline)
-│   ├── 12_train_student.py                      # Phase 2: distill student, 4 variants (keyword pipeline)
+│   ├── 10_train_teacher.py                      # Phase 1: fine-tune teacher on keyword-enriched queries (keyword pipeline; --tag promptv3 for §5.7)
+│   ├── 11_cache_embeddings.py                   # Cache frozen teacher query/passage embeddings (keyword pipeline; --tag)
+│   ├── 12_train_student.py                      # Phase 2: distill student, 4 variants (keyword pipeline; --tag)
 │   ├── 13_split_dev_test.py                     # Split dev 50/50 into dev+test (shared by both pipelines)
-│   ├── 14_build_faiss_index.py                  # FAISS index per language, keyword-teacher passage encoder (keyword pipeline)
+│   ├── 14_build_faiss_index.py                  # FAISS index per language, keyword-teacher passage encoder (keyword pipeline; --teacher-dir/--index-prefix for promptv3)
 │   ├── 15_build_baseline1_index.py              # FAISS index per language, off-the-shelf encoder (Baseline 1, shared by both pipelines)
-│   ├── 16_evaluate_dev.py                       # Dev-set ablation for BOTH pipelines (extended per §15.7, already run)
+│   ├── 16_evaluate_dev.py                       # Dev-set ablation, 13 configs: Baseline 1 + keyword (promptv1) + keyword (promptv3, §5.7) + pseudo-doc (extended per §15.7, already run)
 │   ├── 17_generate_pseudodocs.py                # (§15.2) pseudo-doc pipeline's analog of script 06 (pseudo-docs pipeline)
 │   ├── 18_prepare_pseudodocs_for_annotation.py  # (§15.2) analog of script 07 - single-annotator quality review (pseudo-docs pipeline)
 │   ├── 19_pseudodoc_quality_analysis.py         # (§15.2) analog of script 08 - descriptive stats, no cross-model tests (pseudo-docs pipeline)
@@ -99,30 +99,36 @@ MA_Query_Expansion_MLT26/
 │   ├── 25_evaluate_test.py                      # (§11) final test-set eval, BOTH pipelines - written, not yet run (touches the test set once, at the very end)
 │   └── utils/
 │       └── data_utils.py                        # Shared loaders and JSONL writers
+├── prompt_eda/                                  # Keyword-prompt screening promptv1/promptv2/promptv3 (§5.7): analyze_keywords_statistically/ (IDF/OOV, null result), analyze_keywords_semantically/ (simulated retrieval with the trained teacher), examples_prompt{v1,v2,v3}.jsonl; each subfolder has a README
+├── visualization_eval_test_sets/                # Dev/test translation-fidelity check (EN vs DE/SK cosine similarity, Tukey IQR flagging; 240 of 13,938 pairs flagged)
 ├── data/                                        # Content DVC-tracked (*.dvc files in git; data itself is not); all data pushed to HF
 │   ├── raw/                                     # Original downloaded mMARCO  from HF
 │   ├── subsampled/                              # Main subsample: filtered TSVs + Slovak translations - IN USE
 │   ├── subsampled_100K/                         # Larger pilot subsample (100K training rows) - NOT IN USE
 │   ├── processed/                               # train/dev/test JSONL per language -- shared by both pipelines
 │   ├── processed_100K/                          # Final JSONL files for training (100K pilot subsample) - NOT IN USE
-│   ├── keywords/                                # LLM-generated topic keywords (script 06, keyword pipeline)
-│   ├── enriched/                                # keyword-enriched training queries (script 09, keyword pipeline)
+│   ├── keywords/                                # LLM-generated topic keywords (script 06, keyword pipeline); unsuffixed = promptv1, `_promptv2`, `_promptv3`
+│   ├── enriched/                                # keyword-enriched training queries (script 09, keyword pipeline); `_promptv3` suffix for the promptv3 run
 │   ├── pseudodocs/                              # LLM-generated pseudo-documents (script 17)
 │   └── enriched_pseudodoc/                      # pseudo-doc-enriched training queries (script 20)
 ├── annotation/                                  # Human annotation templates, completed scores, and results (git-tracked)
 │   ├── translation_quality/                     # 3 human annotators (annotator1, annotator2, annotator3), DA annotation for SK translation systems
 │   ├── keyword_quality/                         # 2 human annotators (annotator1, annotator2) + 1 LLM judge, for keyword quality (scripts 07/08)
-│   └── pseudodoc_quality/                       # 1 annotator (self-review) for pseudo-doc quality -- templates only, not yet completed (§15.2, scripts 18/19)
+│   └── pseudodoc_quality/                       # 1 annotator (self-review) for pseudo-doc quality -- completed; 36 of 60 inspected pseudo-documents flagged, with a resource-level gradient EN < DE < SK (§15.2, scripts 18/19)
 ├── models/                                      # Gitignored; pushed to HF
 │   ├── teacher/                                 # Keyword pipeline's frozen teacher (Phase 1)
 │   ├── student_v1_dist_only/ .. student_v4_warmup/          # Keyword pipeline's 4 variants (Phase 2)
+│   ├── teacher_promptv3/                        # Keyword pipeline (promptv3) frozen teacher
+│   ├── student_promptv3_v1_dist_only/ .. student_promptv3_v4_warmup/   # Keyword pipeline (promptv3) 4 variants
 │   ├── teacher_pseudodoc/                       # Pseudo-doc pipeline's frozen teacher
 │   └── student_pseudodoc_v1_dist_only/ .. student_pseudodoc_v4_warmup/   # Pseudo-doc pipeline's 4 variants
 ├── cache/                                       # Gitignored (*.pt); pushed to HF
 │   ├── teacher_query_embeddings.pt / teacher_passage_embeddings.pt                    # keyword pipeline
+│   ├── teacher_promptv3_query_embeddings.pt / teacher_promptv3_passage_embeddings.pt  # keyword pipeline (promptv3)
 │   └── teacher_pseudodoc_query_embeddings.pt / teacher_pseudodoc_passage_embeddings.pt # pseudo-doc pipeline
 ├── indexes/                                     # Gitignored; pushed to HF
-│   ├── faiss_{en,de,sk}.index / _ids.json                # shared by the 4 keyword variants (script 14)
+│   ├── faiss_{en,de,sk}.index / _ids.json                # shared by the 4 keyword (promptv1) variants (script 14)
+│   ├── faiss_promptv3_{en,de,sk}.index / _ids.json       # shared by the 4 promptv3 keyword variants (script 14 --index-prefix)
 │   ├── faiss_baseline1_{en,de,sk}.index / _ids.json      # Baseline 1 only, shared by both pipelines (script 15)
 │   └── faiss_pseudodoc_{en,de,sk}.index / _ids.json      # shared by the 4 pseudo-doc variants (script 24)
 ├── results/
@@ -153,9 +159,9 @@ pip install -r requirements.txt
 - **`codecarbon`** — used to track training-run energy/CO₂eq (`logs/emissions.csv`), but only wired into the early scripts (01, 02, 03, 06); it was dropped from script 09 onward.
 
 **Hardware:**
-- CPU: AMD EPYC 7282, 16-core (64 logical CPUs reported)
+- CPU: 2× AMD EPYC 7282, 16 cores each (32 physical cores, 64 logical CPUs)
 - GPU: 3× NVIDIA A100 80GB PCIe (shared university server; each job pinned to a single GPU via `CUDA_VISIBLE_DEVICES`)
-- RAM: ~252 GB
+- RAM: 251 GiB
 - OS: Linux 6.8.0 (Ubuntu-based)
 - Location: Austria (Vienna)
 
@@ -165,7 +171,7 @@ pip install -r requirements.txt
 - Max sequence length: 8192 tokens
 - Pooling: CLS token pooling with final L2 normalisation
 - Parameters: ~305M
-- Languages: 75, including EN, DE, SK
+- Languages: over 70 (per the model card), including EN, DE, SK
 - Usable via `sentence-transformers` (`trust_remote_code=True`, requires `sentence-transformers>=3.0.0`)
 
 ---
@@ -351,6 +357,44 @@ Once `eurollm-9b-instruct-2512` was selected (§5.3), it was run once over the *
 - Only the training queries are covered — dev/test queries are never enriched with keywords, since keywords are only used to build the teacher's training input (§6); at inference and evaluation the model only ever sees the raw query.
 - Logged to `logs/keywords_full_gen_{en,de,sk}_eurollm-9b-instruct-2512.log`.
 - Pushed to the Hugging Face dataset repo (`kammartina/MA_Query_Expansion_MLT26`) incrementally as it ran, not just at the end.
+
+### 5.7 Prompt revision (promptv3) and full re-run
+
+After the first full keyword run (§5.6), inspecting the generated lists showed **answer leakage** under the original prompt (promptv1: "keywords a highly relevant document would contain", which for a factoid query means the answer, e.g. "napoleon bonaparte" for the Louisiana-territory query). `scripts/06_generate_keywords.py` therefore carries three prompts, selectable with `--prompt-version` and kept runnable so the comparison is reproducible (greedy decoding, so deterministic). Non-v1 outputs get a `_prompt{version}` filename suffix so they can never overwrite or resume-skip into another version's file.
+
+| Prompt | Idea | Observed problem |
+|---|---|---|
+| promptv1 | Original (§5.2): terms a highly relevant document would contain, 5–10 keywords | Answer leakage on factoid queries |
+| promptv2 | Structured INSTRUCTION/RULES/EXAMPLE; reframes as topic/context and forbids naming an answer | Fixes definitional queries, but on named-entity factoids the model substitutes a wrong entity instead of abstaining |
+| promptv3 | Minimal and positive: "describe what this search query is about, as a librarian would file it: subject area, general concepts, common synonyms"; up to 8 keywords, no prohibition, no example | Chosen for the re-run |
+
+```python
+USER_TEMPLATE_V3 = (
+    "Describe what this search query is about, as a librarian would file it: "
+    "the subject area, the general concepts involved, and common synonyms for "
+    "the terms in the query.\n\n"
+    "Give up to 8 keywords in {language}, comma-separated.\n\n"
+    "Query: {query}"
+)
+```
+
+**How promptv3 was picked** (`prompt_eda/`, 100-query smoke-test window per language, same EuroLLM-9B-Instruct-2512):
+- *Lexical statistics* (`analyze_keywords_statistically/`, mean IDF and OOV rate): essentially a null result for specificity, and the OOV rate is confounded (German compounds; promptv1's file predated two parsing/decoding fixes). Superseded by the next analysis because a dense bi-encoder never uses IDF.
+- *Simulated retrieval* (`analyze_keywords_semantically/`): the promptv1-trained teacher encodes plain vs. enriched queries against the real teacher-encoded passage index. promptv3 had the highest nDCG@10 in EN (0.859 vs plain 0.836, promptv1 0.854, promptv2 0.852) and DE (0.779 vs 0.743 / 0.774 / 0.764). In SK plain was best (0.636) and promptv3 worst of the enriched versions (0.621). This is a screening tool on a small sample, not a substitute for the full-pipeline dev result.
+
+**Full re-run.** The whole keyword pipeline was repeated with promptv3, as a parallel set of artefacts tagged `promptv3` (the promptv1 artefacts are untouched):
+
+| Step | Command | Output |
+|---|---|---|
+| 06 | `--prompt-version v3` (per language) | `data/keywords/keywords_{lang}_eurollm-9b-instruct-2512_promptv3.jsonl` |
+| 09 | `--model eurollm-9b-instruct-2512_promptv3` | `data/enriched/train_enriched_{lang}_promptv3.jsonl` (the output suffix is derived from `--model`; 0 rows trimmed) |
+| 10 | `--tag promptv3` | `models/teacher_promptv3/` |
+| 11 | `--tag promptv3` | `cache/teacher_promptv3_{query,passage}_embeddings.pt` |
+| 12 | `--tag promptv3 --variant v1..v4` | `models/student_promptv3_v{1..4}_*/`; logged to `student_training_losses.csv` as `promptv3_v1_dist_only` etc. |
+| 14 | `--teacher-dir models/teacher_promptv3/ --index-prefix faiss_promptv3` | `indexes/faiss_promptv3_{lang}.index` |
+| 16 | `--configs promptv3_variant1_dist_only ..` | 4 new configs merged into `results/dev/ablation_results.json` |
+
+**Dev-set outcome** (mean nDCG@10 across EN/DE/SK): promptv3 variant 1 (dist-only) 0.5868 is again the best of its four, ahead of v4 warmup 0.5781, v2 0.5759 and v3 0.5751. Against the promptv1 winner (0.5863) the head-to-head delta is within ±0.002 nDCG@10 in every language (EN −0.0004, DE +0.0015, SK +0.0002), with Recall@100 slightly lower in all three (−0.0006 / −0.0017 / −0.0063). So the prompt change did not move retrieval quality measurably; the choice between them is a methodological decision, not a performance one. `scripts/16_evaluate_dev.py` reports this as its own head-to-head section.
 
 ---
 
@@ -706,7 +750,7 @@ If `L_dist` does not decrease substantially during Variant 1 or the warmup phase
 
 ### 9.1 What happens
 
-The frozen **Phase 1 teacher passage encoder** encodes every passage in the same per-language collection established in §2/§4: `data/subsampled/{lang}/*_collection.tsv`, exactly 201,642 passages per language (all positive/hard-negative passages referenced anywhere in the pipeline, plus the 100,000 distractors). These are stored in FAISS approximate nearest-neighbour indexes, one per language.
+The frozen **Phase 1 teacher passage encoder** encodes every passage in the same per-language collection established in §2/§4: `data/subsampled/{lang}/*_collection.tsv`, exactly 201,642 passages per language (all positive/hard-negative passages referenced anywhere in the pipeline, plus the 100,000 distractors). These are stored in flat inner-product FAISS indexes (`faiss.IndexFlatIP`), one per language, so search is exact, not approximate nearest-neighbour.
 
 Because all four student variants share the same frozen passage encoder from Phase 1, **the indexes are built once and reused across all experiments** — only the query side differs per variant at evaluation time.
 
@@ -828,7 +872,7 @@ This is the **absolute performance floor**. Any improvement over this demonstrat
 
 **Where the test set comes from:** mMARCO's real test-set relevance judgments were never publicly released — only dev has public qrels. `scripts/13_split_dev_test.py` therefore splits the original dev set 50/50 into a new dev + test pair (exactly 3,484 dev / 3,485 test rows). The split is computed once on the shared `query_id` list (identical across EN/DE/SK, since SK is a translation of the same queries) and applied identically to all three languages, so a given query lands in the same half regardless of language — keeping cross-lingual comparisons aligned. This overwrites `dev_{lang}.jsonl` and creates `test_{lang}.jsonl` in `data/processed/`.
 
-**Dev-set ablation has already been run**, covering 9 configurations: Baseline 1, the 4 keyword-pipeline variants (§8.3), and 4 variants from a **second, parallel expansion pipeline** that swaps keyword lists for LLM-generated pseudo-documents — introduced properly in §15, but mentioned here because its results already appear in this section's tables. Results are in `results/dev/ablation_results.json` and `results/dev/ablation_report.md`.
+**Dev-set ablation has already been run**, covering 13 configurations: Baseline 1, the 4 keyword-pipeline variants (§8.3, promptv1), the 4 keyword-pipeline variants re-run with promptv3 (§5.7), and 4 variants from a **second, parallel expansion pipeline** that swaps keyword lists for LLM-generated pseudo-documents — introduced properly in §15, but mentioned here because its results already appear in this section's tables. Results are in `results/dev/ablation_results.json` and `results/dev/ablation_report.md`.
 
 ### 11.2 Metrics
 
@@ -968,7 +1012,7 @@ SoftQE (Pimpalkhute et al., 2024) uses full pseudo-documents (up to 128 tokens, 
 
 These three points were, until now, asserted rather than tested. §15 runs the pseudo-document pipeline this thesis originally chose not to pursue, turning this design decision into an empirically answered comparison (the Extension question, §1) rather than a stated preference.
 
-**Dev-set signal so far (preliminary — not the final answer, §11.4):** the two pipelines' best variants are a near-total wash overall — keyword pipeline 0.5863 mean nDCG@10 vs. pseudo-doc pipeline 0.5868 (`results/dev/ablation_report.md`), pseudo-docs marginally ahead. Broken down by language, the direction flips: pseudo-docs lead in EN (+0.0019 nDCG@10) and DE (+0.0009), but keywords lead in SK (pseudo-docs −0.0015) — the one language where reason 2 (hallucination risk) predicted keywords should have an edge. Whether this SK-specific pattern holds is confirmed or overturned only once the test-set run (§11.4, §15.8) is complete.
+**Dev-set signal so far (preliminary — not the final answer, §11.4):** the two pipelines' best variants are a near-total wash overall — keyword pipeline (promptv1) 0.5863 mean nDCG@10 vs. pseudo-doc pipeline 0.5867 (`results/dev/ablation_report.md`), pseudo-docs marginally ahead; the promptv3 keyword pipeline (§5.7) scores 0.5868, level with pseudo-docs. The per-language head-to-head below is the promptv1 keyword pipeline against pseudo-docs. Broken down by language, the direction flips: pseudo-docs lead in EN (+0.0019 nDCG@10) and DE (+0.0009), but keywords lead in SK (pseudo-docs −0.0015) — the one language where reason 2 (hallucination risk) predicted keywords should have an edge. Whether this SK-specific pattern holds is confirmed or overturned only once the test-set run (§11.4, §15.8) is complete.
 
 ### Why same language for keywords?
 
