@@ -1,192 +1,132 @@
-DEV-SET ABLATION -- INTERPRETATION
-Source: results/dev/ablation_results.json / ablation_report.md (9 configs: Baseline 1 +
-4 keyword-pipeline variants + 4 pseudo-doc-pipeline variants; EN/DE/SK, ~3,485 dev
-queries per language, mMARCO dev/test split per script 13).
+DEV-SET ABLATION -- RESULTS
+Source: results/dev/ablation_results.json / ablation_report.md (generated 2026-09-24T16:51:03 by
+scripts/16_evaluate_dev.py; the report merges the results of several runs of the script, see the
+NOTE line in ablation_report.md). All numbers below are quoted from ablation_report.md.
 
-STATUS AND SCOPE OF THIS INTERPRETATION
-----------------------------------------
-These are DEV-SET results only. Per the study's own rule (PROJECT_PIPELINE.md, "Why use
-the mMARCO dev set for variant selection and NOT the test set?"), dev-set results exist
-to make modelling decisions -- specifically, to select one winning variant per pipeline --
-without touching the test set. Everything below is variant SELECTION and a preview of the
-Extension-question comparison, not the thesis's final reported numbers. No significance
-testing has been run on this data yet: script 16 currently reports only mean metrics per
-config/language, not per-query scores, so the paired t-test prescribed in PROJECT_PIPELINE.md
-Sec 11.4 cannot be applied to these numbers. Before script 25 (final test-set evaluation) is
-written, it should be extended (or script 16 modified) to also persist per-query MRR/nDCG/
-Recall arrays, since Sec 11.4's paired t-test needs matched per-query scores, not just the
-aggregated means shown here.
-
-===========================================================================
-1. SUB-QUESTION 1 (technical): which training objective wins -- and a deviation
-   from the pre-registered hypothesis
-===========================================================================
-
-PROJECT_PIPELINE.md Sec 13 pre-registered an expected ordering based on SoftQE's own
-findings: Variant 4 (warm-up) >= Variant 3 (combined) > Variant 2 (contrastive-only) >>
-Variant 1 (distillation-only). The actual dev-set ordering, by mean nDCG@10 across EN/DE/SK,
-is the reverse at the top:
-
-  Keyword pipeline:                       Pseudo-doc pipeline:
-  1. variant1_dist_only      0.5863       1. pseudodoc_variant1_dist_only   0.5868
-  2. variant4_warmup         0.5781       2. pseudodoc_variant4_warmup      0.5751
-  3. variant2_cont_only      0.5730       3. pseudodoc_variant2_cont_only   0.5719
-  4. variant3_combined_fixed 0.5714       4. pseudodoc_variant3_combined_fixed 0.5711
-
-Variant 1 (distillation-only, alpha=1.0 throughout) wins, not Variant 4 -- and this ordering
-is identical in BOTH pipelines, on all three metrics (MRR@10, nDCG@10, Recall@100), for all
-three languages. That cross-pipeline replication is itself informative: PROJECT_PIPELINE.md
-Sec 15.6 notes that if the same variant wins in both independently-trained pipelines, "that
-strengthens confidence [it] is a genuinely robust training strategy, not an artifact of
-[pipeline]-specific dynamics." That logic now argues for Variant 1, not Variant 4 -- the
-result is a robust, reproduced finding, not noise from one run.
-
-This is a genuine, reportable deviation from the pre-registered hypothesis, not a data
-artifact, and should be written up honestly as such rather than smoothed over.
-
-WHY: an explanation grounded in the training logs, not speculation
---------------------------------------------------------------------
-results/dev/student_training_losses.csv and student_pseudodoc_training_losses.csv make the
-mechanism visible. Two facts stand out:
-
-(a) L_dist is already near its floor at epoch 1, before any real training has happened.
-    For v1_dist_only and v4_warmup (identical during their alpha=1.0 phase), epoch-1 L_dist
-    is ~0.00027-0.00028 in both pipelines, and it only drifts down to ~0.00017-0.00018 by
-    epoch 6 for v1 -- a small further improvement off an already-tiny base. This is a direct
-    consequence of a documented design choice (Sec "Why initialise the student from the
-    teacher"): the student starts AS the teacher. Since the teacher itself was trained to
-    embed (enriched) queries well into the frozen passage space, and enrichment mostly adds
-    surface-level content rather than changing underlying query semantics, the teacher's
-    weights already produce near-teacher-quality embeddings for raw queries too, before a
-    single distillation gradient step. Pure distillation (Variant 1) therefore mostly
-    PRESERVES this already-strong, well-calibrated starting point rather than needing to
-    build it from scratch.
-
-(b) Variants 2, 3, and the second half of Variant 4 displace the model much further from
-    that starting point. L_cont drops substantially wherever it is active with real weight
-    -- e.g. keyword v2_cont_only: 0.0941 -> 0.0217 over 6 epochs; v3_combined_fixed:
-    0.0944 -> 0.0216. That is a large, real optimization trajectory away from the teacher-
-    initialized state, driven by a contrastive objective computed on RAW queries only
-    (i.e. without the richer, enrichment-informed signal the teacher itself was trained
-    with). Empirically, more of this raw-query contrastive pressure correlates with worse
-    downstream dev-set retrieval: v3 (contrastive weight active from epoch 1) is worst,
-    v2 (pure contrastive) is second-worst, and v4 (which only picks up this same contrastive
-    pressure at alpha=0.2 for epochs 4-6) sits between v1 and v2/v3.
-
-(c) v1_dist_only and v4_warmup are, in effect, the same run for their first 3 epochs (both
-    alpha=1.0, near-identical L_dist trajectories in both pipelines -- e.g. keyword epoch 1:
-    v1=0.00027056 vs v4=0.00027071; pseudo-doc epoch 1: v1=0.00028126 vs v4=0.00028140) and
-    only diverge once Variant 4 switches to alpha=0.2 in epoch 4. Since that is the only
-    thing that differs between the two variants, Variant 4's underperformance relative to
-    Variant 1 is attributable specifically to its "refinement" phase (epochs 4-6, alpha=0.2)
-    -- i.e., the added contrastive fine-tuning does not refine the representation, it erodes
-    it. This is the opposite of what the warm-up schedule was designed to do, and it
-    replicates across both independently-trained pipelines.
-
-This should be flagged as a hypothesis well-supported by the available evidence (matched
-loss trajectories across two independent training runs), not as definitively proven --
-directly probing embedding drift from the teacher checkpoint (e.g. cosine distance from the
-teacher's query embeddings, measured per epoch) would strengthen the claim further and is a
-reasonable follow-up if time permits, but is not required to report the finding itself.
-
-PRACTICAL CONSEQUENCE: per the study's own pre-registered protocol -- variant selection
-happens on the dev set, not by researcher preference for the "proposed" method -- Variant 1
-(distillation-only) is the variant that must be carried forward to script 25 for both
-pipelines, not Variant 4. Variant 4 remains worth reporting and discussing (it was the
-paper's proposed method and the deviation is itself a finding worth explaining), but
-substituting it for Variant 1 in the final test-set confirmation would contradict the
-thesis's own dev/test separation logic.
+SCOPE
+-----
+- 13 configurations: Baseline 1 (baseline1_naive) and four student variants for each of three
+  pipelines, namely the keyword pipeline with prompt v1 (variant*), the pseudo-document pipeline
+  (pseudodoc_variant*) and the keyword pipeline with prompt v3 (promptv3_variant*).
+- The four variants differ only in their training schedule, as defined in
+  scripts/12_train_student.py: v1 dist_only, v2 cont_only, v3 combined_fixed, v4 warmup.
+- Languages EN, DE, SK; 3,484 dev queries per language (data/processed/dev_*.jsonl); retrieval
+  depth 100.
+- Metrics MRR@10, nDCG@10 and Recall@100, each a mean over queries. Script 16 reports means only;
+  no significance test is run on the dev set, so every comparison below is descriptive.
+- Differences to Baseline 1 are not computed by script 16 and are therefore not listed as numbers
+  here. They can be read from the score tables in Section 1.
 
 ===========================================================================
-2. FINE-TUNING VS. BASELINE 1 -- the headline finding is robust regardless of variant
+1. SCORES BY CONFIGURATION AND LANGUAGE
 ===========================================================================
 
-Independent of which of the 4 variants is picked, EVERY variant in both pipelines beats
-Baseline 1 (the off-the-shelf, non-fine-tuned encoder) on every metric, in every language.
-Even the weakest variant (variant3_combined_fixed, keyword pipeline) still outperforms
-Baseline 1 across the board. This means Sub-Question 1's headline claim -- that fine-tuning
-via this distillation framework improves over no fine-tuning at all -- does not depend on
-resolving the Variant 1 vs. Variant 4 question above; it is confirmed either way, on dev
-data, pending the formal test-set + significance-test confirmation in script 25.
+MRR@10
+| Configuration                       | EN      | DE      | SK      |
+|-------------------------------------------------------------------|
+| baseline1_naive                     | 0.5961  | 0.4668  | 0.4077  |
+| variant1_dist_only                  | 0.5980  | 0.5109  | 0.4482  |
+| variant2_cont_only                  | 0.5826  | 0.4966  | 0.4391  |
+| variant3_combined_fixed             | 0.5828  | 0.4938  | 0.4364  |
+| variant4_warmup                     | 0.5890  | 0.5014  | 0.4431  |
+| pseudodoc_variant1_dist_only        | 0.6017  | 0.5128  | 0.4477  |
+| pseudodoc_variant2_cont_only        | 0.5849  | 0.4967  | 0.4362  |
+| pseudodoc_variant3_combined_fixed   | 0.5836  | 0.4977  | 0.4335  |
+| pseudodoc_variant4_warmup           | 0.5859  | 0.5012  | 0.4374  |
+| promptv3_variant1_dist_only         | 0.5985  | 0.5129  | 0.4488  |
+| promptv3_variant2_cont_only         | 0.5863  | 0.4990  | 0.4426  |
+| promptv3_variant3_combined_fixed    | 0.5846  | 0.4991  | 0.4394  |
+| promptv3_variant4_warmup            | 0.5875  | 0.5036  | 0.4424  |
+
+nDCG@10
+| Configuration                       | EN      | DE      | SK      |
+|-------------------------------------------------------------------|
+| baseline1_naive                     | 0.6646  | 0.5293  | 0.4707  |
+| variant1_dist_only                  | 0.6679  | 0.5776  | 0.5134  |
+| variant2_cont_only                  | 0.6525  | 0.5631  | 0.5035  |
+| variant3_combined_fixed             | 0.6518  | 0.5609  | 0.5016  |
+| variant4_warmup                     | 0.6578  | 0.5674  | 0.5090  |
+| pseudodoc_variant1_dist_only        | 0.6698  | 0.5786  | 0.5118  |
+| pseudodoc_variant2_cont_only        | 0.6536  | 0.5624  | 0.4996  |
+| pseudodoc_variant3_combined_fixed   | 0.6522  | 0.5632  | 0.4979  |
+| pseudodoc_variant4_warmup           | 0.6555  | 0.5671  | 0.5026  |
+| promptv3_variant1_dist_only         | 0.6675  | 0.5792  | 0.5136  |
+| promptv3_variant2_cont_only         | 0.6551  | 0.5653  | 0.5074  |
+| promptv3_variant3_combined_fixed    | 0.6537  | 0.5659  | 0.5057  |
+| promptv3_variant4_warmup            | 0.6566  | 0.5688  | 0.5087  |
+
+Recall@100
+| Configuration                       | EN      | DE      | SK      |
+|-------------------------------------------------------------------|
+| baseline1_naive                     | 0.9874  | 0.9119  | 0.8708  |
+| variant1_dist_only                  | 0.9900  | 0.9423  | 0.9082  |
+| variant2_cont_only                  | 0.9868  | 0.9369  | 0.9004  |
+| variant3_combined_fixed             | 0.9871  | 0.9348  | 0.8972  |
+| variant4_warmup                     | 0.9891  | 0.9383  | 0.9013  |
+| pseudodoc_variant1_dist_only        | 0.9891  | 0.9449  | 0.9021  |
+| pseudodoc_variant2_cont_only        | 0.9859  | 0.9348  | 0.8929  |
+| pseudodoc_variant3_combined_fixed   | 0.9842  | 0.9346  | 0.8958  |
+| pseudodoc_variant4_warmup           | 0.9865  | 0.9366  | 0.8987  |
+| promptv3_variant1_dist_only         | 0.9894  | 0.9406  | 0.9018  |
+| promptv3_variant2_cont_only         | 0.9854  | 0.9360  | 0.8995  |
+| promptv3_variant3_combined_fixed    | 0.9865  | 0.9374  | 0.8972  |
+| promptv3_variant4_warmup            | 0.9879  | 0.9389  | 0.8970  |
 
 ===========================================================================
-3. SUB-QUESTION 2 (linguistic): resource-level disparity -- results are more encouraging
-   than the pre-registered hypothesis expected
+2. VARIANT RANKING WITHIN EACH PIPELINE
 ===========================================================================
 
-PROJECT_PIPELINE.md Sec 13 expected the (best variant - Baseline 1) delta to be larger for
-EN/DE than for SK, i.e. only partial disparity mitigation. The dev-set deltas (best variant
-= Variant 1 in both pipelines, per Sec 1 above) show a different, more interesting pattern:
+Mean nDCG@10 across EN/DE/SK, as reported by script 16:
 
-  Keyword pipeline, Variant 1 - Baseline 1 (delta in percentage points):
-                MRR@10   nDCG@10   Recall@100
-    EN          +0.20pp  +0.33pp   +0.26pp
-    DE          +4.42pp  +4.84pp   +3.04pp
-    SK          +4.05pp  +4.27pp   +3.73pp
+  Keyword pipeline (prompt v1):         Pseudo-document pipeline:             Keyword pipeline (prompt v3):
+  1. variant1_dist_only       0.5863    1. pseudodoc_variant1_dist_only 0.5867  1. promptv3_variant1_dist_only 0.5868
+  2. variant4_warmup          0.5781    2. pseudodoc_variant4_warmup    0.5751  2. promptv3_variant4_warmup    0.5781
+  3. variant2_cont_only       0.5730    3. pseudodoc_variant2_cont_only 0.5719  3. promptv3_variant2_cont_only 0.5759
+  4. variant3_combined_fixed  0.5714    4. pseudodoc_variant3_combined_fixed 0.5711  4. promptv3_variant3_combined_fixed 0.5751
 
-  Pseudo-doc pipeline, Variant 1 - Baseline 1:
-                MRR@10   nDCG@10   Recall@100
-    EN          +0.56pp  +0.52pp   +0.17pp
-    DE          +4.61pp  +4.93pp   +3.30pp
-    SK          +4.01pp  +4.12pp   +3.13pp
-
-Two things stand out, consistently across both pipelines and all three metrics:
-
-- EN shows only a tiny gain (0.2-0.6pp) -- Baseline 1's off-the-shelf embeddings are
-  already strong for English (nDCG@10 ~0.66 unfine-tuned), leaving little headroom. This
-  looks like a ceiling effect specific to EN, not evidence that fine-tuning is ineffective.
-- DE and SK gains are large (3-5pp) and comparable in magnitude to each other -- DE is
-  consistently slightly larger than SK (e.g. +4.84pp vs +4.27pp nDCG@10, keyword pipeline),
-  but the two are close, not the "systematically smaller SK delta" the pre-registered
-  hypothesis anticipated.
-
-Read against the pre-registered criterion (Sec 11.6: "if the SK delta is comparable to --
-not systematically smaller than -- the EN/DE deltas, that indicates the enrichment benefit
-is not resource-level-dependent"), this dev-set evidence leans toward the enrichment benefit
-NOT being strongly resource-level-dependent between DE and SK, with EN as a separate,
-ceiling-effect case rather than part of that comparison. This is a more favorable finding
-for the thesis's framing than what was pre-registered, and is worth stating plainly -- but
-it is still a dev-set result and needs the test-set confirmation (with significance testing)
-in script 25 before being reported as a conclusion.
+Observations from Sections 1 and 2:
+- The order of the mean nDCG@10 is the same in all three pipelines: v1 dist_only > v4 warmup >
+  v2 cont_only > v3 combined_fixed.
+- Variant 1 (dist_only) has the highest score of its pipeline on every metric in every language,
+  in all three pipelines.
+- The order of v2 and v3 is not the same on every metric and language. For example, in the
+  keyword pipeline (prompt v1) v3 scores above v2 on MRR@10 in EN (0.5828 vs 0.5826), and in the
+  pseudo-document pipeline v3 scores above v2 on nDCG@10 in DE (0.5632 vs 0.5624).
 
 ===========================================================================
-4. EXTENSION QUESTION preview: keyword pipeline vs. pseudo-doc pipeline
+3. COMPARISON WITH BASELINE 1
 ===========================================================================
 
-Head-to-head delta between the two pipelines' dev-set winners
-(pseudodoc_variant1_dist_only - variant1_dist_only):
+Read from the score tables in Section 1:
+- DE and SK: every variant of every pipeline scores above Baseline 1 on all three metrics.
+- EN, Variant 1: in all three pipelines, Variant 1 scores above Baseline 1 on all three metrics.
+- EN, Variants 2 and 3: in all three pipelines, both score below Baseline 1 on all three metrics.
+- EN, Variant 4: below Baseline 1 on MRR@10 and nDCG@10 in all three pipelines. On Recall@100 it
+  is above Baseline 1 in the keyword pipeline with prompt v1 (0.9891 vs 0.9874) and with prompt
+  v3 (0.9879 vs 0.9874), and below it in the pseudo-document pipeline (0.9865 vs 0.9874).
+- Order of the languages: for Baseline 1 and for Variant 1 of every pipeline, the scores are
+  highest in EN, then DE, then SK, on all three metrics.
 
+===========================================================================
+4. HEAD-TO-HEAD DELTAS BETWEEN THE PIPELINES' BEST VARIANTS
+===========================================================================
+
+As reported by script 16 (descriptive, no significance test):
+
+  pseudodoc_variant1_dist_only (pseudo-doc) - variant1_dist_only (keyword, prompt v1):
     EN: MRR@10 +0.0036   nDCG@10 +0.0019   Recall@100 -0.0009
     DE: MRR@10 +0.0019   nDCG@10 +0.0009   Recall@100 +0.0026
-    SK: MRR@10 -0.0004   nDCG@10 -0.0015   Recall@100 -0.0060
+    SK: MRR@10 -0.0006   nDCG@10 -0.0016   Recall@100 -0.0060
 
-All of these deltas are small (well under 1pp) -- on dev data alone, the two pipelines are
-close to a tie for EN and DE (pseudo-docs marginally ahead), while keywords hold a small,
-consistent edge over pseudo-docs on SK across all three metrics. The direction of the SK
-result is consistent with the thesis's own pre-stated hypothesis for choosing keywords over
-pseudo-documents in the first place (PROJECT_PIPELINE.md Sec 12, "Why keyword lists, not
-pseudo-documents?": free-form LLM generation is expected to hallucinate more in lower-
-resource Slovak than a constrained keyword list). That is a coherent, defensible narrative
--- but given how small these deltas are, they should be reported as a directional, dev-set-
-only signal, not as a confirmed result. This is exactly what script 25's paired significance
-testing (Sec 11.4) on the test set is meant to adjudicate; do not draw the Extension-question
-conclusion from this table alone.
+  promptv3_variant1_dist_only (keyword, prompt v3) - variant1_dist_only (keyword, prompt v1):
+    EN: MRR@10 +0.0004   nDCG@10 -0.0004   Recall@100 -0.0006
+    DE: MRR@10 +0.0019   nDCG@10 +0.0015   Recall@100 -0.0017
+    SK: MRR@10 +0.0006   nDCG@10 +0.0002   Recall@100 -0.0063
 
-===========================================================================
-5. SUMMARY / WHAT THIS MEANS FOR NEXT STEPS
-===========================================================================
-
-- For script 25 (final test-set evaluation), use variant1_dist_only and
-  pseudodoc_variant1_dist_only as "the keyword-pipeline winner" and "the pseudo-doc-pipeline
-  winner" respectively -- this follows directly from the pre-registered dev-set-selection
-  rule, even though it contradicts the originally hypothesized Variant 4 outcome.
-- The Variant 1 > Variant 4 result, and its underlying mechanism (near-zero L_dist from
-  teacher initialization; substantive, harmful drift once meaningful contrastive weight is
-  introduced), is a legitimate, evidence-backed finding for the thesis in its own right --
-  it complicates the SoftQE-style warm-up hypothesis in this multilingual, frozen-passage-
-  encoder setting and is worth its own discussion section.
-- Before running script 25, extend per-query score logging (MRR/nDCG/Recall arrays, not
-  just means) so the Sec 11.4 paired t-test can actually be computed on the test set.
-- Sub-Q1 (fine-tuning beats no fine-tuning) and the "SK delta is not systematically smaller"
-  reading of Sub-Q2 both look like they will replicate favorably on the test set, but neither
-  is confirmed until script 25 runs with significance testing.
+Observations:
+- Every head-to-head delta is smaller than 0.01 in absolute value.
+- Pseudo-document vs. keyword (prompt v1): the pseudo-document variant is ahead on all three
+  metrics in DE and behind on all three metrics in SK. In EN it is ahead on MRR@10 and nDCG@10
+  and behind on Recall@100.
+- Keyword prompt v3 vs. prompt v1: Recall@100 is lower with prompt v3 in all three languages;
+  the MRR@10 and nDCG@10 deltas are between -0.0004 and +0.0019.
