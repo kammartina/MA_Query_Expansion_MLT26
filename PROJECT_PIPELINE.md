@@ -96,7 +96,7 @@ MA_Query_Expansion_MLT26/
 │   ├── 22_cache_embeddings_pseudodoc.py         # (§15.5) analog of script 11 (pseudo-docs pipeline)
 │   ├── 23_train_student_pseudodoc.py            # (§15.6) analog of script 12, 4 variants (pseudo-docs pipeline)
 │   ├── 24_build_faiss_index_pseudodoc.py        # (§15.7) analog of script 14 (pseudo-docs pipeline)
-│   ├── 25_evaluate_test.py                      # (§11) final test-set eval, BOTH pipelines - written, not yet run (touches the test set once, at the very end)
+│   ├── 25_evaluate_test.py                      # (§11) final test-set eval: Baseline 1 + keyword (promptv1) winner + pseudo-doc winner - already run (touches the test set once, at the very end)
 │   └── utils/
 │       └── data_utils.py                        # Shared loaders and JSONL writers
 ├── prompt_eda/                                  # Keyword-prompt screening promptv1/promptv2/promptv3 (§5.7): analyze_keywords_statistically/ (IDF/OOV, null result), analyze_keywords_semantically/ (simulated retrieval with the trained teacher), examples_prompt{v1,v2,v3}.jsonl; each subfolder has a README
@@ -133,7 +133,7 @@ MA_Query_Expansion_MLT26/
 │   └── faiss_pseudodoc_{en,de,sk}.index / _ids.json      # shared by the 4 pseudo-doc variants (script 24)
 ├── results/
 │   ├── dev/                                     # ablation_results.json, ablation_report.md, ablation_results_interpretation.txt, student_training_losses.csv, student_pseudodoc_training_losses.csv (script 16, both pipelines)
-│   └── test/                                    # (not yet created, script 25) final_results.json - touched once, at the very end, after the so-far progress discussed with the supervisor
+│   └── test/                                    # final_results.json, per_query_scores.json, final_report.md (script 25), final_results_interpretation.txt - touched once, at the very end
 ├── logs/                                        # Run logs, git-tracked (not DVC)
 ├── PROJECT_PIPELINE.md                          # This file
 ├── README.md
@@ -395,6 +395,8 @@ USER_TEMPLATE_V3 = (
 | 16 | `--configs promptv3_variant1_dist_only ..` | 4 new configs merged into `results/dev/ablation_results.json` |
 
 **Dev-set outcome** (mean nDCG@10 across EN/DE/SK): promptv3 variant 1 (dist-only) 0.5868 is again the best of its four, ahead of v4 warmup 0.5781, v2 0.5759 and v3 0.5751. Against the promptv1 winner (0.5863) the head-to-head delta is within ±0.002 nDCG@10 in every language (EN −0.0004, DE +0.0015, SK +0.0002), with Recall@100 slightly lower in all three (−0.0006 / −0.0017 / −0.0063). So the prompt change did not move retrieval quality measurably; the choice between them is a methodological decision, not a performance one. `scripts/16_evaluate_dev.py` reports this as its own head-to-head section.
+
+**Decision for the final evaluation:** promptv1 is the keyword prompt carried into the test-set comparison (§11.4, §15.8): "the keyword pipeline" in script 25 is the promptv1 one. The promptv3 re-run stays a dev-set-only comparison and is not evaluated on the test set. The choice is made before the test run, so the test set plays no part in it (§11.1); evaluating both and keeping the better one would turn the test set into a selection set.
 
 ---
 
@@ -943,18 +945,23 @@ def compute_metrics(results: dict, qrels: dict, k_mrr=10, k_ndcg=10, k_recall=10
 
 Applies **paired t-test** (`scipy.stats.ttest_rel`) — but only in the final test-set evaluation (`scripts/25_evaluate_test.py`), not in the dev-set ablation (§11.1, `scripts/16_evaluate_dev.py`), which has no significance testing at all: variant selection there is a simple argmax over mean nDCG@10 across languages.
 
-It's not "every pair of configurations" — exactly **3 specific pairs** are tested, per language, per metric: the keyword-pipeline's dev-set winner vs. Baseline 1, the pseudo-doc-pipeline's dev-set winner (§11.1, §15) vs. Baseline 1, and the two pipeline winners against each other (the Extension question's delta, §15.8). Both "winners" are resolved programmatically from `results/dev/ablation_results.json` (same argmax-of-mean-nDCG@10 rule used for variant selection), not hardcoded, so this can't silently go stale if a dev-set re-run changes which variant wins.
+It's not "every pair of configurations" — exactly **3 specific pairs** are compared, per language: the keyword-pipeline's (promptv1, §5.7) dev-set winner vs. Baseline 1, the pseudo-doc-pipeline's dev-set winner (§11.1, §15) vs. Baseline 1, and the two pipeline winners against each other (the Extension question's delta, §15.8). Both "winners" are resolved programmatically from `results/dev/ablation_results.json` (same argmax-of-mean-nDCG@10 rule used for variant selection), not hardcoded, so this can't silently go stale if a dev-set re-run changes which variant wins.
+
+What is reported per pair and language:
+- **Deltas for all three metrics** (MRR@10, nDCG@10, Recall@100) — score tables plus absolute deltas, the way SoftQE and Query2doc report their comparisons.
+- **A paired t-test on nDCG@10 only** — the metric the dev-set winners were selected by. That is 3 pairs × 3 languages = 9 tests, each at p < 0.05, with no multiple-comparison correction. MRR@10 and Recall@100 are reported as numbers only, without a test.
 
 ```python
 import numpy as np
 from scipy import stats
 
 def paired_significance(per_query_a: dict, per_query_b: dict, metric: str, alpha: float = 0.05) -> dict:
-    """Paired t-test between two configs' per-query scores on one metric, matched by query_id."""
+    """Paired t-test between two configs' per-query scores on one metric, matched by query_id.
+    b is passed first so t has the same sign as delta_b_minus_a (positive = b better)."""
     common_qids = sorted(set(per_query_a) & set(per_query_b))
     scores_a = [per_query_a[qid][metric] for qid in common_qids]
     scores_b = [per_query_b[qid][metric] for qid in common_qids]
-    t_stat, p_value = stats.ttest_rel(scores_a, scores_b)
+    t_stat, p_value = stats.ttest_rel(scores_b, scores_a)
     mean_a, mean_b = float(np.mean(scores_a)), float(np.mean(scores_b))
     return {
         "n_queries": len(common_qids), "mean_a": mean_a, "mean_b": mean_b,
@@ -963,10 +970,10 @@ def paired_significance(per_query_a: dict, per_query_b: dict, metric: str, alpha
     }
 ```
 
-If p < 0.05: report as statistically significant improvement.
+If p < 0.05: report as a statistically significant difference (an improvement if the delta is positive, a decline if negative).
 If p >= 0.05: report as a tendency, not a confirmed finding.
 
-**Guarding the "touched exactly once" rule (§11.1):** `scripts/25_evaluate_test.py` refuses to run for real without an explicit `--confirm` flag — without it, it only prints the resolved plan (which configs, which winners, which output paths) and exits, without reading the test files or loading any model. It also refuses to run unless `results/dev/ablation_results.json` already has all 9 dev-set configs complete for all three languages. As of writing, this script has been written but not yet run (§2) — `results/test/` does not exist yet.
+**Guarding the "touched exactly once" rule (§11.1):** `scripts/25_evaluate_test.py` refuses to run for real without an explicit `--confirm` flag — without it, it only prints the resolved plan (which configs, which winners, which output paths) and exits, without reading the test files or loading any model. It also refuses to run unless `results/dev/ablation_results.json` already has the 9 dev-set configs it selects from (Baseline 1 + 4 promptv1 keyword variants + 4 pseudo-doc variants) complete for all three languages. With `--confirm`, it creates `results/test/` and writes `final_results.json` (means per config and language, the resolved winners, the per-pair deltas and the nDCG@10 t-tests), `per_query_scores.json` (the per-query scores the t-tests are computed from) and `final_report.md` (summary tables in the same format as `results/dev/ablation_report.md`, plus one delta/t-test section per pair). The script has been run once with `--confirm` (log: `logs/25_evaluate_test.log`), resolving `variant1_dist_only` as the keyword-pipeline winner and `pseudodoc_variant1_dist_only` as the pseudo-doc-pipeline winner; its outputs are in `results/test/`.
 
 ### 11.5 Results table structure
 
@@ -984,11 +991,11 @@ The central empirical result is a table with this structure, produced separately
 | Variant 3 (combined fixed, pseudo-docs) | | | |
 | Variant 4 (warm-up, pseudo-docs) | | | |
 
-Repeat for MRR@10 and Recall@100. All 9 rows are already real — the pseudo-document pipeline (§15) is implemented, and dev-set results for all 9 configurations exist in `results/dev/ablation_results.json` / `ablation_report.md` (§11.1). The final, test-set version of this table (Baseline 1 + the two pipelines' dev-selected winners only, per §11.4) is written by `scripts/25_evaluate_test.py` once run — as of writing, `results/test/` does not exist yet.
+Repeat for MRR@10 and Recall@100. All 9 rows are already real — the pseudo-document pipeline (§15) is implemented, and dev-set results for all 9 configurations exist in `results/dev/ablation_results.json` / `ablation_report.md` (§11.1). The final, test-set version of this table (Baseline 1 + the two pipelines' dev-selected winners only, per §11.4) is written by `scripts/25_evaluate_test.py` to `results/test/final_report.md`.
 
 ### 11.6 Delta computation for the research questions
 
-**Sub-question 1 (technical):** the four-variant dev-set comparison (§8.3) identifies the keyword pipeline's best variant; delta = keyword-pipeline winner metrics − Baseline 1 metrics (per language, per metric) on the test sets confirms the framework improves over no fine-tuning at all. This is exactly `scripts/25_evaluate_test.py`'s `("baseline1_naive", keyword_winner)` pair.
+**Sub-question 1 (technical):** the four-variant dev-set comparison (§8.3) identifies the keyword pipeline's (promptv1, §5.7) best variant; delta = keyword-pipeline winner metrics − Baseline 1 metrics (per language, per metric) on the test sets, with the paired t-test on nDCG@10 (§11.4), confirms whether the framework improves over no fine-tuning at all. This is exactly `scripts/25_evaluate_test.py`'s `("baseline1_naive", keyword_winner)` pair.
 
 **Sub-question 2 (linguistic):** compare that same (keyword-pipeline winner − Baseline 1) delta across EN, DE, SK. If the SK delta is comparable to (not systematically smaller than) the EN/DE deltas, that indicates the enrichment benefit is not resource-level-dependent.
 
@@ -1012,7 +1019,9 @@ SoftQE (Pimpalkhute et al., 2024) uses full pseudo-documents (up to 128 tokens, 
 
 These three points were, until now, asserted rather than tested. §15 runs the pseudo-document pipeline this thesis originally chose not to pursue, turning this design decision into an empirically answered comparison (the Extension question, §1) rather than a stated preference.
 
-**Dev-set signal so far (preliminary — not the final answer, §11.4):** the two pipelines' best variants are a near-total wash overall — keyword pipeline (promptv1) 0.5863 mean nDCG@10 vs. pseudo-doc pipeline 0.5867 (`results/dev/ablation_report.md`), pseudo-docs marginally ahead; the promptv3 keyword pipeline (§5.7) scores 0.5868, level with pseudo-docs. The per-language head-to-head below is the promptv1 keyword pipeline against pseudo-docs. Broken down by language, the direction flips: pseudo-docs lead in EN (+0.0019 nDCG@10) and DE (+0.0009), but keywords lead in SK (pseudo-docs −0.0015) — the one language where reason 2 (hallucination risk) predicted keywords should have an edge. Whether this SK-specific pattern holds is confirmed or overturned only once the test-set run (§11.4, §15.8) is complete.
+**Dev-set signal (preliminary — not the final answer, §11.4):** the two pipelines' best variants are a near-total wash overall — keyword pipeline (promptv1) 0.5863 mean nDCG@10 vs. pseudo-doc pipeline 0.5867 (`results/dev/ablation_report.md`), pseudo-docs marginally ahead; the promptv3 keyword pipeline (§5.7) scores 0.5868, level with pseudo-docs. The per-language head-to-head below is the promptv1 keyword pipeline against pseudo-docs. Broken down by language, the direction flips: pseudo-docs lead in EN (+0.0019 nDCG@10) and DE (+0.0009), but keywords lead in SK (pseudo-docs −0.0016) — the one language where reason 2 (hallucination risk) predicted keywords should have an edge.
+
+**Test-set result (§11.4, §15.8, `results/test/final_report.md`):** pseudo-doc winner − keyword winner on nDCG@10 is +0.0011 in EN (p = 0.5935, not significant), −0.0067 in DE (p = 0.008509, significant) and −0.0006 in SK (p = 0.8169, not significant). The only significant difference between the two pipelines is in DE, where keywords are ahead and the direction is reversed relative to dev; in SK the difference is not significant.
 
 ### Why same language for keywords?
 
@@ -1083,7 +1092,7 @@ Using the test set to compare variants would contaminate it — it would no long
 
 ## 15. Extension — Pseudo-Document Expansion (SoftQE-style)
 
-**Status: implemented.** Scripts 17–24 all exist and have been run; dev-set ablation results for all 4 pseudo-doc variants already appear in `results/dev/ablation_results.json` / `ablation_report.md` (§11.1, §12). Only script 25 (final test-set evaluation, §15.8, §11.4) has not been run yet.
+**Status: implemented.** Scripts 17–24 all exist and have been run; dev-set ablation results for all 4 pseudo-doc variants already appear in `results/dev/ablation_results.json` / `ablation_report.md` (§11.1, §12). Script 25 (final test-set evaluation, §15.8, §11.4) has also been run; its outputs are in `results/test/`.
 
 ### 15.1 Motivation
 
@@ -1116,7 +1125,7 @@ Scored against `annotation/pseudodoc_quality/dimensions.txt` — the same 3 dime
 - **Script 18** (`18_prepare_pseudodocs_for_annotation.py`) writes the blank scoring template per language to `annotation/pseudodoc_quality/templates/`.
 - **Script 19** (`19_pseudodoc_quality_analysis.py`) reads the completed CSVs from `annotation/pseudodoc_quality/completed/` (`{lang}_pseudodocs_annotated.csv`, semicolon-delimited — matching the Excel export used for annotation) and reports descriptive statistics (mean/std/median per dimension) plus every flagged example (any dimension scored ≤ 2) as citable evidence — e.g. "X/20 inspected pseudo-documents were flagged for a factual-accuracy score ≤ 2" — rather than an unquantified "looked fine". Unlike script 08, there is no inter-annotator agreement or cross-model significance testing: one annotator, one model, nothing to compare against.
 
-**This check has now been run** (`annotation/pseudodoc_quality/results/pseudodoc_quality_report.txt`), and the result is a real yellow flag, not a clean pass: **36 of 60** inspected pseudo-documents (60%) were flagged on at least one dimension. Both the flag rate and the composite quality score move in the direction reason 2 (§12, hallucination risk) predicted — worse for lower-resource languages: EN 11/20 flagged (composite mean 3.487), DE 12/20 (3.375), SK 13/20 (3.188). Flagged examples include clear factual hallucinations (e.g. a pseudo-document for "who sold the louisiana territory to the united states?" inventing an incorrect 1810 date and reversing the France/Spain transaction direction) and cross-topic confusion (e.g. answering a query about M. Night Shyamalan with a passage about director James Wan instead). This is a preliminary, 20-query-per-language signal (§15.2's deliberate scope reduction) — not the final Extension-question answer, which requires the test-set comparison (§11.4, §15.8) — but it is independent, converging evidence for the same SK-specific pattern already seen in the dev-set ablation (§12).
+**This check has now been run** (`annotation/pseudodoc_quality/results/pseudodoc_quality_report.txt`), and the result is a real yellow flag, not a clean pass: **36 of 60** inspected pseudo-documents (60%) were flagged on at least one dimension. Both the flag rate and the composite quality score move in the direction reason 2 (§12, hallucination risk) predicted — worse for lower-resource languages: EN 11/20 flagged (composite mean 3.487), DE 12/20 (3.375), SK 13/20 (3.188). Flagged examples include clear factual hallucinations (e.g. a pseudo-document for "who sold the louisiana territory to the united states?" inventing an incorrect 1810 date and reversing the France/Spain transaction direction) and cross-topic confusion (e.g. answering a query about M. Night Shyamalan with a passage about director James Wan instead). This is a preliminary, 20-query-per-language signal (§15.2's deliberate scope reduction) — not the final Extension-question answer, which comes from the test-set comparison (§11.4, §15.8; outcome in §12) — but it is independent, converging evidence for the same SK-specific pattern already seen in the dev-set ablation (§12).
 
 This is a deliberate scope reduction, not an oversight — flag it in the thesis write-up as an asymmetry between the two pipelines' quality-control rigor (2 human annotators + 1 LLM judge × 100 queries × model comparison, vs. 1 annotator × 20 queries × no comparison).
 
@@ -1172,7 +1181,7 @@ Script 16 is then **edited, not duplicated**, so both pipelines are evaluated by
 
 ### 15.8 Final Test-Set Evaluation (script 25) and the Extension delta
 
-Per §11.1's rule that test sets are touched exactly once, **script 25 runs after both pipelines' dev-set ablations are complete**. Script 25 evaluates, once: Baseline 1, the keyword-pipeline winner, and the pseudo-doc-pipeline winner, on the test sets, computing MRR@10/nDCG@10/Recall@100 and paired significance tests (§11.4) for every pair.
+Per §11.1's rule that test sets are touched exactly once, **script 25 runs after both pipelines' dev-set ablations are complete**. Script 25 evaluates, once: Baseline 1, the keyword-pipeline (promptv1, §5.7) winner, and the pseudo-doc-pipeline winner, on the test sets, computing MRR@10/nDCG@10/Recall@100, the deltas for every pair, and a paired t-test on nDCG@10 for every pair (§11.4).
 
 **Extension delta:** delta = pseudo-doc-pipeline winner metrics − keyword-pipeline winner metrics (per language, per metric). Compare the size and direction of this delta between EN/DE and SK: if pseudo-docs underperform keywords disproportionately for SK, that's evidence the free-form generation in pseudo-documents hallucinates more in lower-resource Slovak — directly informing Sub-Q2 with a second, independent signal beyond the Main RQ's own (best variant − Baseline 1) comparison.
 
