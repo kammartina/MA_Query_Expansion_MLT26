@@ -1,0 +1,103 @@
+/home/c2410843021/MA_Query_Expansion_MLT26/.venv/lib/python3.10/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+Some weights of the model checkpoint at Alibaba-NLP/gte-multilingual-base were not used when initializing NewModel: ['classifier.bias', 'classifier.weight']
+- This IS expected if you are initializing NewModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing NewModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Resolved from results/dev/ablation_results.json (mean nDCG@10 across EN/DE/SK):
+  Keyword-pipeline winner:   variant1_dist_only
+  Pseudo-doc-pipeline winner: pseudodoc_variant1_dist_only
+
+Will evaluate on the TEST sets: baseline1_naive, variant1_dist_only, pseudodoc_variant1_dist_only
+Languages: EN, DE, SK
+Will write: /home/c2410843021/MA_Query_Expansion_MLT26/results/test/final_results.json
+            /home/c2410843021/MA_Query_Expansion_MLT26/results/test/per_query_scores.json
+            /home/c2410843021/MA_Query_Expansion_MLT26/results/test/final_report.md
+
+*** --confirm passed: evaluating on the TEST sets now. ***
+
+=== baseline1_naive ===
+Loading model: Alibaba-NLP/gte-multilingual-base
+Batches:   0%|          | 0/14 [00:00<?, ?it/s]Batches:   7%|▋         | 1/14 [00:02<00:29,  2.26s/it]Batches:  14%|█▍        | 2/14 [00:02<00:12,  1.07s/it]Batches:  21%|██▏       | 3/14 [00:02<00:07,  1.54it/s]Batches:  29%|██▊       | 4/14 [00:02<00:04,  2.21it/s]Batches:  36%|███▌      | 5/14 [00:02<00:03,  2.93it/s]Batches:  43%|████▎     | 6/14 [00:03<00:02,  3.67it/s]Batches:  50%|█████     | 7/14 [00:03<00:01,  4.47it/s]Batches:  57%|█████▋    | 8/14 [00:03<00:01,  5.17it/s]Batches:  64%|██████▍   | 9/14 [00:03<00:00,  5.68it/s]Batches:  71%|███████▏  | 10/14 [00:03<00:00,  6.24it/s]Batches:  79%|███████▊  | 11/14 [00:03<00:00,  6.50it/s]Batches:  86%|████████▌ | 12/14 [00:03<00:00,  7.10it/s]Batches:  93%|█████████▎| 13/14 [00:03<00:00,  7.69it/s]Batches: 100%|██████████| 14/14 [00:04<00:00,  3.49it/s]
+  [EN] 3,485 queries -> MRR@10=0.5955  nDCG@10=0.6639  Recall@100=0.9879
+Batches:   0%|          | 0/14 [00:00<?, ?it/s]Batches:   7%|▋         | 1/14 [00:00<00:03,  3.37it/s]Batches:  14%|█▍        | 2/14 [00:00<00:03,  3.90it/s]Batches:  21%|██▏       | 3/14 [00:00<00:02,  4.50it/s]Batches:  29%|██▊       | 4/14 [00:00<00:02,  4.46it/s]Batches:  36%|███▌      | 5/14 [00:01<00:01,  4.86it/s]Batches:  43%|████▎     | 6/14 [00:01<00:01,  5.25it/s]Batches:  50%|█████     | 7/14 [00:01<00:01,  5.16it/s]Batches:  57%|█████▋    | 8/14 [00:01<00:01,  5.53it/s]Batches:  64%|██████▍   | 9/14 [00:01<00:00,  5.79it/s]Batches:  71%|███████▏  | 10/14 [00:01<00:00,  5.96it/s]Batches:  79%|███████▊  | 11/14 [00:02<00:00,  6.46it/s]Batches:  86%|████████▌ | 12/14 [00:02<00:00,  6.94it/s]Batches:  93%|█████████▎| 13/14 [00:02<00:00,  7.30it/s]Batches: 100%|██████████| 14/14 [00:02<00:00,  5.91it/s]
+  [DE] 3,485 queries -> MRR@10=0.4666  nDCG@10=0.5308  Recall@100=0.9176
+Batches:   0%|          | 0/14 [00:00<?, ?it/s]Batches:   7%|▋         | 1/14 [00:00<00:03,  3.51it/s]Batches:  14%|█▍        | 2/14 [00:00<00:02,  4.32it/s]Batches:  21%|██▏       | 3/14 [00:00<00:02,  4.73it/s]Batches:  29%|██▊       | 4/14 [00:00<00:01,  5.10it/s]Batches:  36%|███▌      | 5/14 [00:01<00:01,  5.32it/s]Batches:  43%|████▎     | 6/14 [00:01<00:01,  5.78it/s]Batches:  50%|█████     | 7/14 [00:01<00:01,  5.97it/s]Batches:  57%|█████▋    | 8/14 [00:01<00:00,  6.31it/s]Batches:  64%|██████▍   | 9/14 [00:01<00:00,  6.60it/s]Batches:  71%|███████▏  | 10/14 [00:01<00:00,  6.67it/s]Batches:  79%|███████▊  | 11/14 [00:01<00:00,  7.02it/s]Batches:  86%|████████▌ | 12/14 [00:01<00:00,  7.24it/s]Batches:  93%|█████████▎| 13/14 [00:02<00:00,  7.85it/s]Batches: 100%|██████████| 14/14 [00:02<00:00,  6.48it/s]
+The tokenizer you are loading from '/home/c2410843021/MA_Query_Expansion_MLT26/models/student_v1_dist_only' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+  [SK] 3,485 queries -> MRR@10=0.4055  nDCG@10=0.4650  Recall@100=0.8643
+
+=== variant1_dist_only ===
+Loading model: /home/c2410843021/MA_Query_Expansion_MLT26/models/student_v1_dist_only
+Batches:   0%|          | 0/14 [00:00<?, ?it/s]Batches:   7%|▋         | 1/14 [00:00<00:03,  3.83it/s]Batches:  14%|█▍        | 2/14 [00:00<00:02,  4.04it/s]Batches:  21%|██▏       | 3/14 [00:00<00:02,  4.91it/s]Batches:  29%|██▊       | 4/14 [00:00<00:01,  5.36it/s]Batches:  36%|███▌      | 5/14 [00:00<00:01,  5.93it/s]Batches:  43%|████▎     | 6/14 [00:01<00:01,  6.34it/s]Batches:  50%|█████     | 7/14 [00:01<00:01,  6.70it/s]Batches:  57%|█████▋    | 8/14 [00:01<00:00,  7.03it/s]Batches:  64%|██████▍   | 9/14 [00:01<00:00,  7.09it/s]Batches:  71%|███████▏  | 10/14 [00:01<00:00,  7.32it/s]Batches:  79%|███████▊  | 11/14 [00:01<00:00,  7.66it/s]Batches:  86%|████████▌ | 12/14 [00:01<00:00,  8.03it/s]Batches:  93%|█████████▎| 13/14 [00:01<00:00,  8.31it/s]Batches: 100%|██████████| 14/14 [00:02<00:00,  6.96it/s]
+  [EN] 3,485 queries -> MRR@10=0.6024  nDCG@10=0.6709  Recall@100=0.9914
+Batches:   0%|          | 0/14 [00:00<?, ?it/s]Batches:   7%|▋         | 1/14 [00:00<00:03,  3.31it/s]Batches:  14%|█▍        | 2/14 [00:00<00:03,  3.72it/s]Batches:  21%|██▏       | 3/14 [00:00<00:02,  4.36it/s]Batches:  29%|██▊       | 4/14 [00:00<00:02,  4.55it/s]Batches:  36%|███▌      | 5/14 [00:01<00:01,  4.93it/s]Batches:  43%|████▎     | 6/14 [00:01<00:01,  5.33it/s]Batches:  50%|█████     | 7/14 [00:01<00:01,  5.63it/s]Batches:  57%|█████▋    | 8/14 [00:01<00:01,  5.91it/s]Batches:  64%|██████▍   | 9/14 [00:01<00:00,  5.85it/s]Batches:  71%|███████▏  | 10/14 [00:01<00:00,  6.01it/s]Batches:  79%|███████▊  | 11/14 [00:02<00:00,  6.50it/s]Batches:  86%|████████▌ | 12/14 [00:02<00:00,  6.85it/s]Batches:  93%|█████████▎| 13/14 [00:02<00:00,  7.23it/s]Batches: 100%|██████████| 14/14 [00:02<00:00,  5.96it/s]
+  [DE] 3,485 queries -> MRR@10=0.5209  nDCG@10=0.5870  Recall@100=0.9449
+Batches:   0%|          | 0/14 [00:00<?, ?it/s]Batches:   7%|▋         | 1/14 [00:00<00:03,  3.37it/s]Batches:  14%|█▍        | 2/14 [00:00<00:02,  4.22it/s]Batches:  21%|██▏       | 3/14 [00:00<00:02,  4.81it/s]Batches:  29%|██▊       | 4/14 [00:00<00:01,  5.05it/s]Batches:  36%|███▌      | 5/14 [00:01<00:01,  5.12it/s]Batches:  43%|████▎     | 6/14 [00:01<00:01,  5.56it/s]Batches:  50%|█████     | 7/14 [00:01<00:01,  5.83it/s]Batches:  57%|█████▋    | 8/14 [00:01<00:00,  6.14it/s]Batches:  64%|██████▍   | 9/14 [00:01<00:00,  6.47it/s]Batches:  71%|███████▏  | 10/14 [00:01<00:00,  6.84it/s]Batches:  79%|███████▊  | 11/14 [00:01<00:00,  7.11it/s]Batches:  86%|████████▌ | 12/14 [00:02<00:00,  7.34it/s]Batches:  93%|█████████▎| 13/14 [00:02<00:00,  7.85it/s]Batches: 100%|██████████| 14/14 [00:02<00:00,  6.42it/s]
+The tokenizer you are loading from '/home/c2410843021/MA_Query_Expansion_MLT26/models/student_pseudodoc_v1_dist_only' with an incorrect regex pattern: https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/discussions/84#69121093e8b480e709447d5e. This will lead to incorrect tokenization. You should set the `fix_mistral_regex=True` flag when loading this tokenizer to fix this issue.
+  [SK] 3,485 queries -> MRR@10=0.4408  nDCG@10=0.5025  Recall@100=0.8993
+
+=== pseudodoc_variant1_dist_only ===
+Loading model: /home/c2410843021/MA_Query_Expansion_MLT26/models/student_pseudodoc_v1_dist_only
+Batches:   0%|          | 0/14 [00:00<?, ?it/s]Batches:   7%|▋         | 1/14 [00:00<00:03,  3.74it/s]Batches:  14%|█▍        | 2/14 [00:00<00:02,  4.13it/s]Batches:  21%|██▏       | 3/14 [00:00<00:02,  5.00it/s]Batches:  29%|██▊       | 4/14 [00:00<00:01,  5.55it/s]Batches:  36%|███▌      | 5/14 [00:00<00:01,  5.90it/s]Batches:  43%|████▎     | 6/14 [00:01<00:01,  6.32it/s]Batches:  50%|█████     | 7/14 [00:01<00:01,  6.78it/s]Batches:  57%|█████▋    | 8/14 [00:01<00:00,  7.12it/s]Batches:  64%|██████▍   | 9/14 [00:01<00:00,  7.20it/s]Batches:  71%|███████▏  | 10/14 [00:01<00:00,  7.10it/s]Batches:  79%|███████▊  | 11/14 [00:02<00:01,  2.33it/s]Batches:  86%|████████▌ | 12/14 [00:02<00:00,  3.01it/s]Batches:  93%|█████████▎| 13/14 [00:02<00:00,  3.79it/s]Batches: 100%|██████████| 14/14 [00:02<00:00,  4.71it/s]
+  [EN] 3,485 queries -> MRR@10=0.6036  nDCG@10=0.6720  Recall@100=0.9905
+Batches:   0%|          | 0/14 [00:00<?, ?it/s]Batches:   7%|▋         | 1/14 [00:00<00:03,  3.27it/s]Batches:  14%|█▍        | 2/14 [00:00<00:03,  3.90it/s]Batches:  21%|██▏       | 3/14 [00:00<00:02,  4.50it/s]Batches:  29%|██▊       | 4/14 [00:00<00:02,  4.61it/s]Batches:  36%|███▌      | 5/14 [00:01<00:01,  4.86it/s]Batches:  43%|████▎     | 6/14 [00:01<00:01,  5.21it/s]Batches:  50%|█████     | 7/14 [00:01<00:01,  5.59it/s]Batches:  57%|█████▋    | 8/14 [00:01<00:01,  5.90it/s]Batches:  64%|██████▍   | 9/14 [00:01<00:00,  6.09it/s]Batches:  71%|███████▏  | 10/14 [00:01<00:00,  6.28it/s]Batches:  79%|███████▊  | 11/14 [00:02<00:00,  6.35it/s]Batches:  86%|████████▌ | 12/14 [00:02<00:00,  6.73it/s]Batches:  93%|█████████▎| 13/14 [00:02<00:00,  7.01it/s]Batches: 100%|██████████| 14/14 [00:02<00:00,  5.94it/s]
+  [DE] 3,485 queries -> MRR@10=0.5138  nDCG@10=0.5803  Recall@100=0.9472
+Batches:   0%|          | 0/14 [00:00<?, ?it/s]Batches:   7%|▋         | 1/14 [00:00<00:03,  3.39it/s]Batches:  14%|█▍        | 2/14 [00:00<00:02,  4.27it/s]Batches:  21%|██▏       | 3/14 [00:00<00:02,  4.64it/s]Batches:  29%|██▊       | 4/14 [00:00<00:02,  4.92it/s]Batches:  36%|███▌      | 5/14 [00:01<00:01,  5.20it/s]Batches:  43%|████▎     | 6/14 [00:01<00:01,  5.09it/s]Batches:  50%|█████     | 7/14 [00:01<00:01,  5.53it/s]Batches:  57%|█████▋    | 8/14 [00:01<00:01,  5.93it/s]Batches:  64%|██████▍   | 9/14 [00:01<00:00,  6.21it/s]Batches:  71%|███████▏  | 10/14 [00:01<00:00,  6.44it/s]Batches:  79%|███████▊  | 11/14 [00:01<00:00,  6.84it/s]Batches:  86%|████████▌ | 12/14 [00:02<00:00,  7.11it/s]Batches:  93%|█████████▎| 13/14 [00:02<00:00,  7.72it/s]Batches: 100%|██████████| 14/14 [00:02<00:00,  6.23it/s]
+  [SK] 3,485 queries -> MRR@10=0.4403  nDCG@10=0.5019  Recall@100=0.8981
+
+Computing deltas and paired t-tests on nDCG@10 (Sec 11.4)...
+
+Wrote /home/c2410843021/MA_Query_Expansion_MLT26/results/test/final_results.json
+Wrote /home/c2410843021/MA_Query_Expansion_MLT26/results/test/per_query_scores.json
+Final test-set evaluation report
+Generated: 2026-10-23T13:17:44
+Languages: EN, DE, SK
+Top-k (retrieval depth / Recall@k): 100
+Keyword-pipeline winner (resolved from dev-set ablation): variant1_dist_only
+Pseudo-doc-pipeline winner (resolved from dev-set ablation): pseudodoc_variant1_dist_only
+
+MRR@10
+| Configuration                       | EN      | DE      | SK      |
+|-------------------------------------------------------------------|
+| baseline1_naive                     | 0.5955  | 0.4666  | 0.4055  |
+| variant1_dist_only                  | 0.6024  | 0.5209  | 0.4408  |
+| pseudodoc_variant1_dist_only        | 0.6036  | 0.5138  | 0.4403  |
+
+nDCG@10
+| Configuration                       | EN      | DE      | SK      |
+|-------------------------------------------------------------------|
+| baseline1_naive                     | 0.6639  | 0.5308  | 0.4650  |
+| variant1_dist_only                  | 0.6709  | 0.5870  | 0.5025  |
+| pseudodoc_variant1_dist_only        | 0.6720  | 0.5803  | 0.5019  |
+
+Recall@100
+| Configuration                       | EN      | DE      | SK      |
+|-------------------------------------------------------------------|
+| baseline1_naive                     | 0.9879  | 0.9176  | 0.8643  |
+| variant1_dist_only                  | 0.9914  | 0.9449  | 0.8993  |
+| pseudodoc_variant1_dist_only        | 0.9905  | 0.9472  | 0.8981  |
+
+Sub-Q1 (keyword pipeline): keyword winner vs. Baseline 1
+  EN: MRR@10 +0.0069  nDCG@10 +0.0070  Recall@100 +0.0034
+      paired t-test on nDCG@10: t=+1.999  p=0.04565  significant (p<0.05)  (n=3485)
+  DE: MRR@10 +0.0543  nDCG@10 +0.0562  Recall@100 +0.0273
+      paired t-test on nDCG@10: t=+12.337  p=2.945e-34  significant (p<0.05)  (n=3485)
+  SK: MRR@10 +0.0352  nDCG@10 +0.0375  Recall@100 +0.0350
+      paired t-test on nDCG@10: t=+8.261  p=2.024e-16  significant (p<0.05)  (n=3485)
+
+Sub-Q1 (pseudo-doc pipeline): pseudo-doc winner vs. Baseline 1
+  EN: MRR@10 +0.0081  nDCG@10 +0.0081  Recall@100 +0.0026
+      paired t-test on nDCG@10: t=+2.324  p=0.02019  significant (p<0.05)  (n=3485)
+  DE: MRR@10 +0.0472  nDCG@10 +0.0495  Recall@100 +0.0296
+      paired t-test on nDCG@10: t=+10.848  p=5.479e-27  significant (p<0.05)  (n=3485)
+  SK: MRR@10 +0.0347  nDCG@10 +0.0369  Recall@100 +0.0339
+      paired t-test on nDCG@10: t=+8.003  p=1.641e-15  significant (p<0.05)  (n=3485)
+
+Extension question: pseudo-doc winner vs. keyword winner
+  EN: MRR@10 +0.0012  nDCG@10 +0.0011  Recall@100 -0.0009
+      paired t-test on nDCG@10: t=+0.534  p=0.5935  not significant  (n=3485)
+  DE: MRR@10 -0.0071  nDCG@10 -0.0067  Recall@100 +0.0023
+      paired t-test on nDCG@10: t=-2.633  p=0.008509  significant (p<0.05)  (n=3485)
+  SK: MRR@10 -0.0005  nDCG@10 -0.0006  Recall@100 -0.0011
+      paired t-test on nDCG@10: t=-0.232  p=0.8169  not significant  (n=3485)
+
+Wrote /home/c2410843021/MA_Query_Expansion_MLT26/results/test/final_report.md

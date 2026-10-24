@@ -1,0 +1,175 @@
+FINAL TEST-SET EVALUATION -- INTERPRETATION
+Source: results/test/final_results.json / final_report.md (generated 2026-10-23T13:17:44 by
+scripts/25_evaluate_test.py; run log: logs/25_evaluate_test.log). 3 configs: Baseline 1
+(baseline1_naive), the keyword-pipeline winner (variant1_dist_only, promptv1 keywords) and the
+pseudo-doc-pipeline winner (pseudodoc_variant1_dist_only); EN/DE/SK, 3,485 test queries per
+language. Dev-set numbers quoted for comparison are taken from results/dev/ablation_report.md.
+
+STATUS AND SCOPE OF THIS INTERPRETATION
+----------------------------------------
+These are the thesis's final reported numbers. The test set was touched once (PROJECT_PIPELINE.md
+Sec 11.1), and both winners were resolved from the dev-set ablation before the run. For each 
+of the 3 pairs and each language, the report gives the delta on all three metrics and a paired 
+t-test on nDCG@10 only (Sec 11.4), at p < 0.05 per test, with no multiple-comparison correction 
+(9 tests in total). The significance test was run on nDCG@10 only. For MRR@10 and Recall@100, 
+the report shows whether the score went up or down and by how much, but not whether that 
+difference is statistically significant.
+
+===========================================================================
+1. SUB-QUESTION 1 (technical): does the framework beat no fine-tuning?
+   -- YES, in all three languages
+===========================================================================
+
+  Keyword winner (variant1_dist_only) - Baseline 1 (delta in percentage points):
+                MRR@10    nDCG@10   Recall@100    paired t-test on nDCG@10
+    EN          +0.69pp   +0.70pp   +0.34pp       t=+1.999   p=0.04565    significant
+    DE          +5.43pp   +5.62pp   +2.73pp       t=+12.337  p=2.945e-34  significant
+    SK          +3.52pp   +3.75pp   +3.50pp       t=+8.261   p=2.024e-16  significant
+
+- All three nDCG@10 improvements are statistically significant, and every MRR@10 and Recall@100
+  delta is positive as well. Sub-Q1 is confirmed on the test set: the SoftQE-style distillation
+  framework, with a teacher trained on keyword-enriched queries, improves retrieval over the
+  off-the-shelf encoder in EN, DE and SK.
+- The strength of the evidence differs a lot by language. DE and SK are unambiguous (t=12.3 and
+  t=8.3; p-values far below any conventional threshold). EN is the weakest result in the whole
+  report: a small gain (+0.70pp nDCG@10) with p=0.04565, just under 0.05. It counts as
+  significant under the protocol fixed before the run, but it should be written up as a small,
+  borderline improvement, not as a strong one.
+- The winning variant is Variant 1 (distillation-only), selected on dev -- not the expected
+  Variant 4 (warm-up), as it was in the English-only SoftQE experiment. The test set
+  confirms the selected variant against Baseline 1; it does not re-compare the four variants
+  (by design, only the winners were evaluated on test).
+
+  Supporting context -- pseudo-doc winner (pseudodoc_variant1_dist_only) - Baseline 1:
+                MRR@10    nDCG@10   Recall@100    paired t-test on nDCG@10
+    EN          +0.81pp   +0.81pp   +0.26pp       t=+2.324   p=0.02019    significant
+    DE          +4.72pp   +4.95pp   +2.96pp       t=+10.848  p=5.479e-27  significant
+    SK          +3.47pp   +3.69pp   +3.39pp       t=+8.003   p=1.641e-15  significant
+
+The pseudo-doc pipeline shows the same picture: significant gains in all three languages, small
+in EN, large in DE and SK. The framework's benefit over Baseline 1 therefore does not depend on
+which expansion representation the teacher was trained with.
+
+===========================================================================
+2. SUB-QUESTION 2 (linguistic): do the gains differ by resource level?
+   -- yes; SK gains substantially, but less than DE
+===========================================================================
+
+  nDCG@10 gain over Baseline 1:
+                        EN        DE        SK
+    Keyword winner      +0.70pp   +5.62pp   +3.75pp
+    Pseudo-doc winner   +0.81pp   +4.95pp   +3.69pp
+
+- The ordering is the same in both pipelines: EN smallest, DE largest, SK in between.
+- The SK gain is not
+  systematically smaller -- it is far larger than the EN gain -- but it is clearly smaller than
+  the DE gain (keyword pipeline: +3.75pp vs. +5.62pp). The lower-resource language benefits
+  substantially, but not as much as the other non-English language.
+- The small EN gain fits the fact that Baseline 1 is already strongest in EN (nDCG@10 0.6639,
+  vs. 0.5308 DE and 0.4650 SK), which leaves less room for improvement. This is a plausible
+  reading, not something this evaluation tests.
+- Compared with dev: the dev interpretation described the DE and SK gains as "comparable in
+  magnitude". On test, the difference between them is larger. Keyword winner vs. Baseline 1,
+  nDCG@10:
+      dev:   DE 0.5776 vs. 0.5293    SK 0.5134 vs. 0.4707
+      test:  DE 0.5870 vs. 0.5308    SK 0.5025 vs. 0.4650
+  So the dev-set reading "SK gains about as much as DE" does not fully hold on the test set.
+- Absolute performance after fine-tuning still follows resource level: keyword winner nDCG@10
+  EN 0.6709 > DE 0.5870 > SK 0.5025.
+
+MAIN RQ (mitigating cross-lingual disparities): because the gains are much larger in DE and SK
+than in EN, fine-tuning narrows the gap between English and the other two languages, in both
+pipelines. It does not close it: SK remains the weakest language, with a smaller gain than DE.
+The fairest summary is partial mitigation -- synthetic enrichment reduces the cross-lingual
+disparity, and the lower-resource language benefits substantially, but not the most.
+
+===========================================================================
+3. EXTENSION QUESTION: keyword lists vs. pseudo-documents
+   -- equal in EN and SK, keywords modestly better in DE
+===========================================================================
+
+  Pseudo-doc winner - keyword winner:
+                MRR@10    nDCG@10   Recall@100    paired t-test on nDCG@10
+    EN          +0.12pp   +0.11pp   -0.09pp       t=+0.534   p=0.5935     not significant
+    DE          -0.71pp   -0.67pp   +0.23pp       t=-2.633   p=0.008509   significant
+    SK          -0.05pp   -0.06pp   -0.11pp       t=-0.232   p=0.8169     not significant
+
+- EN and SK: no difference between the two representations. DE: the keyword pipeline is
+  significantly better on nDCG@10, with MRR@10 in the same direction, although pseudo-docs have
+  a slightly higher Recall@100 in DE (descriptive only).
+- Size matters here. The DE difference (-0.67pp nDCG@10) is roughly an order of magnitude
+  smaller than either pipeline's gain over Baseline 1 in DE (+4.95pp / +5.62pp). It is
+  significant because 3,485 paired queries make even small differences detectable. In practical
+  terms, the two representations perform nearly the same; where they differ, keywords win.
+- Against the hypothesis behind choosing keywords (Sec 12, "Why keyword lists, not
+  pseudo-documents?": free-form generation should hallucinate more in lower-resource Slovak, so
+  keywords should have an edge in SK): NOT supported on the test set. SK is a tie (-0.06pp,
+  p=0.8169). The small keyword edge in SK seen on dev (nDCG@10 -0.0016) did not replicate.
+  The only significant difference appears in DE, which the hypothesis did not single out, and
+  where dev had pseudo-docs slightly ahead (nDCG@10 +0.0009) -- the direction flipped.
+- This also means the SK-specific pattern suggested by the dev-set head-to-head and by the
+  pseudo-doc quality check (Sec 15: 13/20 SK pseudo-documents flagged, vs. 12/20 DE and 11/20
+  EN) does not show up in test-set retrieval quality.
+- A possible explanation, as a hypothesis for the Discussion chapter (not tested here): the
+  expansion text, including any hallucinated content, only enters during teacher training. At
+  inference the student encodes the raw query alone (Sec 1, "The core asymmetry"), so errors in
+  the pseudo-documents never reach retrieval directly; they can only affect it indirectly
+  through what the teacher learned.
+- Implication: keyword lists are at least as effective as LLM-generated pseudo-documents as the
+  distillation signal in this setting -- equal in EN and SK, modestly better in DE -- while being
+  much shorter (Sec 12: 5-10 terms, ~20-40 tokens, vs. up to 128 tokens for the pseudo-documents
+  SoftQE reused from Query2doc). This supports the thesis's choice of keywords on the grounds of
+  equal effectiveness at lower cost, not on the grounds of an SK-specific hallucination
+  advantage.
+
+===========================================================================
+4. DEV VS. TEST CONSISTENCY
+===========================================================================
+
+  nDCG@10, dev (results/dev/ablation_report.md) vs. test:
+                                  EN               DE               SK
+    baseline1_naive               0.6646 / 0.6639  0.5293 / 0.5308  0.4707 / 0.4650
+    variant1_dist_only            0.6679 / 0.6709  0.5776 / 0.5870  0.5134 / 0.5025
+    pseudodoc_variant1_dist_only  0.6698 / 0.6720  0.5786 / 0.5803  0.5118 / 0.5019
+
+- Test scores are close to dev scores for all three configs. Both winners beat Baseline 1 in
+  every language on both splits, and the language pattern of the gains (smallest in EN) holds.
+  The dev-based selection generalises to unseen queries; there is no sign that it overfit the
+  dev set.
+- What did not hold are the small between-pipeline differences (under 1pp on both splits),
+  which changed direction in DE and SK. These are exactly the differences dev alone could not
+  settle, which is why the test-set significance test was needed.
+
+===========================================================================
+5. CAVEATS
+===========================================================================
+
+- One training run per variant: there is no estimate of run-to-run variance (Query2doc, for
+  comparison, reports mean +/- standard deviation over 3 runs for its sparse-retrieval results).
+  A difference the size of the DE Extension delta (-0.67pp) could plausibly fall within seed
+  variance; this is untested.
+- No multiple-comparison correction (decided before the run). Of the 9 tests, the ones closest
+  to the threshold are EN keyword vs. Baseline 1 (p=0.04565), EN pseudo-doc vs. Baseline 1
+  (p=0.02019) and the DE Extension difference (p=0.008509). All DE and SK comparisons against
+  Baseline 1 are far below the threshold.
+- The SK queries and passages are machine-translated (MADLAD-7B; test file
+  test_sk_madlad_7b.jsonl). SK results therefore measure retrieval on translated Slovak, and
+  translation quality is a confound in the resource-level comparison.
+- The tokenizer warning in the run log ("incorrect regex pattern") also appears in the dev runs,
+  so dev and test numbers were produced under the same conditions.
+
+===========================================================================
+6. SUMMARY
+===========================================================================
+
+- Sub-Q1: confirmed. The keyword winner (Variant 1, distillation-only) significantly beats
+  Baseline 1 in EN, DE and SK. The gain is large in DE and SK, and small and borderline in EN.
+- Sub-Q2: the gains differ by language -- DE largest, SK in between, EN smallest. The SK gain is
+  not systematically smaller than both other languages', but it is smaller than DE's, so the
+  pre-registered criterion is only partly met. The cross-language comparison of gains is
+  descriptive (not significance-tested).
+- Main RQ: partial mitigation. The gap between English and DE/SK narrows, but SK remains the
+  lowest-performing language.
+- Extension: keywords perform at least as well as pseudo-documents -- equal in EN and SK,
+  significantly (but modestly) better in DE. The SK-specific hallucination hypothesis is not
+  supported by the test set.
