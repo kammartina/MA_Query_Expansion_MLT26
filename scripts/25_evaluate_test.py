@@ -2,7 +2,9 @@
 """
 Final test-set evaluation: Baseline 1 vs. the keyword-pipeline's dev-set
 winner vs. the pseudo-doc-pipeline's dev-set winner, with paired
-significance testing (PROJECT_PIPELINE.md Sec 11, Sec 15.8).
+significance testing (PROJECT_PIPELINE.md Sec 11, Sec 15.8). The keyword
+pipeline is the one with the original keyword prompt; the promptv3 keyword
+re-run (Sec 5.7) is compared on the dev set only and is not evaluated here.
 
 Answers, for the very last time, all three research questions from Sec 1:
   - Sub-question 1 (technical): does the winning training objective beat
@@ -23,10 +25,11 @@ against since Sec 11.1). Consequently:
     it, it only prints what it WOULD do (resolved winners, output paths)
     and exits -- no test file is read, no model is loaded.
   - It REFUSES to run unless results/dev/ablation_results.json already
-    contains all 9 dev-set configs (Baseline 1 + 4 keyword variants + 4
-    pseudo-doc variants) for all three languages -- i.e. both pipelines'
-    dev-set ablations (script 16) must be complete first (Sec 15.8,
-    "script 25 runs after both pipelines' dev-set ablations are complete").
+    contains the 9 dev-set configs it selects from (Baseline 1 + 4 keyword
+    variants + 4 pseudo-doc variants) for all three languages -- i.e. both
+    pipelines' dev-set ablations (script 16) must be complete first (Sec
+    15.8, "script 25 runs after both pipelines' dev-set ablations are
+    complete").
   - The two winners are RESOLVED PROGRAMMATICALLY from that dev-set file
     (same mean-nDCG@10-across-languages rule as script 16's
     select_best_variant), not hardcoded -- so this script cannot silently
@@ -35,13 +38,15 @@ against since Sec 11.1). Consequently:
 Metrics (Sec 11.2): MRR@10, nDCG@10, Recall@100, computed per language via
 pytrec_eval, same as script 16. Per-query scores are kept (not just the mean) because
 the paired significance test (Sec 11.4, scipy.stats.ttest_rel) needs matched
-per-query pairs, not aggregates -- this is the gap script 16 has, since it
-only ever needed dev-set point estimates for variant selection.
+per-query pairs, not aggregates; script 16 only keeps means, since dev-set
+variant selection only compares means.
 
-Every pair among the 3 configs is tested for significance, per language, per
-metric (Sec 15.8): Baseline 1 vs. keyword winner, Baseline 1 vs. pseudo-doc
-winner, keyword winner vs. pseudo-doc winner (the last one is the Extension
-question's delta).
+The 3 configs give 3 pairs, compared per language (Sec 15.8): keyword winner
+vs. Baseline 1, pseudo-doc winner vs. Baseline 1, and pseudo-doc winner vs.
+keyword winner (the Extension question's delta). For every pair, the delta is
+reported for all three metrics; the paired t-test is run on nDCG@10 only (the
+metric the dev-set winners were selected by), at p < 0.05 per test, with no
+multiple-comparison correction.
 
 Input:
     results/dev/ablation_results.json                              (script 16, both pipelines complete)
@@ -51,14 +56,15 @@ Input:
     models/student_v*/ , models/student_pseudodoc_v*/               (scripts 12, 23)
     data/processed/test_{lang}.jsonl                                (script 13)
 
-Output (written only when --confirm is passed):
-    results/test/final_results.json       -- {config: {lang: {metric: mean}}} for the 3 configs,
-                                              plus resolved winner names and the significance section
-                                              (every pair x language x metric: t-stat, p-value, delta)
+Output (written only when --confirm is passed; results/test/ is created if missing):
+    results/test/final_results.json       -- aggregate_metrics {config: {lang: {metric: mean}}} for the
+                                              3 configs, plus resolved winner names, deltas (every
+                                              pair x language x metric) and the nDCG@10 significance
+                                              section (every pair x language: t-stat, p-value, delta)
     results/test/per_query_scores.json    -- {config: {lang: {query_id: {metric: value}}}},
                                               the raw data the significance tests were computed from
-    results/test/final_report.md          -- human-readable: summary table + delta/significance
-                                              tables for all three pairs
+    results/test/final_report.md          -- human-readable: summary table + a delta/significance
+                                              section for each of the three pairs
     All are also printed to stdout as they are produced.
 
 Usage:
@@ -103,8 +109,9 @@ TEST_FILES = {
 }
 LANGUAGES = list(TEST_FILES)
 
-# Mirrors script 16's CONFIGS exactly (model path + index prefix per config
-# name) -- duplicated rather than imported, matching this codebase's existing
+# Mirrors script 16's CONFIGS (model path + index prefix per config name),
+# minus its promptv3 configs, which are not part of the test-set comparison
+# -- duplicated rather than imported, matching this codebase's existing
 # pattern of standalone, numbered pipeline scripts (e.g. 10/21, 11/22, 12/23,
 # 14/24 are each pairs of parallel, non-importing scripts).
 CONFIGS = {
@@ -120,6 +127,8 @@ CONFIGS = {
 }
 KEYWORD_VARIANT_CONFIGS   = [name for name in CONFIGS if name.startswith("variant")]
 PSEUDODOC_VARIANT_CONFIGS = [name for name in CONFIGS if name.startswith("pseudodoc_variant")]
+# The paired t-test runs on this metric only -- the one the dev-set winners were selected by.
+SIGNIFICANCE_METRIC = "nDCG@10"
 
 
 def load_test_data(lang: str, limit: int | None = None) -> tuple[dict, dict]:
@@ -246,11 +255,12 @@ def check_dev_ablation_complete(dev_results: dict, langs: list) -> None:
 
 def paired_significance(per_query_a: dict, per_query_b: dict, metric: str, alpha: float = 0.05) -> dict:
     """Paired t-test (Sec 11.4) between two configs' per-query scores on one metric,
-    matched by query_id. delta is mean(b) - mean(a)."""
+    matched by query_id. delta is mean(b) - mean(a); b is passed first to ttest_rel so
+    t has the same sign as delta (positive = b better)."""
     common_qids = sorted(set(per_query_a) & set(per_query_b))
     scores_a = [per_query_a[qid][metric] for qid in common_qids]
     scores_b = [per_query_b[qid][metric] for qid in common_qids]
-    t_stat, p_value = stats.ttest_rel(scores_a, scores_b)
+    t_stat, p_value = stats.ttest_rel(scores_b, scores_a)
     t_stat, p_value = float(t_stat), float(p_value)
     mean_a = float(np.mean(scores_a))
     mean_b = float(np.mean(scores_b))
@@ -281,16 +291,18 @@ def build_summary_table(all_results: dict, config_order: list, langs: list, top_
     return "\n".join(lines)
 
 
-def build_pair_section(title: str, sig_for_pair: dict, langs: list, recall_key: str) -> str:
-    """sig_for_pair: {lang: {metric: paired_significance() dict}}."""
+def build_pair_section(title: str, deltas_for_pair: dict, sig_for_pair: dict, langs: list,
+                       recall_key: str) -> str:
+    """deltas_for_pair: {lang: {metric: delta}}; sig_for_pair: {lang: paired_significance() dict}
+    on SIGNIFICANCE_METRIC. Delta line uses the same format as script 16's head-to-head section."""
     lines = [f"\n{title}"]
     for lang in langs:
-        lines.append(f"  {lang.upper()}:")
-        for metric in ["MRR@10", "nDCG@10", recall_key]:
-            s = sig_for_pair[lang][metric]
-            marker = "significant (p<0.05)" if s["significant_at_0.05"] else "not significant"
-            lines.append(f"    {metric:<12} delta={s['delta_b_minus_a']:+.4f}  "
-                         f"t={s['t_stat']:+.3f}  p={s['p_value']:.4g}  {marker}  (n={s['n_queries']})")
+        d = deltas_for_pair[lang]
+        s = sig_for_pair[lang]
+        marker = "significant (p<0.05)" if s["significant_at_0.05"] else "not significant"
+        lines.append(f"  {lang.upper()}: " + "  ".join(f"{m} {d[m]:+.4f}" for m in ["MRR@10", "nDCG@10", recall_key]))
+        lines.append(f"      paired t-test on {SIGNIFICANCE_METRIC}: t={s['t_stat']:+.3f}  p={s['p_value']:.4g}  "
+                     f"{marker}  (n={s['n_queries']})")
     return "\n".join(lines)
 
 
@@ -381,19 +393,23 @@ def main():
         del model
         torch.cuda.empty_cache()
 
-    print("\nRunning paired significance tests (Sec 11.4)...")
+    print(f"\nComputing deltas and paired t-tests on {SIGNIFICANCE_METRIC} (Sec 11.4)...")
+    deltas = {}
     significance = {}
     pair_sections = []
     for config_a, config_b, title in pairs:
         pair_key = f"{config_a}__vs__{config_b}"
-        significance[pair_key] = {}
-        for lang in langs:
-            significance[pair_key][lang] = {
-                metric: paired_significance(per_query_results[config_a][lang],
-                                             per_query_results[config_b][lang], metric)
-                for metric in ["MRR@10", "nDCG@10", recall_key]
-            }
-        pair_sections.append(build_pair_section(title, significance[pair_key], langs, recall_key))
+        deltas[pair_key] = {
+            lang: {metric: aggregate_results[config_b][lang][metric] - aggregate_results[config_a][lang][metric]
+                   for metric in ["MRR@10", "nDCG@10", recall_key]}
+            for lang in langs
+        }
+        significance[pair_key] = {
+            lang: paired_significance(per_query_results[config_a][lang],
+                                      per_query_results[config_b][lang], SIGNIFICANCE_METRIC)
+            for lang in langs
+        }
+        pair_sections.append(build_pair_section(title, deltas[pair_key], significance[pair_key], langs, recall_key))
 
     final_results = {
         "generated": datetime.datetime.now().isoformat(timespec="seconds"),
@@ -401,6 +417,8 @@ def main():
         "top_k": args.top_k,
         "resolved_winners": {"keyword_pipeline": keyword_winner, "pseudodoc_pipeline": pseudodoc_winner},
         "aggregate_metrics": aggregate_results,
+        "deltas": deltas,
+        "significance_metric": SIGNIFICANCE_METRIC,
         "significance": significance,
     }
     if args.limit is not None:
